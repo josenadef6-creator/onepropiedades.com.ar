@@ -232,6 +232,24 @@
   .lead input{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:10px 12px;border-radius:10px;border:1.5px solid #d6e2de;background:#fff;color:#123F3F}
   .lead-btn{display:block;margin-top:12px;text-align:center;background:#1A6B6B;color:#F7F2E8;text-decoration:none;font-weight:700;font-size:14px;padding:12px;border-radius:12px}
   .lead-btn:hover{background:#123F3F}
+  .fund{margin-top:16px;background:rgba(0,0,0,.14);border:1px solid rgba(247,242,232,.18);border-radius:16px;padding:16px}
+  .fund-h{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--mint);text-transform:uppercase}
+  .fund-i{font-size:13px;line-height:1.45;color:#e6f3ef;margin:6px 0 12px}
+  .fund-i b{color:#fff}
+  .fstep{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed rgba(255,255,255,.16)}
+  .fstep:first-of-type{border-top:0}
+  .fstep>b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--cream);color:var(--teal);font-size:11.5px;font-weight:800}
+  .fstep>div{flex:1;min-width:0}
+  .fstep .ft{font-size:13px;font-weight:700;color:#fff}
+  .fstep .fd{font-size:12px;line-height:1.5;color:#d9ece7;margin-top:4px}
+  .fstep .fd em{font-style:normal;font-weight:700;color:#fff;white-space:nowrap}
+  .fstep.lock>b{background:rgba(247,242,232,.16);color:var(--cream)}
+  .fstep.lock .ft{color:#cfe3de;font-weight:600}
+  .fstep.lock .fd{color:#9fc4bd;filter:blur(3.5px);user-select:none;pointer-events:none}
+  .fstep .lk{flex:none;font-size:13px;opacity:.75;margin-top:2px}
+  .fund-btn{display:block;margin-top:12px;text-align:center;border:1.5px solid var(--cream);color:var(--cream);text-decoration:none;font-weight:700;font-size:13.5px;padding:11px;border-radius:12px}
+  .fund-btn:hover{background:var(--cream);color:var(--teal)}
+  .fund-f{font-size:11px;color:#bfdcd6;text-align:center;margin-top:8px}
   .lead-f{text-align:center;font-size:11.5px;color:#5f7f7b;margin-top:6px}
   .pay{margin-top:12px;background:var(--cream);color:#123F3F;border-radius:16px;padding:16px}
   .pay-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -758,6 +776,13 @@
       <div id="out"></div>
       <button class="toggle" id="tgl">¿Cómo se calcula?</button>
       <div class="detail hide" id="det"></div>
+      <div class="fund" id="fund" hidden>
+        <div class="fund-h">Fundamento del valor</div>
+        <div class="fund-i">Este valor tiene un <b>fundamento técnico paso a paso</b>: terreno, construcción y documentación. Accedé al análisis completo con una tasación profesional ONE.</div>
+        <div id="fundSteps"></div>
+        <a id="fundWa" class="fund-btn" href="https://wa.me/5493816363940" target="_blank" rel="noopener">Pedí el fundamento completo</a>
+        <div class="fund-f">José Ignacio Nadef · Corredor Inmobiliario · Matr. C.I. 0432</div>
+      </div>
       <div class="lead" id="lead" hidden>
         <div class="lead-t">Tu estimación está lista. ¿Querés el valor exacto para vender?</div>
         <div class="lead-s">Analizamos tu propiedad en persona y te entregamos una tasación profesional firmada por un Corredor Inmobiliario matriculado.</div>
@@ -1177,7 +1202,7 @@ function calc(){
   const out=$('out');
   if(!base||!cub){
     out.innerHTML='<div class="val">—</div><p class="empty">Completá el valor de referencia de la zona y los m² construidos para ver la estimación.</p>'; for(const k in TW) delete TW[k]; PREV=null; miniRes(null);
-    $('det').innerHTML=''; if($('lead')) $('lead').hidden=true; if($('pay')) $('pay').hidden=true; if($('ctaLegal')) $('ctaLegal').hidden=false; LAST=null; if($('btnInf')) $('btnInf').disabled=true; renderMkt(0,0); renderMap(); return;
+    $('det').innerHTML=''; if($('fund')) $('fund').hidden=true; if($('lead')) $('lead').hidden=true; if($('pay')) $('pay').hidden=true; if($('ctaLegal')) $('ctaLegal').hidden=false; LAST=null; if($('btnInf')) $('btnInf').disabled=true; renderMkt(0,0); renderMap(); return;
   }
   const depto = S.tipo==='depto';
   const plantas = +S.plantas || 1;
@@ -1229,7 +1254,43 @@ function calc(){
   LAST={valor,min:valor*(1-m),max:valor*(1+m),m,cub,semi,desc,sup,f,base,zi:+zonaSel.value,repo,costo:COSTO_M2[S.cat]};
   if($('btnInf')) $('btnInf').disabled=false;
   if(typeof leadLink==='function') leadLink();
+  renderFund();
   renderMkt(valor,cub); renderMap();
+}
+/* ---- Fundamento del valor: paso 1 abierto, pasos 2 a 6 en la tasación profesional ---- */
+const FUND_LOCK = [
+  ['Superficies según plano y catastro','Cubierta, semicubierta, pileta y anexos, verificadas contra el plano de mensura y la verificación catastral.'],
+  ['Comparables de mercado de la zona','Operaciones y publicaciones de la zona homogeneizadas por superficie, ubicación y estado.'],
+  ['Estado y calidad de terminaciones','Análisis de la propiedad en persona: estructura, terminaciones, instalaciones y mantenimiento.'],
+  ['Situación documental','Mensura, plano de obra, final de obra e inscripción registral: lo que está declarado y lo que no.'],
+  ['Estrategia de precio','Precio de mercado, precio de publicación y precio de venta para cerrar la operación.']
+];
+function renderFund(){
+  const box=$('fund'); if(!box||!LAST) return;
+  const L=LAST, depto=S.tipo==='depto', z=ZONAS[L.zi]||{};
+  const cubEq=L.cub+L.semi*PESO_SEMI;
+  const m2=n=>Math.round(n).toLocaleString('es-AR')+' m²';
+  const terr=(!depto && L.desc>0 && z.lote) ? L.desc*z.lote : 0;
+  const cons=r1000(L.valor)-terr;
+  let p1;
+  if(terr && cons>L.valor*0.2){
+    p1=`<div class="ft">Terreno y construcción</div>
+      <div class="fd">Terreno: ${m2(L.desc)} × ${usd(z.lote)}/m² = <em>${usd(terr)}</em><br>
+      Construcción: <em>${usd(cons)}</em> → <em>${usd(cons/cubEq)} por m² de construcción</em> (sin terreno)<br>
+      <span style="opacity:.8">${m2(cubEq)} equivalentes: cubiertos completos y semicubiertos al ${Math.round(PESO_SEMI*100)} %. Valor del m² de terreno: referencia de la zona.</span></div>`;
+  } else {
+    p1=`<div class="ft">Valor por m² construido</div>
+      <div class="fd">${usd(r1000(L.valor))} ÷ ${m2(L.cub)} = <em>${usd(r1000(L.valor)/L.cub)} por m² construido</em></div>`;
+  }
+  let h=`<div class="fstep"><b>1</b><div>${p1}</div></div>`;
+  FUND_LOCK.forEach(([t,d],i)=>{
+    h+=`<div class="fstep lock"><b>${i+2}</b><div><div class="ft">${t}</div><div class="fd" aria-hidden="true">${d}</div></div><span class="lk" aria-label="Disponible en la tasación profesional">🔒</span></div>`;
+  });
+  $('fundSteps').innerHTML=h;
+  const zn=z.n?` en ${z.n}`:'';
+  const msg=`Hola José Ignacio, hice la estimación en Valuo de mi propiedad${zn} (${usd(r1000(L.valor))}) y quiero el fundamento completo con una tasación profesional ONE.`;
+  $('fundWa').href='https://wa.me/5493816363940?text='+encodeURIComponent(msg);
+  box.hidden=false;
 }
 $('tgl').addEventListener('click',()=>{
   const d=$('det'); d.classList.toggle('hide');
