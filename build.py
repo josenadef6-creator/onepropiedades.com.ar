@@ -201,7 +201,8 @@ def copiar_estaticos():
         for nombre in archivos:
             if rel == "." and (nombre in NO_PUBLICAR or nombre.startswith(".")):
                 continue
-            if rel == "." and nombre.endswith(".html") and nombre not in HTML_EXTRA:
+            if (rel == "." and nombre.endswith(".html") and nombre not in HTML_EXTRA
+                    and not nombre.startswith("google")):  # el archivo de verificación de Google sí se publica
                 continue  # las páginas viejas se reemplazan por las generadas
             origen = os.path.join(actual, nombre)
             destino = os.path.join(SALIDA, rel, nombre)
@@ -219,6 +220,22 @@ def copiar_estaticos():
             shutil.copy2(origen, destino)
 
 
+# Páginas fijas que van al sitemap (las propiedades se suman solas).
+PAGINAS_SITEMAP = ["", "valuo/", "calculadora/", "alquileres/", "rentabilidad/"]
+
+
+def escribir_sitemap(props):
+    from datetime import date
+    hoy = date.today().isoformat()
+    urls = [DOMINIO + p for p in PAGINAS_SITEMAP] + [DOMINIO + p["link"] + ".html" for p in props]
+    filas = "".join("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(u), hoy) for u in urls)
+    escribir(os.path.join(SALIDA, "sitemap.xml"),
+             '<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + filas + "</urlset>\n")
+    escribir(os.path.join(SALIDA, "robots.txt"),
+             "User-agent: *\nDisallow: /admin/\n\nSitemap: %ssitemap.xml\n" % DOMINIO)
+
+
 def main():
     props = cargar_propiedades()
     if os.path.isdir(SALIDA):
@@ -234,6 +251,8 @@ def main():
     index = leer(os.path.join(RAIZ, "plantillas", "index.html"))
     escribir(os.path.join(SALIDA, "index.html"),
              index.replace("[[TARJETAS]]", "".join(tarjeta(p) for p in props)))
+
+    escribir_sitemap(props)
 
     print("Listo: %d propiedades publicadas en _site/" % len(props))
     for p in props:
