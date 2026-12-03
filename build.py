@@ -32,9 +32,9 @@ WHATSAPP = "5493816363940"  # WhatsApp central de ONE
 # Si el número queda vacío, las consultas van al WhatsApp central.
 VENDEDORES = {
     "nacho": {"nombre": "José Ignacio Nadef", "cargo": "Corredor Inmobiliario · Matr. C.I. 0432", "whatsapp": "5493816363940"},
-    "belu":  {"nombre": "Belén Bulacio", "cargo": "Asesora Inmobiliaria", "whatsapp": ""},
-    "pablo": {"nombre": "Pablo Norry", "cargo": "Asesor Inmobiliario", "whatsapp": ""},
-    "cuchi": {"nombre": "Ramiro Ferreyra", "cargo": "Asesor Inmobiliario", "whatsapp": ""},
+    "belu":  {"nombre": "Belén Bulacio", "cargo": "Asesora Inmobiliaria", "whatsapp": "5493812012578"},
+    "pablo": {"nombre": "Pablo Norry", "cargo": "Asesor Inmobiliario", "whatsapp": "5493814568800"},
+    "cuchi": {"nombre": "Ramiro Ferreyra", "cargo": "Asesor Inmobiliario", "whatsapp": "5493814465008"},
 }
 
 # Localidades para el buscador, "Explorá por zona" y el mapa.
