@@ -6,9 +6,9 @@ Lee cada propiedad de la carpeta propiedades/ (un .json por propiedad, que
 se carga desde el panel onepropiedades.com.ar/admin) y arma la web completa
 en la carpeta _site/, que es la que publica Netlify:
 
-  - index.html con el buscador, el catálogo, el mapa, "Explorá por zona" y las últimas notas
+  - index.html con el buscador, el catálogo, el mapa y "Explorá por zona"
   - una página por propiedad (ej. _site/the-point.html)
-  - el blog: _site/blog/index.html y una página por nota (notas/*.json)
+  - /reporte (panel del propietario) y /equipo (panel del equipo), que leen las estadísticas de functions/api
   - fotos, logos, panel de administración y demás archivos
 
 Se corre solo en Netlify con cada cambio. Para probarlo en la compu:
@@ -53,7 +53,7 @@ ESTADOS = {"disponible": "", "reservada": "Reservada", "vendida": "Vendida", "al
 
 # Archivos y carpetas del repo que NO se publican.
 NO_PUBLICAR = {
-    "_site", ".git", ".github", "plantillas", "propiedades", "notas", "build.py",
+    "_site", ".git", ".github", "plantillas", "propiedades", "notas", "functions", "build.py",
     "netlify.toml", "requirements.txt", "README.md", "__pycache__",
 }
 # Páginas HTML sueltas del repo que sí se publican tal cual.
@@ -403,173 +403,20 @@ def copiar_estaticos():
             shutil.copy2(origen, destino)
 
 
-# ---------------------------------------------------------------- blog ----
-
-MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
-         "septiembre", "octubre", "noviembre", "diciembre"]
-CATEGORIAS = {"mercado": "Mercado", "credito": "Crédito hipotecario", "alquileres": "Alquileres",
-              "inversion": "Inversión", "normativa": "Normativa", "consejos": "Consejos"}
-
-
-def fecha_larga(iso):
-    try:
-        a, m, d = [int(x) for x in str(iso)[:10].split("-")]
-        return "%d de %s de %d" % (d, MESES[m - 1], a)
-    except Exception:
-        return ""
-
-
-def _inline(t):
-    """Negrita, itálica, links e imágenes dentro de una línea (el texto ya viene escapado)."""
-    t = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)",
-               lambda m: '<img src="%s" alt="%s" loading="lazy">' % (ruta_foto(m.group(2)), m.group(1)), t)
-    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
-               lambda m: '<a href="%s"%s>%s</a>' % (
-                   m.group(2), ' target="_blank" rel="noopener"' if m.group(2).startswith("http") else "",
-                   m.group(1)), t)
-    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
-    t = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])", r"<em>\1</em>", t)
-    t = re.sub(r"(?<![\w])_(?!\s)(.+?)(?<!\s)_(?![\w])", r"<em>\1</em>", t)
-    return t
-
-
-def markdown(texto):
-    """Markdown simple del editor del panel: títulos, párrafos, listas, citas, negrita,
-    itálica, links e imágenes."""
-    lineas = html.escape(str(texto or ""), quote=False).replace("\r", "").split("\n")
-    out, parrafo, lista, tipo_lista = [], [], [], None
-
-    def cerrar():
-        nonlocal parrafo, lista, tipo_lista
-        if parrafo:
-            out.append("<p>%s</p>" % _inline(" ".join(parrafo)))
-            parrafo = []
-        if lista:
-            out.append("<%s>%s</%s>" % (tipo_lista, "".join("<li>%s</li>" % _inline(i) for i in lista), tipo_lista))
-            lista, tipo_lista = [], None
-
-    for ln in lineas:
-        s = ln.strip()
-        if not s:
-            cerrar()
-            continue
-        m = re.match(r"(#{1,4})\s+(.*)", s)
-        if m:
-            cerrar()
-            nivel = max(2, min(len(m.group(1)), 4))  # el título de la nota ya es h1
-            out.append("<h%d>%s</h%d>" % (nivel, _inline(m.group(2)), nivel))
-            continue
-        m = re.match(r"(?:[-*+]|(\d+)[.)])\s+(.*)", s)
-        if m:
-            t = "ol" if m.group(1) else "ul"
-            if parrafo or (lista and tipo_lista != t):
-                cerrar()
-            tipo_lista = t
-            lista.append(m.group(2))
-            continue
-        if s.startswith("&gt;"):
-            cerrar()
-            out.append("<blockquote>%s</blockquote>" % _inline(s[4:].strip()))
-            continue
-        if lista:
-            cerrar()
-        parrafo.append(s)
-    cerrar()
-    return "\n".join(out)
-
-
-def cargar_notas():
-    carpeta = os.path.join(RAIZ, "notas")
-    notas = []
-    if not os.path.isdir(carpeta):
-        return notas
-    for nombre in sorted(os.listdir(carpeta)):
-        if not nombre.endswith(".json"):
-            continue
-        n = json.loads(leer(os.path.join(carpeta, nombre)))
-        if not n.get("publicada"):
-            continue
-        n["link"] = str(n.get("link") or os.path.splitext(nombre)[0]).strip().lower()
-        n["fecha"] = str(n.get("fecha") or "")[:10]
-        n["imagen"] = ruta_foto(n.get("imagen"))
-        n["categoria_txt"] = CATEGORIAS.get(n.get("categoria"), "Mercado")
-        notas.append(n)
-    notas.sort(key=lambda n: n["fecha"], reverse=True)
-    return notas
-
-
-def tarjeta_nota(n, prefijo=""):
-    img = ('<img src="%s%s" alt="" loading="lazy">' % (prefijo, esc_attr(n["imagen"]))
-           if n["imagen"] else '<span class="nota-sin-foto">ONE</span>')
-    return (
-        '      <a class="nota" href="%sblog/%s.html">\n'
-        '        <div class="nota-foto">%s</div>\n'
-        '        <div class="nota-body">\n'
-        '          <p class="nota-meta">%s · %s</p>\n'
-        '          <h3>%s</h3>\n'
-        '          <p class="nota-resumen">%s</p>\n'
-        '          <span class="nota-leer">Leer nota →</span>\n'
-        '        </div>\n'
-        '      </a>\n'
-    ) % (prefijo, esc_attr(n["link"]), img, esc(n["categoria_txt"]), esc(fecha_larga(n["fecha"])),
-         esc(n.get("titulo")), esc(n.get("resumen")))
-
-
-def pagina_nota(n, plantilla, otras):
-    autor = n.get("autor") or "José Ignacio Nadef"
-    desc = (n.get("resumen") or "").strip()
-    reemplazos = {
-        "[[TITULO]]": esc(n.get("titulo")),
-        "[[TITULO_ATTR]]": esc_attr(n.get("titulo")),
-        "[[DESCRIPCION]]": esc_attr(desc),
-        "[[URL]]": esc_attr(DOMINIO + "blog/" + n["link"] + ".html"),
-        "[[OG_IMAGEN]]": esc_attr(DOMINIO + (n["imagen"] or "og-one.jpg")),
-        "[[CATEGORIA]]": esc(n["categoria_txt"]),
-        "[[FECHA]]": esc(fecha_larga(n["fecha"])),
-        "[[FECHA_ISO]]": esc_attr(n["fecha"]),
-        "[[AUTOR]]": esc(autor),
-        "[[RESUMEN]]": esc(desc),
-        "[[IMAGEN]]": ('<img class="nota-portada" src="../%s" alt="">' % esc_attr(n["imagen"])) if n["imagen"] else "",
-        "[[CUERPO]]": markdown(n.get("cuerpo")).replace('src="fotos/', 'src="../fotos/'),
-        "[[FUENTES]]": ('<p class="fuentes"><b>Fuentes:</b> %s</p>' % _inline(esc(n["fuentes"])))
-                       if (n.get("fuentes") or "").strip() else "",
-        "[[OTRAS]]": "".join(tarjeta_nota(o, "../") for o in otras),
-        "[[OTRAS_VISIBLE]]": "" if otras else " hidden",
-    }
-    salida = plantilla
-    for k, v in reemplazos.items():
-        salida = salida.replace(k, v)
-    return salida
-
-
-def escribir_blog(notas):
-    plantilla = leer(os.path.join(RAIZ, "plantillas", "nota.html"))
-    indice = leer(os.path.join(RAIZ, "plantillas", "blog.html"))
-    carpeta = os.path.join(SALIDA, "blog")
-    os.makedirs(carpeta, exist_ok=True)
-    for n in notas:
-        otras = [o for o in notas if o is not n][:3]
-        escribir(os.path.join(carpeta, n["link"] + ".html"), pagina_nota(n, plantilla, otras))
-    lista = "".join(tarjeta_nota(n, "../") for n in notas) or (
-        '      <p class="vacio">Muy pronto vas a encontrar acá las notas de mercado de ONE.</p>\n')
-    escribir(os.path.join(carpeta, "index.html"), indice.replace("[[NOTAS]]", lista))
-
-
 # Páginas fijas que van al sitemap (las propiedades se suman solas).
-PAGINAS_SITEMAP = ["", "blog/", "valuo/", "calculadora/", "alquileres/", "rentabilidad/"]
+PAGINAS_SITEMAP = ["", "valuo/", "calculadora/", "alquileres/", "rentabilidad/"]
 
 
-def escribir_sitemap(props, notas=()):
+def escribir_sitemap(props):
     from datetime import date
     hoy = date.today().isoformat()
-    urls = ([DOMINIO + p for p in PAGINAS_SITEMAP] + [DOMINIO + p["link"] + ".html" for p in props]
-            + [DOMINIO + "blog/" + n["link"] + ".html" for n in notas])
+    urls = [DOMINIO + p for p in PAGINAS_SITEMAP] + [DOMINIO + p["link"] + ".html" for p in props]
     filas = "".join("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(u), hoy) for u in urls)
     escribir(os.path.join(SALIDA, "sitemap.xml"),
              '<?xml version="1.0" encoding="UTF-8"?>\n'
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + filas + "</urlset>\n")
     escribir(os.path.join(SALIDA, "robots.txt"),
-             "User-agent: *\nDisallow: /admin/\n\nSitemap: %ssitemap.xml\n" % DOMINIO)
+             "User-agent: *\nDisallow: /admin/\nDisallow: /equipo/\nDisallow: /reporte/\n\nSitemap: %ssitemap.xml\n" % DOMINIO)
 
 
 def main():
@@ -584,26 +431,28 @@ def main():
     for p in props:
         escribir(os.path.join(SALIDA, p["link"] + ".html"), pagina_propiedad(p, plantilla, galeria))
 
-    notas = cargar_notas()
-    escribir_blog(notas)
-
     index = leer(os.path.join(RAIZ, "plantillas", "index.html"))
     index = (index.replace("[[TARJETAS]]", "".join(tarjeta(p) for p in props))
              .replace("[[DATOS_JSON]]", datos_json(props))
-             .replace("[[ZONAS]]", bloque_zonas(props))
-             .replace("[[NOTAS]]", "".join(tarjeta_nota(n) for n in notas[:3]))
-             .replace("[[NOTAS_VISIBLE]]", "" if notas else " hidden"))
+             .replace("[[ZONAS]]", bloque_zonas(props)))
     escribir(os.path.join(SALIDA, "index.html"), index)
 
-    escribir_sitemap(props, notas)
+    escribir_sitemap(props)
 
-    print("Listo: %d propiedades y %d notas publicadas en _site/" % (len(props), len(notas)))
+    # Datos públicos de las propiedades para el panel del propietario y el del equipo.
+    os.makedirs(os.path.join(SALIDA, "datos"), exist_ok=True)
+    lista = json.loads(datos_json(props).replace("<\\/", "</"))
+    for item, p in zip(lista, props):
+        item["vendedor"] = p["vendedor_datos"]["nombre"]
+        item["vendedor_clave"] = p.get("vendedor") or "nacho"
+        item["whatsapp"] = p["whatsapp_numero"]
+    escribir(os.path.join(SALIDA, "datos", "propiedades.json"), json.dumps(lista, ensure_ascii=False))
+
+    print("Listo: %d propiedades publicadas en _site/" % len(props))
     for p in props:
         print("  - %s.html  (%d fotos · %s · %s · %s · %s)" % (
             p["link"], len(p["fotos"]), p["localidad"], p["estado"], p["precio_usd"],
             p["vendedor_datos"]["nombre"]))
-    for n in notas:
-        print("  - blog/%s.html" % n["link"])
 
 
 if __name__ == "__main__":

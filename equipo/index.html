@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel del equipo · ONE Propiedades</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  :root{--teal:#1A6B6B;--teal-deep:#12504F;--teal-med:#238880;--emerald:#44A690;--mint:#79C1B8;--cream:#F7F2E8;--ink:#2B3A38;--ink-soft:#5A6B68;--line:#DCD6C7;
+    --f:"Poppins","Segoe UI",system-ui,-apple-system,sans-serif}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1100px;margin-inline:auto;padding-inline:16px}
+  .top{background:var(--teal);color:var(--cream);position:sticky;top:0;z-index:5}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px}
+  .top img{height:32px;width:auto}
+  .top span{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600}
+  .top button{background:none;border:1px solid rgba(247,242,232,.4);color:var(--cream);font-family:var(--f);font-size:.75rem;border-radius:99px;padding:6px 12px;cursor:pointer}
+  h1{font-size:1.4rem;margin:22px 0 4px}
+  .sub{margin:0;color:var(--ink-soft);font-size:.86rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:999px;font-family:var(--f);font-weight:600;font-size:.8rem;text-decoration:none;border:1px solid var(--line);cursor:pointer;background:#fff;color:var(--teal)}
+  .btn:hover{border-color:var(--teal)}
+  .btn.solido{background:var(--emerald);border-color:var(--emerald);color:#08302B}
+  .btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+  .login{max-width:380px;margin:70px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px}
+  .login h1{margin-top:0}
+  label{display:block;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 6px}
+  input,select,textarea{width:100%;font-family:var(--f);font-size:.9rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  textarea{min-height:74px;resize:vertical}
+  .error{color:#a0402a;font-size:.84rem;margin-top:10px;min-height:1.2em}
+
+  .resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+  @media (max-width:720px){.resumen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .res{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .res small{display:block;font-size:.66rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .res b{display:block;font-size:1.6rem;font-weight:800;color:var(--teal);margin-top:4px;font-variant-numeric:tabular-nums}
+  .res.top1{background:var(--teal);border-color:var(--teal)}
+  .res.top1 small{color:var(--mint)}
+  .res.top1 b{color:var(--cream)}
+
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:end}
+  .filtros div{min-width:170px}
+  .filtros label{margin-top:0}
+
+  .lista{display:flex;flex-direction:column;gap:12px;margin:16px 0 40px}
+  .prop{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .prop-top{display:grid;grid-template-columns:86px 1fr auto;gap:14px;align-items:center}
+  @media (max-width:640px){.prop-top{grid-template-columns:70px 1fr}.prop-top .etapa{grid-column:1/-1}}
+  .mini{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:var(--cream)}
+  .prop h2{font-size:.98rem;margin:0}
+  .meta{font-size:.76rem;color:var(--ink-soft);margin-top:2px}
+  .chip{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--cream);color:var(--teal);margin-left:6px;vertical-align:2px}
+  .chip.vendida{background:var(--teal);color:var(--cream)}
+  .etapa label{margin:0 0 4px}
+  .metricas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+  @media (max-width:640px){.metricas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .m{background:var(--cream);border-radius:10px;padding:9px 10px}
+  .m small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .m b{font-size:1.1rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .m.alerta{background:#FBEDE3}
+  .m.alerta b{color:#a0582a}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .registrar{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+  .form-grid label{margin-top:0}
+  .regs{list-style:none;margin:12px 0 0;padding:0}
+  .regs li{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:.84rem}
+  .regs li:first-child{border-top:0}
+  .regs b{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-med)}
+  .regs button{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-family:var(--f);font-size:.75rem;flex:0 0 auto}
+  .aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.84rem;z-index:20}
+  .vacio{color:var(--ink-soft);font-size:.86rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a href="/"><img src="/logo-cream.png" alt="ONE Propiedades"></a>
+    <span>Panel del equipo</span>
+    <button type="button" id="salir" hidden>Salir</button>
+  </div>
+</header>
+
+<form class="login" id="login">
+  <h1>Panel del equipo ONE</h1>
+  <p class="sub">Estadísticas de cada propiedad, registro de visitas y ofertas, y el link del reporte para cada propietario.</p>
+  <label for="clave">Clave del equipo</label>
+  <input id="clave" type="password" autocomplete="current-password" required>
+  <p class="error" id="login-error" role="alert"></p>
+  <button class="btn solido" type="submit" style="width:100%;margin-top:6px">Entrar</button>
+</form>
+
+<main class="wrap" id="panel" hidden>
+  <h1>Propiedades de ONE</h1>
+  <p class="sub" id="sub-fecha">Datos en tiempo real de onepropiedades.com.ar</p>
+
+  <div class="resumen" id="resumen"></div>
+
+  <div class="filtros">
+    <div>
+      <label for="f-vend">Vendedor</label>
+      <select id="f-vend"><option value="">Todos</option><option value="nacho">Nacho</option><option value="belu">Belu</option><option value="pablo">Pablo</option><option value="cuchi">Cuchi</option></select>
+    </div>
+    <div>
+      <label for="f-estado">Propiedades</label>
+      <select id="f-estado"><option value="activas">En venta / alquiler</option><option value="cerradas">Vendidas / alquiladas</option><option value="todas">Todas</option></select>
+    </div>
+    <div>
+      <label for="f-orden">Ordenar por</label>
+      <select id="f-orden"><option value="s7">Visitas de la semana</option><option value="total">Visitas totales</option><option value="consultas">Consultas</option><option value="titulo">Nombre</option></select>
+    </div>
+  </div>
+
+  <div class="lista" id="lista"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ETAPAS = ["Sin definir", "1 · Tasación y ACM", "2 · Producción", "3 · Difusión", "4 · Visitas y ofertas", "5 · Reserva y escritura"];
+  var NOM = { visita: "Visita", oferta: "Oferta", novedad: "Novedad" };
+  var clave = "", PROPS = [], DATOS = null;
+
+  function leer(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function marcarEquipo() { try { localStorage.setItem("one_equipo", "1"); } catch (e) {} }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function n(v) { return Number(v || 0).toLocaleString("es-AR"); }
+  function hoyISO() { return new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10); }
+  function avisar(t) {
+    var a = $("aviso") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "aviso", className: "aviso" }));
+    a.setAttribute("role", "status"); a.textContent = t; a.hidden = false;
+    clearTimeout(avisar.t); avisar.t = setTimeout(function () { a.hidden = true; }, 2600);
+  }
+
+  function api(metodo, ruta, cuerpo) {
+    return fetch(ruta, { method: metodo, cache: "no-store", headers: { "x-clave": clave, "content-type": "application/json" },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || "Error"); e.status = r.status; throw e; } return j; }); });
+  }
+
+  function cargar() {
+    return fetch("/datos/propiedades.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (lista) {
+      PROPS = lista;
+      return api("GET", "/api/equipo?props=" + encodeURIComponent(lista.map(function (p) { return p.link; }).join(",")));
+    }).then(function (d) { DATOS = d; pintar(); });
+  }
+
+  function st(p, tipo, campo) { var s = (DATOS.props[p.link] || { stats: {} }).stats[tipo]; return s ? s[campo] || 0 : 0; }
+  function linkPropietario(p) { return location.origin + "/reporte/?p=" + encodeURIComponent(p.link) + "&k=" + DATOS.codigos[p.link]; }
+  function cerrada(p) { return p.estado === "vendida" || p.estado === "alquilada"; }
+
+  function pintar() {
+    var fv = $("f-vend").value, fe = $("f-estado").value, fo = $("f-orden").value;
+    var lista = PROPS.filter(function (p) {
+      if (fv && p.vendedor_clave !== fv) return false;
+      if (fe === "activas" && cerrada(p)) return false;
+      if (fe === "cerradas" && !cerrada(p)) return false;
+      return true;
+    });
+    lista.sort(function (a, b) {
+      if (fo === "titulo") return a.titulo.localeCompare(b.titulo);
+      if (fo === "total") return st(b, "vista", "total") - st(a, "vista", "total");
+      if (fo === "consultas") return st(b, "whatsapp", "total") - st(a, "whatsapp", "total");
+      return st(b, "vista", "s7") - st(a, "vista", "s7");
+    });
+
+    var v7 = 0, w7 = 0, v30 = 0, activas = 0;
+    lista.forEach(function (p) { v7 += st(p, "vista", "s7"); w7 += st(p, "whatsapp", "s7"); v30 += st(p, "vista", "s30"); if (!cerrada(p)) activas++; });
+    $("resumen").innerHTML =
+      '<div class="res top1"><small>Visitas esta semana</small><b>' + n(v7) + "</b></div>" +
+      '<div class="res"><small>Consultas esta semana</small><b>' + n(w7) + "</b></div>" +
+      '<div class="res"><small>Visitas últimos 30 días</small><b>' + n(v30) + "</b></div>" +
+      '<div class="res"><small>Propiedades activas</small><b>' + n(activas) + "</b></div>";
+    $("sub-fecha").textContent = "Datos en tiempo real de onepropiedades.com.ar · actualizado " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+
+    $("lista").innerHTML = lista.length ? lista.map(function (p) {
+      var d = DATOS.props[p.link] || {}, et = d.etapa || 0;
+      var vt = st(p, "vista", "total"), wt = st(p, "whatsapp", "total");
+      var conv = vt ? Math.round(wt / vt * 1000) / 10 : 0;
+      var sinMovimiento = !cerrada(p) && st(p, "vista", "s7") === 0;
+      var opciones = ETAPAS.map(function (t, i) { return '<option value="' + i + '"' + (i === et ? " selected" : "") + (i === 0 ? " disabled" : "") + ">" + t + "</option>"; }).join("");
+      return '<article class="prop" data-link="' + esc(p.link) + '">' +
+        '<div class="prop-top">' +
+          (p.foto ? '<img class="mini" src="/' + esc(p.foto) + '" alt="">' : '<div class="mini"></div>') +
+          "<div><h2>" + esc(p.titulo) + (cerrada(p) ? '<span class="chip vendida">' + esc(p.estado) + "</span>" : "") + "</h2>" +
+          '<p class="meta">' + esc(p.zona) + " · " + esc(p.precio || "Consultar") + " · " + esc(p.vendedor) + "</p>" +
+          '<p class="meta">' + (d.ultimo_registro ? "Último registro: " + esc(d.ultimo_registro) + " · " + d.registros + " en total" : "Sin registros de visitas u ofertas") + "</p></div>" +
+          '<div class="etapa"><label for="et-' + esc(p.link) + '">Etapa</label><select id="et-' + esc(p.link) + '" data-etapa="' + esc(p.link) + '">' + opciones + "</select></div>" +
+        "</div>" +
+        '<div class="metricas">' +
+          '<div class="m' + (sinMovimiento ? " alerta" : "") + '"><small>Visitas 7 días</small><b>' + n(st(p, "vista", "s7")) + "</b></div>" +
+          '<div class="m"><small>Visitas 30 días</small><b>' + n(st(p, "vista", "s30")) + "</b></div>" +
+          '<div class="m"><small>Visitas total</small><b>' + n(vt) + "</b></div>" +
+          '<div class="m"><small>Consultas WhatsApp</small><b>' + n(wt) + "</b></div>" +
+          '<div class="m"><small>Consultas / visitas</small><b>' + (vt ? conv.toLocaleString("es-AR") + "%" : "—") + "</b></div>" +
+        "</div>" +
+        '<div class="acciones">' +
+          '<button class="btn solido" type="button" data-accion="registrar">+ Registrar visita u oferta</button>' +
+          '<button class="btn" type="button" data-accion="copiar">Copiar link del propietario</button>' +
+          '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent("Hola, te comparto el reporte de tu propiedad en ONE. Ahí ves en tiempo real las visitas, las consultas y cómo avanza la venta: " + linkPropietario(p)) + '">Enviar por WhatsApp</a>' +
+          '<a class="btn" target="_blank" rel="noopener" href="' + esc(linkPropietario(p)) + '">Ver reporte</a>' +
+          '<a class="btn" target="_blank" rel="noopener" href="/' + esc(p.link) + '.html">Ver ficha</a>' +
+        "</div>" +
+        '<div class="registrar" hidden></div>' +
+      "</article>";
+    }).join("") : '<p class="vacio">No hay propiedades con esos filtros.</p>';
+  }
+
+  function abrirRegistro(art) {
+    var caja = art.querySelector(".registrar"), link = art.dataset.link;
+    if (!caja.hidden) { caja.hidden = true; return; }
+    caja.hidden = false;
+    caja.innerHTML =
+      '<form class="form-reg"><div class="form-grid">' +
+        '<div><label>Tipo</label><select name="tipo"><option value="visita">Visita presencial</option><option value="oferta">Oferta</option><option value="novedad">Novedad (precio, portales, etc.)</option></select></div>' +
+        '<div><label>Fecha</label><input type="date" name="fecha" value="' + hoyISO() + '"></div>' +
+        '<div class="solo-oferta" hidden><label>Monto y estado</label><div style="display:flex;gap:6px"><input name="monto" placeholder="US$ 240.000"><select name="estado"><option>Recibida</option><option>En negociación</option><option>Aceptada</option><option>Rechazada</option></select></div></div>' +
+      "</div>" +
+      '<label>Comentario <span style="text-transform:none;letter-spacing:0;font-weight:400">(lo ve el propietario)</span></label>' +
+      '<textarea name="texto" placeholder="Ej: Familia joven, vino por Instagram. Le gustó la galería; le pareció chico el segundo dormitorio."></textarea>' +
+      '<div class="acciones"><button class="btn solido" type="submit">Guardar</button><button class="btn" type="button" data-cerrar>Cerrar</button></div></form>' +
+      '<ul class="regs"><li class="vacio">Cargando registros…</li></ul>';
+    var f = caja.querySelector("form");
+    f.tipo.addEventListener("change", function () { caja.querySelector(".solo-oferta").hidden = f.tipo.value !== "oferta"; });
+    caja.querySelector("[data-cerrar]").addEventListener("click", function () { caja.hidden = true; });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      api("POST", "/api/equipo", { accion: "registro", prop: link, tipo: f.tipo.value, fecha: f.fecha.value,
+        texto: f.texto.value, monto: f.tipo.value === "oferta" ? f.monto.value : "", estado: f.tipo.value === "oferta" ? f.estado.value : "" })
+        .then(function () { avisar("Guardado. Ya lo ve el propietario en su reporte."); f.texto.value = ""; f.monto.value = ""; listarRegistros(caja, link); })
+        .catch(function (er) { avisar(er.message); });
+    });
+    listarRegistros(caja, link);
+  }
+
+  function listarRegistros(caja, link) {
+    api("GET", "/api/equipo?registros=" + encodeURIComponent(link)).then(function (d) {
+      var ul = caja.querySelector(".regs");
+      ul.innerHTML = d.registros.length ? d.registros.map(function (r) {
+        return "<li><div><b>" + (NOM[r.tipo] || esc(r.tipo)) + " · " + esc(r.fecha) + "</b><br>" +
+          (r.monto ? "<strong>" + esc(r.monto) + "</strong> · " + esc(r.estado) + "<br>" : "") + esc(r.texto) + "</div>" +
+          '<button type="button" data-borrar="' + r.id + '">Borrar</button></li>';
+      }).join("") : '<li class="vacio">Todavía no hay registros para esta propiedad.</li>';
+      ul.querySelectorAll("[data-borrar]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (!window.confirm("¿Borrar este registro? El propietario deja de verlo.")) return;
+          api("POST", "/api/equipo", { accion: "borrar", id: +b.dataset.borrar }).then(function () { listarRegistros(caja, link); });
+        });
+      });
+    }).catch(function (er) { avisar(er.message); });
+  }
+
+  $("lista").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-accion]");
+    if (!b) return;
+    var art = b.closest(".prop"), p = PROPS.filter(function (x) { return x.link === art.dataset.link; })[0];
+    if (b.dataset.accion === "registrar") abrirRegistro(art);
+    if (b.dataset.accion === "copiar") {
+      var url = linkPropietario(p);
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { avisar("Link copiado. Pegalo en el WhatsApp del propietario."); })
+        .catch(function () { window.prompt("Copiá el link del propietario:", url); });
+    }
+  });
+  $("lista").addEventListener("change", function (e) {
+    var s = e.target.closest("[data-etapa]");
+    if (!s) return;
+    api("POST", "/api/equipo", { accion: "etapa", prop: s.dataset.etapa, etapa: +s.value })
+      .then(function () { (DATOS.props[s.dataset.etapa] = DATOS.props[s.dataset.etapa] || { stats: {} }).etapa = +s.value; avisar("Etapa actualizada."); })
+      .catch(function (er) { avisar(er.message); });
+  });
+  ["f-vend", "f-estado", "f-orden"].forEach(function (id) { $(id).addEventListener("change", pintar); });
+
+  function entrar(c) {
+    clave = c;
+    return cargar().then(function () {
+      guardar("one_clave", c); marcarEquipo();
+      $("login").hidden = true; $("panel").hidden = false; $("salir").hidden = false;
+    });
+  }
+  $("login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("login-error").textContent = "";
+    entrar($("clave").value).catch(function (er) { $("login-error").textContent = er.message || "No se pudo entrar."; });
+  });
+  $("salir").addEventListener("click", function () { guardar("one_clave", null); location.reload(); });
+  var previa = leer("one_clave");
+  if (previa) entrar(previa).catch(function () { guardar("one_clave", null); });
+  setInterval(function () {
+    var abierto = document.querySelector(".registrar:not([hidden])");
+    if (clave && !abierto && !$("panel").hidden && document.visibilityState === "visible") cargar().catch(function () {});
+  }, 60000);
+})();
+</script>
+</body>
+</html>

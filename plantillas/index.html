@@ -513,19 +513,6 @@
   .zona-txt small{font-size:.8rem;color:var(--mint)}
   .zona-ver{font-size:.78rem;font-weight:600;opacity:.85}
 
-  /* ---------- notas del blog ---------- */
-  .notas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:30px}
-  .nota{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
-  .nota:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(26,107,107,.13)}
-  .nota-foto{aspect-ratio:16/9;background:linear-gradient(150deg,var(--teal) 0%,var(--teal-med) 55%,var(--emerald) 100%);display:grid;place-items:center;overflow:hidden}
-  .nota-foto img{width:100%;height:100%;object-fit:cover;display:block}
-  .nota-sin-foto{font-size:1.6rem;font-weight:800;letter-spacing:.2em;color:rgba(247,242,232,.8)}
-  .nota-body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .nota-meta{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-soft)}
-  .nota h3{font-size:1.05rem;font-weight:600}
-  .nota-resumen{font-size:.9rem;color:var(--text-soft)}
-  .nota-leer{margin-top:auto;padding-top:6px;font-size:.84rem;font-weight:600;color:var(--accent)}
-
   /* ---------- comparador ---------- */
   .cmp-barra{
     position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;
@@ -575,7 +562,7 @@
       <a class="hide-sm" href="#inicio">Inicio</a>
       <a class="hide-sm" href="#tasacion">Tasación</a>
       <a class="hide-sm" href="#propiedades">Propiedades</a>
-      <a class="hide-sm" href="#nosotros">Nosotros</a> <a class="hide-sm" href="/blog/">Blog</a>       <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
+      <a class="hide-sm" href="#nosotros">Nosotros</a>       <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
       <a class="btn btn-solid btn-sm" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20asesorarme" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
   </div>
@@ -770,19 +757,6 @@
   </div>
 </section>
 
-<section id="notas"[[NOTAS_VISIBLE]]>
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Mercado inmobiliario</p>
-        <h2>Notas de ONE</h2>
-      </div>
-      <a class="btn btn-ghost btn-sm" href="/blog/">Ver todas las notas</a>
-    </div>
-    <div class="notas-grid">
-[[NOTAS]]    </div>
-  </div>
-</section>
 
 <div class="cmp-barra" id="cmp-barra" hidden>
   <span id="cmp-texto">Comparar</span>
@@ -874,6 +848,7 @@
 var PROPS = [[DATOS_JSON]];
 </script>
 <script src="buscador.js" defer></script>
+<script src="seguimiento.js" defer></script>
 
 <footer>
   <div class="wrap">
