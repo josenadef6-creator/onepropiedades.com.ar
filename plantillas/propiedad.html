@@ -427,6 +427,13 @@
   .acciones .btn{flex:1 1 auto;justify-content:center}
   .aviso{margin-top:14px;font-size:.78rem;color:var(--text-soft)}
   .copiado{color:var(--emerald);font-weight:600}
+  .estado-ficha{display:inline-block;margin-left:10px;vertical-align:middle;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:999px;background:var(--teal);color:var(--cream)}
+  .estado-ficha.estado-reservada{background:var(--emerald);color:#08302B}
+  .asesor{margin-top:18px;font-size:.86rem;line-height:1.5;color:var(--text-soft)}
+  .asesor b{color:var(--text);font-weight:600}
+  .btn-fav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+  .btn-fav[aria-pressed="true"]{background:var(--teal);color:var(--cream);border-color:var(--teal)}
+  .btn-fav[aria-pressed="true"] svg{fill:currentColor}
 </style>
 </head>
 <body>
@@ -436,7 +443,7 @@
     <a class="mark" href="index.html"><img src="logo-cream.png" alt="ONE Propiedades"></a>
     <nav class="nav">
       <a class="hide-sm" href="index.html#propiedades">Propiedades</a>
-      <a class="hide-sm" href="index.html#tasacion">Tasación</a> <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
+      <a class="hide-sm" href="index.html#tasacion">Tasación</a> <a class="hide-sm" href="/blog/">Blog</a> <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
       <a class="btn btn-solid btn-sm" href="[[WHATSAPP]]" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
   </div>
@@ -449,14 +456,16 @@
 [[FOTOS]]      <div class="ficha-datos">
         <p class="zona">[[ZONA]]</p>
         <h1>[[TITULO]]</h1>
-        <p class="precio-grande">[[PRECIO]]</p>
+        <p class="precio-grande">[[PRECIO]][[ESTADO]]</p>
         <p class="resumen">[[RESUMEN]]</p>
         <dl class="ficha-lista">
 [[FICHA]]        </dl>
         <div class="acciones">
           <a class="btn btn-solid" href="[[WHATSAPP]]" target="_blank" rel="noopener">Consultar por WhatsApp</a>
           <button class="btn btn-ghost" id="compartir" type="button">Compartir</button>
+          <button class="btn btn-ghost btn-fav" id="guardar" type="button" aria-pressed="false" data-link="[[LINK]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span>Guardar</span></button>
         </div>
+        <p class="asesor">Te atiende <b>[[VENDEDOR]]</b></p>
         <p class="aviso" id="aviso">José Ignacio Nadef · Corredor Inmobiliario · Matr. C.I. 0432</p>
       </div>
     </div>
@@ -474,6 +483,17 @@
 
 [[SCRIPT_FOTOS]]
 <script>
+(function(){
+  var g=document.getElementById("guardar"), l=g.getAttribute("data-link"), favs=[];
+  try{ favs=JSON.parse(localStorage.getItem("one_favs")||"[]"); if(!Array.isArray(favs)) favs=[]; }catch(e){}
+  function pintar(){ var on=favs.indexOf(l)>=0; g.setAttribute("aria-pressed",on?"true":"false"); g.querySelector("span").textContent=on?"Guardada":"Guardar"; }
+  g.addEventListener("click",function(){
+    var i=favs.indexOf(l); if(i>=0) favs.splice(i,1); else favs.push(l);
+    try{ localStorage.setItem("one_favs",JSON.stringify(favs)); }catch(e){}
+    pintar();
+  });
+  pintar();
+})();
 (function(){
   var b=document.getElementById("compartir"), aviso=document.getElementById("aviso");
   var url=location.href, titulo=document.title;

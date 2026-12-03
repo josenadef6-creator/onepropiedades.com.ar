@@ -31,5 +31,9 @@
   "ficha": [],
   "titulo": "Casa en venta Country The Point. ",
   "link": "country-the-point",
-  "portada": "fotos/img_9117.jpg"
+  "portada": "fotos/img_9117.jpg",
+  "operacion": "venta",
+  "estado": "disponible",
+  "localidad": "san-pablo",
+  "vendedor": "nacho"
 }

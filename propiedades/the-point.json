@@ -51,5 +51,9 @@
   "titulo": "Casa en country",
   "link": "the-point",
   "portada_posicion": "",
-  "portada": "tp-portada.jpg"
+  "portada": "tp-portada.jpg",
+  "operacion": "venta",
+  "estado": "disponible",
+  "localidad": "san-pablo",
+  "vendedor": "nacho"
 }

@@ -33,7 +33,7 @@ collections:
     delete: true
     slug: "{{link}}"
     identifier_field: link
-    summary: "{{titulo}} · {{zona}} · {{precio}}"
+    summary: "{{titulo}} · {{zona}} · {{precio}} · {{estado}} · {{vendedor}}"
     sortable_fields: [orden, titulo, zona]
     editor:
       preview: false
@@ -58,6 +58,49 @@ collections:
           - { label: Terreno, value: terreno }
           - { label: Comercial, value: comercial }
 
+      - label: Operación
+        name: operacion
+        widget: select
+        default: venta
+        options:
+          - { label: Venta, value: venta }
+          - { label: Alquiler, value: alquiler }
+
+      - label: Estado
+        name: estado
+        widget: select
+        default: disponible
+        hint: "Las vendidas y alquiladas quedan al final del catálogo con su cartel, no aparecen en el buscador ni en el mapa."
+        options:
+          - { label: Disponible, value: disponible }
+          - { label: Reservada, value: reservada }
+          - { label: Vendida, value: vendida }
+          - { label: Alquilada, value: alquilada }
+
+      - label: Vendedor a cargo
+        name: vendedor
+        widget: select
+        default: nacho
+        hint: "Las consultas de WhatsApp de esta propiedad le llegan a esta persona."
+        options:
+          - { label: José Ignacio Nadef (Nacho), value: nacho }
+          - { label: Belén Bulacio (Belu), value: belu }
+          - { label: Pablo Norry, value: pablo }
+          - { label: Ramiro Ferreyra (Cuchi), value: cuchi }
+
+      - label: Localidad (para el buscador y "Explorá por zona")
+        name: localidad
+        widget: select
+        default: yerba-buena
+        options:
+          - { label: Yerba Buena, value: yerba-buena }
+          - { label: San Pablo, value: san-pablo }
+          - { label: San Miguel de Tucumán, value: san-miguel }
+          - { label: Tafí Viejo, value: tafi-viejo }
+          - { label: Tafí del Valle, value: tafi-del-valle }
+          - { label: Raco, value: raco }
+          - { label: Otra, value: otra }
+
       - label: Zona
         name: zona
         widget: string
@@ -73,6 +116,45 @@ collections:
         name: precio
         widget: string
         hint: "Ej: US$ 260.000 · o Consultar"
+
+      - label: Precio en dólares, solo el número (para el buscador)
+        name: precio_usd
+        widget: number
+        value_type: int
+        required: false
+        hint: "Ej: 260000 · Si lo dejás vacío se toma del precio de arriba cuando está en US$."
+
+      - label: Dormitorios
+        name: dormitorios
+        widget: number
+        value_type: int
+        required: false
+        hint: "Para el comparador. Si lo dejás vacío se toma de los datos de la tarjeta."
+
+      - label: Baños
+        name: banos
+        widget: number
+        value_type: int
+        required: false
+
+      - label: m² cubiertos
+        name: m2_cubiertos
+        widget: number
+        value_type: float
+        required: false
+
+      - label: m² de terreno
+        name: m2_terreno
+        widget: number
+        value_type: float
+        required: false
+
+      - label: Ubicación en el mapa (opcional)
+        name: ubicacion
+        widget: map
+        type: Point
+        required: false
+        hint: "Hacé clic en el mapa donde está la propiedad. Si no la marcás, en el mapa de la web aparece como zona aproximada de la localidad."
 
       - label: Resumen
         name: resumen
@@ -138,3 +220,83 @@ collections:
         value_type: int
         default: 100
         hint: "Número más bajo = aparece más arriba. Las actuales van de 10 en 10 (10, 20, 30…) para poder meter una en el medio."
+
+  - name: notas
+    label: Blog
+    label_singular: Nota
+    description: "Notas de mercado de ONE. Cada nota tiene su página (onepropiedades.com.ar/blog/LINK.html) y las 3 últimas salen en la portada. Revisá datos y fuentes antes de tildar Publicada."
+    folder: notas
+    format: json
+    extension: json
+    create: true
+    delete: true
+    slug: "{{link}}"
+    identifier_field: titulo
+    summary: "{{fecha}} · {{titulo}} · {{publicada}}"
+    sortable_fields: [fecha, titulo]
+    editor:
+      preview: false
+    fields:
+      - label: Título
+        name: titulo
+        widget: string
+
+      - label: Link de la nota
+        name: link
+        widget: string
+        hint: "Así queda la dirección: onepropiedades.com.ar/blog/LINK.html · Solo minúsculas, números y guiones. Ej: credito-hipotecario-diciembre-2026"
+        pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Solo minúsculas, números y guiones (sin espacios ni tildes)"]
+
+      - label: Fecha
+        name: fecha
+        widget: datetime
+        date_format: "DD/MM/YYYY"
+        time_format: false
+        format: "YYYY-MM-DD"
+
+      - label: Categoría
+        name: categoria
+        widget: select
+        default: mercado
+        options:
+          - { label: Mercado, value: mercado }
+          - { label: Crédito hipotecario, value: credito }
+          - { label: Alquileres, value: alquileres }
+          - { label: Inversión, value: inversion }
+          - { label: Normativa, value: normativa }
+          - { label: Consejos, value: consejos }
+
+      - label: Autor
+        name: autor
+        widget: select
+        default: José Ignacio Nadef
+        options: ["José Ignacio Nadef", "Belén Bulacio", "Pablo Norry", "Ramiro Ferreyra", "Equipo ONE"]
+
+      - label: Resumen
+        name: resumen
+        widget: text
+        hint: "Dos líneas. Sale en la tarjeta de la nota y en la vista previa de Google y WhatsApp."
+
+      - label: Imagen
+        name: imagen
+        widget: image
+        required: false
+        choose_url: false
+
+      - label: Texto de la nota
+        name: cuerpo
+        widget: markdown
+        buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list]
+        editor_components: [image]
+
+      - label: Fuentes (opcional)
+        name: fuentes
+        widget: string
+        required: false
+        hint: "Ej: BCRA, INDEC, relevamiento LA NACION. Se muestran al pie de la nota."
+
+      - label: Publicada
+        name: publicada
+        widget: boolean
+        default: false
+        hint: "Mientras esté destildada, la nota queda guardada como borrador y no sale en la web."

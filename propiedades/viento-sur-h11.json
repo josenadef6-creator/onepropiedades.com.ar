@@ -67,5 +67,9 @@
   "titulo": "Casa a estrenar",
   "link": "viento-sur-h11",
   "portada_posicion": "",
-  "portada": "vsh11-frente.jpg"
+  "portada": "vsh11-frente.jpg",
+  "operacion": "venta",
+  "estado": "vendida",
+  "localidad": "san-pablo",
+  "vendedor": "nacho"
 }

@@ -47,5 +47,9 @@
     }
   ],
   "descripcion": "",
-  "orden": 80
+  "orden": 80,
+  "operacion": "venta",
+  "estado": "disponible",
+  "localidad": "san-pablo",
+  "vendedor": "nacho"
 }

@@ -63,5 +63,9 @@
     }
   ],
   "descripcion": "",
-  "orden": 50
+  "orden": 50,
+  "operacion": "venta",
+  "estado": "disponible",
+  "localidad": "yerba-buena",
+  "vendedor": "nacho"
 }

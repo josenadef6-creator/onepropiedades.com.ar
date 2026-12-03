@@ -67,5 +67,9 @@
   "titulo": "Casa en country",
   "link": "chacras-del-totoral",
   "portada_posicion": "50% 55%",
-  "portada": "tot-fachada.jpg"
+  "portada": "tot-fachada.jpg",
+  "operacion": "venta",
+  "estado": "disponible",
+  "localidad": "otra",
+  "vendedor": "nacho"
 }

@@ -63,5 +63,9 @@
   "titulo": "Casa a estrenar",
   "link": "alto-verde",
   "portada_posicion": "",
-  "portada": "av-frente.jpg"
+  "portada": "av-frente.jpg",
+  "operacion": "venta",
+  "estado": "disponible",
+  "localidad": "yerba-buena",
+  "vendedor": "nacho"
 }

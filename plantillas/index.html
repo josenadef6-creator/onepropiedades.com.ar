@@ -262,12 +262,14 @@
   .sec-head h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;margin-top:12px}
   .props{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;margin-top:34px}
   .prop{
+    position:relative;
     background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;
-    display:flex;flex-direction:column;text-decoration:none;color:inherit;
+    display:flex;flex-direction:column;color:inherit;
     transition:transform .15s ease, box-shadow .15s ease;
   }
-  a.prop:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(26,107,107,.13)}
-  a.prop:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .prop:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(26,107,107,.13)}
+  .prop-a{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}
+  .prop-a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:var(--r)}
   .prop .foto{
     aspect-ratio:16/10;max-width:100%;overflow:hidden;
     background:linear-gradient(150deg, var(--teal) 0%, var(--teal-med) 55%, var(--emerald) 100%);
@@ -407,6 +409,151 @@
   .visor-tiras img[aria-current="true"]{opacity:1;border-color:var(--emerald)}
   @media (max-width:560px){ .visor-nav{width:38px;height:54px} .visor-tiras img{width:60px;height:46px} }
 
+
+  /* ---------- estados de la tarjeta ---------- */
+  .prop .foto span.badge-vendida,.prop .foto span.badge-alquilada{background:var(--teal);color:var(--cream)}
+  .prop .foto span.badge-reservada{background:var(--emerald);color:#08302B}
+  .prop.cerrada .foto img{filter:saturate(.55)}
+  .prop.cerrada .precio{color:var(--text-soft);text-decoration:line-through;text-decoration-thickness:1px}
+
+  /* ---------- favoritos y comparar en la tarjeta ---------- */
+  .prop-acciones{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2}
+  .ico{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 10px;
+    border-radius:999px;border:1px solid rgba(26,107,107,.18);background:rgba(251,248,241,.94);color:var(--teal);
+    font-family:var(--f);font-size:.72rem;font-weight:600;letter-spacing:.02em;cursor:pointer;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .15s ease,color .15s ease
+  }
+  .ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+  .ico.fav{padding:0;width:34px}
+  .ico.fav[aria-pressed="true"]{color:#fff;background:var(--teal)}
+  .ico.fav[aria-pressed="true"] svg{fill:currentColor}
+  .ico.cmp[aria-pressed="true"]{background:var(--emerald);color:#08302B;border-color:var(--emerald)}
+  .ico:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+  /* ---------- buscador ---------- */
+  .buscar{padding-block:clamp(28px,4vw,44px) 0}
+  .buscador{
+    background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:22px;box-shadow:0 18px 40px rgba(26,107,107,.08)
+  }
+  .buscador-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .buscador-top h2{font-size:1.15rem;font-weight:700}
+  .seg{display:inline-flex;background:var(--surface-alt);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .seg button{
+    border:0;background:none;font-family:var(--f);font-size:.84rem;font-weight:600;color:var(--text-soft);
+    padding:8px 18px;border-radius:999px;cursor:pointer
+  }
+  .seg button[aria-pressed="true"]{background:var(--teal);color:var(--cream)}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;margin-top:18px;align-items:end}
+  @media (max-width:820px){ .campos{grid-template-columns:1fr 1fr} .campos .btn{grid-column:1/-1;justify-content:center} }
+  @media (max-width:460px){ .campos{grid-template-columns:1fr} }
+  .campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .campo label{font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-soft)}
+  .campo select{
+    font-family:var(--f);font-size:.92rem;color:var(--text);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:12px;padding:12px 38px 12px 14px;width:100%;
+    -webkit-appearance:none;appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231A6B6B' stroke-width='1.8'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center
+  }
+  .campo select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- barra del catálogo ---------- */
+  .catalogo-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .resultado{font-size:.9rem;color:var(--text-soft)}
+  .resultado b{color:var(--text)}
+  .limpiar{background:none;border:0;color:var(--accent);font-family:var(--f);font-size:.85rem;font-weight:600;cursor:pointer;padding:0 0 0 10px;text-decoration:underline;text-underline-offset:3px}
+  .barra-der{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid var(--border);color:var(--text-soft);
+    font-family:var(--f);font-size:.84rem;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer
+  }
+  .chip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--cream)}
+  .chip[aria-pressed="true"] svg{fill:currentColor}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .sin-resultados{margin-top:30px;padding:30px;border:1px dashed var(--border);border-radius:var(--r);text-align:center;color:var(--text-soft)}
+  .sin-resultados .btn{margin-top:16px}
+
+  /* ---------- mapa ---------- */
+  .mapa{margin-top:26px;height:clamp(380px,62vh,560px);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:var(--surface-alt)}
+  .mapa-nota{margin-top:10px;font-size:.8rem;color:var(--text-soft)}
+  .pin{background:none;border:0}
+  .pin span{
+    display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;
+    background:var(--teal);color:var(--cream);font:700 .78rem/1 var(--f);padding:8px 11px;border-radius:999px;
+    box-shadow:0 6px 16px rgba(9,32,31,.28);border:2px solid var(--cream)
+  }
+  .pin.aprox span{background:var(--cream);color:var(--teal);border-color:var(--teal)}
+  .leaflet-popup-content{margin:0;width:230px!important;font-family:var(--f)}
+  .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden;padding:0}
+  .pop img{width:100%;height:130px;object-fit:cover;display:block}
+  .pop div{padding:12px 14px 14px}
+  .pop small{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .pop b{display:block;margin-top:4px;font-size:.95rem;color:var(--ink)}
+  .pop .pp{margin-top:6px;font-weight:700;color:var(--teal)}
+  .pop a{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:600;color:var(--teal)}
+  .pop em{display:block;margin-top:6px;font-style:normal;font-size:.7rem;color:var(--ink-soft)}
+
+  /* ---------- explorá por zona ---------- */
+  .zonas{background:var(--surface-alt);border-block:1px solid var(--border)}
+  .zonas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:30px}
+  .zona-card{
+    position:relative;overflow:hidden;isolation:isolate;min-height:170px;border-radius:var(--r);border:0;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;padding:18px;text-align:left;
+    background:linear-gradient(150deg,var(--teal) 0%,var(--teal-med) 60%,var(--emerald) 100%);color:var(--cream);font-family:var(--f)
+  }
+  .zona-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .4s ease}
+  .zona-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(14,62,61,.95) 0%,rgba(14,62,61,.55) 50%,rgba(14,62,61,.12) 100%)}
+  .zona-card:hover img{transform:scale(1.05)}
+  .zona-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .zona-txt b{display:block;font-size:1.15rem;font-weight:700}
+  .zona-txt small{font-size:.8rem;color:var(--mint)}
+  .zona-ver{font-size:.78rem;font-weight:600;opacity:.85}
+
+  /* ---------- notas del blog ---------- */
+  .notas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:30px}
+  .nota{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+  .nota:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(26,107,107,.13)}
+  .nota-foto{aspect-ratio:16/9;background:linear-gradient(150deg,var(--teal) 0%,var(--teal-med) 55%,var(--emerald) 100%);display:grid;place-items:center;overflow:hidden}
+  .nota-foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .nota-sin-foto{font-size:1.6rem;font-weight:800;letter-spacing:.2em;color:rgba(247,242,232,.8)}
+  .nota-body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .nota-meta{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-soft)}
+  .nota h3{font-size:1.05rem;font-weight:600}
+  .nota-resumen{font-size:.9rem;color:var(--text-soft)}
+  .nota-leer{margin-top:auto;padding-top:6px;font-size:.84rem;font-weight:600;color:var(--accent)}
+
+  /* ---------- comparador ---------- */
+  .cmp-barra{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;
+    display:flex;align-items:center;gap:12px;background:var(--teal-deep);color:var(--cream);
+    padding:10px 10px 10px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(9,32,31,.35);
+    font-size:.86rem;max-width:calc(100% - 24px)
+  }
+  .cmp-barra .btn{padding:9px 16px;font-size:.82rem;white-space:nowrap}
+  #cmp-texto{white-space:nowrap}
+  @media (max-width:520px){ .cmp-barra{font-size:.78rem;gap:8px;padding-left:14px} }
+  .cmp-barra .cerrar-x{background:none;border:0;color:var(--mint);font-size:1.2rem;cursor:pointer;padding:0 6px}
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(9,32,31,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-caja{background:var(--surface);color:var(--text);border-radius:18px;width:min(1040px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+  .modal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
+  .modal-top h2{font-size:1.1rem;font-weight:700}
+  .modal-top button{background:none;border:1px solid var(--border);color:var(--text);border-radius:999px;width:36px;height:36px;font-size:1.1rem;cursor:pointer}
+  .modal-cuerpo{overflow:auto;padding:4px 0 10px}
+  .tabla-cmp{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
+  .tabla-cmp th,.tabla-cmp td{padding:12px 16px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  .tabla-cmp th{font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-soft);width:150px;position:sticky;left:0;background:var(--surface)}
+  .tabla-cmp td img{width:100%;max-width:220px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block}
+  .tabla-cmp .t{font-weight:600}
+  .tabla-cmp .p{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .tabla-cmp .mejor{color:var(--emerald);font-weight:700}
+  .tabla-cmp a{color:var(--accent);font-weight:600}
+  .tabla-cmp .quitar{background:none;border:0;color:var(--text-soft);font-family:var(--f);font-size:.78rem;cursor:pointer;text-decoration:underline;padding:0}
+  .aviso-flot{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:45;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.84rem}
+
   /* ---------- pie ---------- */
   footer{background:var(--teal-deep);color:var(--cream);padding-block:30px;text-align:center}
   footer .firma{font-weight:600;font-size:.92rem}
@@ -428,7 +575,7 @@
       <a class="hide-sm" href="#inicio">Inicio</a>
       <a class="hide-sm" href="#tasacion">Tasación</a>
       <a class="hide-sm" href="#propiedades">Propiedades</a>
-      <a class="hide-sm" href="#nosotros">Nosotros</a>       <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
+      <a class="hide-sm" href="#nosotros">Nosotros</a> <a class="hide-sm" href="/blog/">Blog</a>       <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
       <a class="btn btn-solid btn-sm" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20asesorarme" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
   </div>
@@ -469,6 +616,35 @@
     <span><b>Google Ads + Meta Ads</b> en cada propiedad</span>
   </div>
 </div>
+
+<section class="buscar" id="buscar" aria-label="Buscador de propiedades">
+  <div class="wrap">
+    <form class="buscador" id="buscador" onsubmit="return false">
+      <div class="buscador-top">
+        <h2>Buscá tu propiedad</h2>
+        <div class="seg" role="group" aria-label="Operación">
+          <button type="button" data-op="venta" aria-pressed="true">Comprar</button>
+          <button type="button" data-op="alquiler" aria-pressed="false">Alquilar</button>
+        </div>
+      </div>
+      <div class="campos">
+        <div class="campo">
+          <label for="f-tipo">Tipo</label>
+          <select id="f-tipo"><option value="">Todos los tipos</option><option value="casa">Casas</option><option value="terreno">Terrenos y lotes</option><option value="comercial">Comercial</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-loc">Zona</label>
+          <select id="f-loc"><option value="">Todas las zonas</option><option value="yerba-buena">Yerba Buena</option><option value="san-pablo">San Pablo</option><option value="san-miguel">San Miguel de Tucumán</option><option value="tafi-viejo">Tafí Viejo</option><option value="tafi-del-valle">Tafí del Valle</option><option value="raco">Raco</option><option value="otra">Otras zonas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-max">Precio hasta</label>
+          <select id="f-max"><option value="">Sin límite</option><option value="50000">US$ 50.000</option><option value="100000">US$ 100.000</option><option value="150000">US$ 150.000</option><option value="200000">US$ 200.000</option><option value="250000">US$ 250.000</option><option value="300000">US$ 300.000</option><option value="400000">US$ 400.000</option></select>
+        </div>
+        <button class="btn btn-solid" type="submit" id="buscar-btn">Buscar</button>
+      </div>
+    </form>
+  </div>
+</section>
 
 <section id="tasacion">
   <div class="wrap">
@@ -564,16 +740,64 @@
       </div>
       <a class="btn btn-ghost btn-sm" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20ver%20propiedades" target="_blank" rel="noopener">Consultar disponibilidad</a>
     </div>
-    <div class="filtros" id="filtros">
-      <button class="filtro" type="button" data-tipo="todas" aria-pressed="true">Todas</button>
-      <button class="filtro" type="button" data-tipo="casa" aria-pressed="false">Casas</button>
-      <button class="filtro" type="button" data-tipo="terreno" aria-pressed="false">Terrenos</button>
-      <button class="filtro" type="button" data-tipo="comercial" aria-pressed="false">Comercial</button>
+    <div class="catalogo-barra">
+      <p class="resultado" id="resultado" aria-live="polite"></p>
+      <div class="barra-der">
+        <button class="chip" type="button" id="ver-favs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>Favoritos <span id="n-favs">0</span></button>
+        <button class="chip" type="button" data-vista="lista" aria-pressed="true">Lista</button>
+        <button class="chip" type="button" data-vista="mapa" aria-pressed="false">Mapa</button>
+      </div>
     </div>
-    <div class="props">
+    <div class="props" id="props">
 [[TARJETAS]]    </div>
+    <div class="sin-resultados" id="sin-resultados" hidden>
+      <p id="sin-texto">No tenemos propiedades publicadas con esa búsqueda. Escribinos y te avisamos cuando entre algo así.</p>
+      <a class="btn btn-solid" id="sin-wa" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20estoy%20buscando%20una%20propiedad" target="_blank" rel="noopener">Contanos qué buscás</a>
+    </div>
+    <div id="mapa-caja" hidden>
+      <div class="mapa" id="mapa" role="region" aria-label="Mapa de propiedades"></div>
+      <p class="mapa-nota">Los puntos claros marcan la zona aproximada de la propiedad. La ubicación exacta te la pasamos por WhatsApp.</p>
+    </div>
   </div>
 </section>
+
+<section class="zonas" id="zonas">
+  <div class="wrap">
+    <p class="eyebrow">Explorá por zona</p>
+    <h2 style="font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;margin-top:12px">Propiedades en tu zona</h2>
+    <div class="zonas-grid">
+[[ZONAS]]    </div>
+  </div>
+</section>
+
+<section id="notas"[[NOTAS_VISIBLE]]>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Mercado inmobiliario</p>
+        <h2>Notas de ONE</h2>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="/blog/">Ver todas las notas</a>
+    </div>
+    <div class="notas-grid">
+[[NOTAS]]    </div>
+  </div>
+</section>
+
+<div class="cmp-barra" id="cmp-barra" hidden>
+  <span id="cmp-texto">Comparar</span>
+  <button class="btn btn-solid" type="button" id="cmp-ver">Ver comparación</button>
+  <button class="cerrar-x" type="button" id="cmp-limpiar" aria-label="Quitar todas de la comparación">×</button>
+</div>
+<div class="modal" id="cmp-modal" role="dialog" aria-modal="true" aria-labelledby="cmp-titulo" hidden>
+  <div class="modal-caja">
+    <div class="modal-top">
+      <h2 id="cmp-titulo">Comparar propiedades</h2>
+      <button type="button" id="cmp-cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-cuerpo" id="cmp-cuerpo"></div>
+  </div>
+</div>
 
 
 <section class="porque" id="nosotros">
@@ -647,20 +871,9 @@
 
 
 <script>
-(function(){
-  var botones = document.querySelectorAll("#filtros .filtro");
-  var tarjetas = document.querySelectorAll(".props .prop");
-  botones.forEach(function(b){
-    b.addEventListener("click", function(){
-      var tipo = b.getAttribute("data-tipo");
-      botones.forEach(function(o){ o.setAttribute("aria-pressed", o===b ? "true" : "false"); });
-      tarjetas.forEach(function(t){
-        t.hidden = !(tipo === "todas" || t.getAttribute("data-tipo") === tipo);
-      });
-    });
-  });
-})();
+var PROPS = [[DATOS_JSON]];
 </script>
+<script src="buscador.js" defer></script>
 
 <footer>
   <div class="wrap">
