@@ -399,6 +399,7 @@
   .volver:hover{text-decoration:underline}
   .ficha-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,4vw,44px);align-items:start}
   @media (max-width:900px){ .ficha-grid{grid-template-columns:1fr} }
+  .ficha-grid > *{min-width:0}
   .foto-grande{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:var(--surface-alt)}
   .foto-grande img{width:100%;max-width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
   .foto-nav{position:absolute;top:50%;transform:translateY(-50%);border:none;cursor:pointer;
