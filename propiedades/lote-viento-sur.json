@@ -49,7 +49,7 @@
   "descripcion": "",
   "orden": 80,
   "operacion": "venta",
-  "estado": "disponible",
+  "estado": "vendida",
   "localidad": "san-pablo",
   "vendedor": "nacho"
 }
