@@ -1021,6 +1021,8 @@ const ZONAS = [
   {g:"Yerba Buena",           n:"Av. Aconquija y alrededores",  casa:1179, depto:2075, duplex:null, fuente:"avisos", m:{casa:20, depto:49}, rg:{depto:[1752,2750]}, lote:135, ml:123, lrg:[86,205]},
   {g:"Yerba Buena",           n:"Barrios abiertos",             casa:1179, depto:2075, duplex:null, fuente:"avisos", m:{casa:20, depto:49}, rg:{depto:[1752,2750]}, lote:135, ml:123, lrg:[86,205]},
   {g:"Yerba Buena",           n:"Barrios privados y countries", casa:1256, depto:null, duplex:null, fuente:"avisos", m:{casa:34}, lote:116, ml:245, lrg:[79,165]},
+  {g:"Yerba Buena",           n:"Av. Perón (Praderas, Los Olivos, Las Colinas, Los Álamos…)", casa:1707, depto:null, duplex:null, fuente:"avisos", m:{casa:5}, rg:{casa:[1635,1765]}, fnt:"Mercado Libre, ZonaProp y Argenprop", mes:"dic 2026", lote:345, ml:15, lrg:[330,350], lnota:"Terrenos: valor de cierre ONE en Country Praderas y Country Los Olivos (USD 350 por m²) y mediana de avisos en La Pedrera, Los Álamos y El Portillo."},
+  {g:"Yerba Buena",           n:"Countries (Alto Verde, Jockey, Golf, Las Yungas, El Nogal…)", casa:1245, depto:null, duplex:null, fuente:"avisos", m:{casa:14}, rg:{casa:[1111,1474]}, fnt:"Mercado Libre, ZonaProp y Argenprop", mes:"dic 2026"},
   {g:"Countries y barrios cerrados", n:"San Pablo (The Point, Viento Sur, Las Limas, La Arboleda…)", casa:1250, depto:3759, duplex:null, fuente:"avisos", m:{casa:21, depto:3}, rg:{depto:[3434,3974]}, lote:118, ml:128, lrg:[54,142]},
   {g:"Otras zonas",           n:"Tafí Viejo / Los Nogales (countries)", casa:1042, depto:null, duplex:null, fuente:"avisos", m:{casa:9}, lote:50, ml:318, lrg:[33,60]},
   {g:"Otras zonas",           n:"El Manantial",                 casa:null, depto:null, duplex:null, lote:115, ml:3, lrg:[108,116]},
@@ -1097,8 +1099,8 @@ function fillBase(){
     const n = z.m[S.tipo]; $('base').value = v; baseManual=true;
     muestraChica = n < MUESTRA_MIN;
     note.textContent = muestraChica
-      ? `Muestra chica: mediana de solo ${n} avisos (nov 2026). Se suma margen de error; conviene confirmarlo a mano.`
-      : `Mediana de ${n} avisos publicados (portales y Marketplace, nov 2026).`;
+      ? `Muestra chica: mediana de solo ${n} avisos (${z.mes||'nov 2026'}). Se suma margen de error; conviene confirmarlo a mano.`
+      : `Mediana de ${n} avisos publicados (${z.fnt||'portales y Marketplace'}, ${z.mes||'nov 2026'}).`;
     note.className = muestraChica ? 'base-note warn' : 'base-note';
   }
   else if(v){ $('base').value = v; baseManual=false; note.textContent='Valor ONE cargado para esta zona.'; note.className='base-note'; }
@@ -1326,7 +1328,7 @@ function renderMkt(valor,cub){
     <div class="mrow"><span>Mediana de avisos de la zona</span><b>${usd(v)}/m²</b></div>
     <div class="mrow"><span>Avisos analizados</span><b>${n}${n<MUESTRA_MIN?' · muestra chica':''}</b></div>
     ${cmp}
-    <div class="src">Fuentes: ${fuentesDe(z,S.tipo)} · nov 2026. Valor de oferta publicado, no de cierre.</div>${mp}`;
+    <div class="src">Fuentes: ${z.fnt||fuentesDe(z,S.tipo)} · ${z.mes||'nov 2026'}. Valor de oferta publicado, no de cierre.</div>${mp}`;
 }
 function mix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 function escala(t){return t<.5?mix('#cfe9e3','#44A690',t*2):mix('#44A690','#123F3F',(t-.5)*2);}
@@ -1749,7 +1751,7 @@ function histHTML(p){
 function infoHTML(p){
   const inf=INFO[p.id];
   if(!inf) return `<div class="finfo"><div class="ct">Infraestructura y amenities</div><div class="fsrc">Todavía no cargamos servicios, seguridad ni expensas de ${p.n}. Si los conocés, sumalos con el botón de abajo.</div></div>`;
-  return `<div class="finfo"><div class="ct">Infraestructura y amenities</div><ul>${inf.d.map(x=>`<li>${x}</li>`).join('')}</ul><div class="fsrc">Según ${inf.f.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}. Son datos de publicaciones: confirmalos con la administración del country.</div></div>`;
+  return `<div class="finfo"><div class="ct">Infraestructura y amenities</div><ul>${inf.d.map(x=>`<li>${x}</li>`).join('')}</ul><div class="fsrc">Según ${inf.f.map(([n,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:n).join(', ')}. Son datos de publicaciones: confirmalos con la administración del country.</div></div>`;
 }
 function renderPlace(p){
   const v=pval(p), c=cierreDe(p), enCmp=MAP.cmp.includes(p.id);
