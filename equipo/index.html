@@ -35,6 +35,8 @@
   label{display:block;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 6px}
   input,select,textarea{width:100%;font-family:var(--f);font-size:.9rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   textarea{min-height:74px;resize:vertical}
+  .llave{font-size:.72rem;color:var(--ink-soft);margin:0 0 40px;word-break:break-all}
+  .llave code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:.72rem}
   .error{color:#a0402a;font-size:.84rem;margin-top:10px;min-height:1.2em}
 
   .resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
@@ -122,6 +124,7 @@
   </div>
 
   <div class="lista" id="lista"></div>
+  <p class="llave" id="llave" hidden></p>
 </main>
 
 <script>
@@ -154,7 +157,10 @@
     return fetch("/datos/propiedades.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (lista) {
       PROPS = lista;
       return api("GET", "/api/equipo?props=" + encodeURIComponent(lista.map(function (p) { return p.link; }).join(",")));
-    }).then(function (d) { DATOS = d; pintar(); });
+    }).then(function (d) {
+      DATOS = d; pintar();
+      if (d.llave_resumen) { $("llave").innerHTML = "Llave del reporte semanal automático (solo lectura, no compartir fuera de ONE): <code>" + esc(d.llave_resumen) + "</code>"; $("llave").hidden = false; }
+    });
   }
 
   function st(p, tipo, campo) { var s = (DATOS.props[p.link] || { stats: {} }).stats[tipo]; return s ? s[campo] || 0 : 0; }

@@ -24,6 +24,13 @@ async function codigoPropietario(secreto, prop) {
   return [...new Uint8Array(firma)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function firma(secreto, texto, bytes) {
+  const llave = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const f = await crypto.subtle.sign("HMAC", llave, new TextEncoder().encode(texto));
+  return [...new Uint8Array(f)].slice(0, bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function fechaTucuman(ms) {
   return new Date(ms - 3 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -87,7 +94,9 @@ export async function onRequestGet({ request, env }) {
   const pedidas = (u.searchParams.get("props") || "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => PROP_OK.test(x)).slice(0, 300);
   const codigos = {};
   for (const p of pedidas) codigos[p] = await codigoPropietario(env.CLAVE_SECRETA, p);
-  return json({ hoy: fechaTucuman(hoy), props, codigos });
+  // Llave de solo lectura para la tarea del reporte semanal (/api/resumen). Se muestra al pie del panel.
+  const llave_resumen = await firma(env.CLAVE_SECRETA, "resumen-automatico", 16);
+  return json({ hoy: fechaTucuman(hoy), props, codigos, llave_resumen });
 }
 
 export async function onRequestPost({ request, env }) {
