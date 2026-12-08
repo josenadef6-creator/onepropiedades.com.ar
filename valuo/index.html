@@ -1179,6 +1179,7 @@ function applyTipo(){
   document.querySelectorAll('.only-depto').forEach(e=>e.classList.toggle('hide',!depto));
   document.querySelectorAll('.only-casa').forEach(e=>e.classList.toggle('hide',depto));
   document.querySelectorAll('.no-casa').forEach(e=>e.classList.toggle('hide',S.tipo==='casa'));
+  setTimeout(wTipo,0);
   $('descLbl').textContent = depto ? 'Balcón / terraza' : 'Terreno total';
   $('desc').placeholder = depto ? 'Ej: 12' : 'Ej: 400';
 }
@@ -1336,6 +1337,18 @@ function calc(){
   if(typeof leadLink==='function') leadLink();
   renderFund();
   renderMkt(valor,cub); renderMap();
+}
+/* Etiquetas de peso de categoría y estado: en casas actúan sobre la construcción */
+const W_ORIG={};
+function wTipo(){
+  ['cat','estado'].forEach(k=>{
+    const seg=document.querySelector(`.seg[data-k="${k}"]`), lab=seg&&seg.closest('.field').querySelector('label'), w=lab&&lab.querySelector('.w'); if(!w) return;
+    if(!(k in W_ORIG)) W_ORIG[k]=[w.textContent,w.title];
+    if(esCasa()){
+      w.textContent = k==='cat' ? `${usd(COSTO_M2.reg)} a ${usd(COSTO_M2.exc)} por m²` : `construcción −${Math.round((1-ESTADO_CONS.r1)*100)}% a nuevo`;
+      w.title = k==='cat' ? 'Costo de construcción nueva por m² según categoría (relevamiento ONE con arquitectos de Tucumán)' : 'El estado se aplica solo al valor de la construcción, no al terreno';
+    } else { w.textContent=W_ORIG[k][0]; w.title=W_ORIG[k][1]; }
+  });
 }
 /* ---- Casas: terreno + construcción ---- */
 function calcCasa(base,cub,semi,desc){
@@ -2274,6 +2287,7 @@ $('rMini').addEventListener('click',()=>document.querySelector('aside .res').scr
     lab.appendChild(sp);
   });
 })();
+if(typeof wTipo==='function') wTipo();
 
 /* ===== Cierre de captación (WhatsApp) ===== */
 let LEAD_CUANDO='';
