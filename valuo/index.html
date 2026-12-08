@@ -177,7 +177,12 @@
   .legend .dot1{display:inline-block;width:12px;height:12px;border-radius:50%;background:#44A690;border:2px solid #E0B354;vertical-align:-2px;margin-right:4px}
   .attr{font-size:10.5px;color:#8aa29d;margin-top:6px}
   .legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#5f7f7b;margin-top:10px}
-  .legend .bar{width:160px;height:10px;border-radius:99px;background:linear-gradient(90deg,#cfe9e3,#44A690,#123F3F)}
+  .legend .bar{width:200px;height:10px;border-radius:99px;background:linear-gradient(90deg,#cfe9e3,#44A690,#123F3F);display:block}
+  .legend .lgw{display:inline-flex;flex-direction:column;gap:3px;padding-bottom:12px;position:relative}
+  .legend .lgscale{position:absolute;left:0;right:0;top:13px;height:12px;font-size:10px;color:#7a9894;font-variant-numeric:tabular-nums}
+  .legend .lgscale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .legend .lgscale span:first-child{transform:none}
+  .legend .lgscale span:last-child{transform:translateX(-100%)}
   .legend .nd{display:inline-block;width:12px;height:12px;border-radius:50%;background:#e4ebe9;border:1px solid #c9d6d3;vertical-align:-2px;margin-right:4px}
   .maphead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
   .maphead .sub{margin-bottom:0}
@@ -347,6 +352,13 @@
   #map .pin{cursor:pointer}
   #map .pin:focus{outline:none}
   #map .pin:focus-visible{outline:2px solid #E0B354;outline-offset:2px}
+  .mfondo{position:absolute;right:62px;top:12px;display:flex;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(18,63,63,.16);overflow:hidden;z-index:2}
+  .mfondo button{font-family:inherit;font-size:12px;font-weight:600;color:var(--teal);background:#fff;border:0;padding:8px 11px;cursor:pointer}
+  .mfondo button+button{border-left:1px solid var(--line)}
+  .mfondo button.on{background:var(--teal2);color:var(--cream)}
+  @media (max-width:560px){.mfondo{right:auto;left:12px;top:auto;bottom:44px}.mfondo button{padding:7px 9px;font-size:11.5px}}
+  #mTiles image{image-rendering:auto}
+  .legend .lgscale{display:flex;justify-content:space-between;font-size:10.5px;color:#7a9894;font-variant-numeric:tabular-nums;width:100%;margin-top:-4px}
   .mzoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(18,63,63,.16);overflow:hidden}
   .mzoom button{width:38px;height:38px;border:0;background:#fff;color:var(--teal);font:600 20px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center}
   .mzoom button+button{border-top:1px solid var(--line)}
@@ -911,7 +923,8 @@
       <div class="mapcol">
         <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
         <div class="mapwrap" id="mapwrap">
-          <svg id="map" viewBox="0 0 600 721" preserveAspectRatio="none" role="group" aria-label="Mapa de precios por country y por zona en Tucumán"><g id="mBase"></g><g id="mOver"></g><path id="mDrawP" d="" fill="rgba(26,107,107,.10)" stroke="#123F3F" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/></svg>
+          <svg id="map" viewBox="0 0 600 721" preserveAspectRatio="none" role="group" aria-label="Mapa de precios por country y por zona en Tucumán"><g id="mTiles"></g><g id="mBase"></g><g id="mOver"></g><path id="mDrawP" d="" fill="rgba(26,107,107,.10)" stroke="#123F3F" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/></svg>
+          <div class="mfondo" id="mFondo" role="group" aria-label="Fondo del mapa"><button data-f="calles" class="on">Mapa</button><button data-f="sat">Satélite</button><button data-f="simple">Simple</button></div>
           <div class="mzoom" role="group" aria-label="Zoom del mapa"><button id="mZin" aria-label="Acercar" title="Acercar">+</button><button id="mZout" aria-label="Alejar" title="Alejar">−</button><button id="mZall" aria-label="Ver todo el mapa" title="Ver todo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
           <div class="mtip" id="mtip" hidden></div>
           <div class="mcard" id="mcard" hidden></div>
@@ -919,8 +932,8 @@
           <div class="mhint" id="mhint"></div>
           <div class="mchip"><div class="mcount" id="mcount" aria-live="polite"></div><button class="mdraw" id="mDraw" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5 4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Dibujar zona</button></div>
         </div>
-        <div class="legend"><span>Más barato</span><span class="bar"></span><span>Más caro</span><span id="lgOne"><span class="dot1"></span>Valor de cierre verificado por ONE</span><span><span class="nd"></span>Sin datos todavía</span><span id="lgDot"><span class="dot2"></span>Punto: acercate para ver el precio</span><span id="lgClu"><span class="lgclu">5</span>Varios countries juntos: mediana del m² · tocá para acercar</span><span id="lgCalor" hidden><span class="lgheat"></span>Mapa de calor: precio estimado entre countries cercanos</span><span id="lgPoi" hidden><span class="pic esc">C</span> Colegio <span class="pic uni">U</span> Universidad <span class="pic sal">+</span> Salud <span class="pic sup">S</span> Súper <span class="pic mall">Sh</span> Shopping</span></div>
-        <div class="attr">Cartografía: © colaboradores de OpenStreetMap (ODbL). Precios de terrenos: relevamiento automático de avisos de Mercado Libre y ZonaProp, y valores de cierre verificados por ONE Propiedades. Casas y departamentos: avisos de ZonaProp, Mercado Libre, Argenprop y Marketplace (nov 2026). Ubicaciones orientativas.</div>
+        <div class="legend"><span>Más barato</span><span class="lgw"><span class="bar"></span><span class="lgscale" id="lgScale" aria-hidden="true"></span></span><span>Más caro</span><span id="lgOne"><span class="dot1"></span>Valor de cierre verificado por ONE</span><span><span class="nd"></span>Sin datos todavía</span><span id="lgDot"><span class="dot2"></span>Punto: acercate para ver el precio</span><span id="lgClu"><span class="lgclu">5</span>Varios countries juntos: mediana del m² · tocá para acercar</span><span id="lgCalor" hidden><span class="lgheat"></span>Mapa de calor: precio estimado entre countries cercanos</span><span id="lgPoi" hidden><span class="pic esc">C</span> Colegio <span class="pic uni">U</span> Universidad <span class="pic sal">+</span> Salud <span class="pic sup">S</span> Súper <span class="pic mall">Sh</span> Shopping</span></div>
+        <div class="attr">Cartografía: © colaboradores de OpenStreetMap (ODbL)<span id="attrFondo"> · © CARTO</span>. Precios de terrenos: relevamiento automático de avisos de Mercado Libre y ZonaProp, y valores de cierre verificados por ONE Propiedades. Casas y departamentos: avisos de ZonaProp, Mercado Libre, Argenprop y Marketplace (nov 2026). Ubicaciones orientativas.</div>
       </div>
       <aside class="ficha" id="ficha" aria-live="polite"></aside>
     </div>
@@ -1693,7 +1706,7 @@ function clampVB(v){
   const ccx=Math.max(0,Math.min(GEO.W,cx)), ccy=Math.max(0,Math.min(GEO.H,cy));
   return [ccx-w/2, ccy-h/2, w, h];
 }
-Object.assign(MAP,{vb:vbDe('todo'), vista:'todo', selP:null, hovP:null, view:'list', q:'', precio:'all', sd:true, orden:'desc', pres:0, bm2:0, cmp:[], cmpOpen:false});
+Object.assign(MAP,{fondo:(()=>{ try{ return localStorage.getItem('valuo_fondo')||'calles'; }catch(e){ return 'calles'; } })(), vb:vbDe('todo'), vista:'todo', selP:null, hovP:null, view:'list', q:'', precio:'all', sd:true, orden:'desc', pres:0, bm2:0, cmp:[], cmpOpen:false});
 
 function logT(v,mn,mx){ return mx>mn ? Math.min(1,Math.max(0,(Math.log(v)-Math.log(mn))/(Math.log(mx)-Math.log(mn)))) : .5; }
 const LV = PLACES.filter(p=>pval(p)).map(pval);
@@ -1723,9 +1736,64 @@ function pxu(){ const w=MAP.pxw||$('map').clientWidth||600; return MAP.vb[2]/w; 
 function mediana(a){ if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
 
 let BASE_DONE=false;
+/* ===== Fondo real del mapa (como Redfin / Idealista): calles o satélite en teselas, debajo de los countries ===== */
+const FONDOS = {
+  calles: { capas:[sub=>`https://${sub}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png`], attr:' · © CARTO' },
+  sat:    { capas:[()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', sub=>`https://${sub}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`], attr:' · Imágenes © Esri, Maxar, Earthstar Geographics · Nombres © CARTO' }
+};
+const TILE = {z:-1, f:'', els:new Map(), prev:null, prevT:0};
+const lonDeX = x => x/(GEO.K*GEO.S)+GEO.LON0, latDeY = y => GEO.LAT0-y/GEO.S;
+const tx2lon = (x,z) => x/2**z*360-180;
+const ty2lat = (y,z) => { const n=Math.PI-2*Math.PI*y/2**z; return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n))); };
+const lon2tx = (lon,z) => Math.floor((lon+180)/360*2**z);
+const lat2ty = (lat,z) => { const r=lat*Math.PI/180; return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z); };
+function tiles(){
+  const g=$('mTiles'), f=MAP.fondo;
+  if(f==='simple' || !FONDOS[f]){ if(g.childNodes.length){ g.innerHTML=''; TILE.els.clear(); TILE.z=-1; } return; }
+  const [vx,vy,vw,vh]=MAP.vb, pxw=MAP.pxw||$('map').clientWidth||600;
+  const w=lonDeX(vx), e=lonDeX(vx+vw), n=latDeY(vy), sLat=latDeY(vy+vh);
+  const z=Math.max(9,Math.min(18,Math.round(Math.log2(360*pxw/(256*(e-w)))+ .3)));
+  if(f!==TILE.f){ g.innerHTML=''; TILE.els.clear(); TILE.f=f; TILE.z=-1; }
+  let cur=g.querySelector(`g[data-z="${z}"]`);
+  if(!cur){ cur=document.createElementNS('http://www.w3.org/2000/svg','g'); cur.setAttribute('data-z',z); g.appendChild(cur); }
+  // las teselas de otros niveles quedan de fondo un momento mientras cargan las nuevas
+  if(TILE.z!==z){ g.querySelectorAll('g[data-z]').forEach(o=>{ if(o!==cur){ g.insertBefore(o,cur); clearTimeout(o._t); o._t=setTimeout(()=>{ o.remove(); [...TILE.els.keys()].filter(k=>k.startsWith(o.dataset.z+'/')).forEach(k=>TILE.els.delete(k)); },1500); } }); clearTimeout(cur._t); TILE.z=z; }
+  const x0=lon2tx(w,z)-1, x1=lon2tx(e,z)+1, y0=lat2ty(n,z)-1, y1=lat2ty(sLat,z)+1, subs='abcd';
+  const vivos=new Set();
+  for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++){
+    FONDOS[f].capas.forEach((cap,ci)=>{
+      const k=`${z}/${x}/${y}/${ci}`; vivos.add(k);
+      if(TILE.els.has(k)) return;
+      const [ax,ay]=PROJ(ty2lat(y,z),tx2lon(x,z)), [bx,by]=PROJ(ty2lat(y+1,z),tx2lon(x+1,z));
+      const im=document.createElementNS('http://www.w3.org/2000/svg','image');
+      im.setAttribute('href', cap(subs[(x+y)%4]).replace('{z}',z).replace('{x}',x).replace('{y}',y));
+      im.setAttribute('x',ax); im.setAttribute('y',ay); im.setAttribute('width',bx-ax+.02); im.setAttribute('height',by-ay+.02);
+      im.setAttribute('preserveAspectRatio','none');
+      cur.appendChild(im); TILE.els.set(k,im);
+    });
+  }
+  // fuera de la vista, se sacan las teselas del nivel actual que sobran
+  if(TILE.els.size>260) [...TILE.els.entries()].forEach(([k,im])=>{ if(k.startsWith(z+'/') && !vivos.has(k)){ im.remove(); TILE.els.delete(k); } });
+}
+function lgEscala(){
+  const el=$('lgScale'); if(!el) return; const [a,b]=rangoCapa(); if(!(a&&b)){ el.innerHTML=''; return; }
+  const cand=[25,50,100,200,400,800,1500,3000].filter(v=>v>a*1.25&&v<b/1.25);
+  const vs=[a,...cand,b], k=MAP.capa==='lote'?'':'';
+  el.innerHTML=vs.map(v=>`<span style="left:${(logT(v,a,b)*100).toFixed(1)}%">${Math.round(v)}${k}</span>`).join('');
+  el.title='US$ por m²';
+}
+function setFondo(f){
+  MAP.fondo=f; try{ localStorage.setItem('valuo_fondo',f); }catch(e){}
+  $('mFondo').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  $('attrFondo').textContent = FONDOS[f] ? FONDOS[f].attr : '';
+  $('mapwrap').classList.toggle('sat', f==='sat');
+  drawMap();
+}
 function drawMap(){
-  const svg=$('map'), lote=MAP.capa==='lote';
+  const svg=$('map'), lote=MAP.capa==='lote', TIL=MAP.fondo!=='simple';
   if(!BASE_DONE){ $('mBase').innerHTML=GEO.base; BASE_DONE=true; }
+  $('mBase').style.display = TIL ? 'none' : '';
+  tiles(); lgEscala();
   const [vx,vy,vw,vh]=MAP.vb, u=pxu(), esc=1/u;
   svg.setAttribute('viewBox',`${vx} ${vy} ${vw} ${vh}`);
   const rs=$('mBase').querySelector('#mRes'); if(rs) rs.style.display = esc>=1.6 ? '' : 'none';
@@ -1733,7 +1801,8 @@ function drawMap(){
   if(lote && MAP.calor) g+=calorSVG();
   if(lote && MAP.area){ const d='M'+MAP.area.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')+'Z';
     g+=`<path d="M-3000 -3000 H4000 V4000 H-3000Z ${d}" fill="rgba(18,63,63,.14)" fill-rule="evenodd" pointer-events="none"/><path d="${d}" fill="none" stroke="#123F3F" stroke-width="2.4" stroke-dasharray="8 5" vector-effect="non-scaling-stroke" stroke-linejoin="round" pointer-events="none"/>`; }
-  if(esc<1.3) g+=`<g style="font-size:${8.5*u}px">${GEO.labels}</g>`;
+  if(TIL){}
+  else if(esc<1.3) g+=`<g style="font-size:${8.5*u}px">${GEO.labels}</g>`;
   else { const fs=9.5*u, cb=[], minL={1:1.3,2:2.1,3:3.2};
     (GEO.calles||[]).forEach(([n,x,y,a,L,lv])=>{
       if(esc<minL[lv] || x<vx || x>vx+vw || y<vy || y>vy+vh) return;
@@ -1742,8 +1811,8 @@ function drawMap(){
       g+=`<text class="rl${lv===1?' rl1':''}" transform="translate(${x} ${y}) rotate(${a})" text-anchor="middle" dy="${fs*.35}" style="font-size:${fs}px;stroke-width:${2.6*u}px">${n}</text>`;
     });
   }
-  { const [sx0,sy0]=PROJ(-26.735,-65.335); g+=`<text x="${sx0}" y="${sy0}" class="mlab sier" text-anchor="middle" transform="rotate(-72 ${sx0} ${sy0})" style="font-size:${10*u}px">SIERRA DE SAN JAVIER</text>`; }
-  [["YERBA BUENA",-26.8040,-65.3150],["SAN MIGUEL DE TUCUMÁN",-26.8585,-65.2120],["TAFÍ VIEJO",-26.7410,-65.2620],["LOS NOGALES",-26.6900,-65.2000],["SAN PABLO",-26.8700,-65.3060]]
+  if(!TIL){ const [sx0,sy0]=PROJ(-26.735,-65.335); g+=`<text x="${sx0}" y="${sy0}" class="mlab sier" text-anchor="middle" transform="rotate(-72 ${sx0} ${sy0})" style="font-size:${10*u}px">SIERRA DE SAN JAVIER</text>`; }
+  if(!TIL) [["YERBA BUENA",-26.8040,-65.3150],["SAN MIGUEL DE TUCUMÁN",-26.8585,-65.2120],["TAFÍ VIEJO",-26.7410,-65.2620],["LOS NOGALES",-26.6900,-65.2000],["SAN PABLO",-26.8700,-65.3060]]
     .forEach(([t,la,lo])=>{const [x,y]=PROJ(la,lo); g+=`<text x="${x}" y="${y}" class="mlab" text-anchor="middle" style="font-size:${11*u}px">${t}</text>`;});
   if(lote && (esc>=1.15 || MAP.selP!=null)) PLACES.forEach(p=>{
     const rs=POLY[p.n]; if(!rs || !pasaFiltro(p)) return;
@@ -2098,7 +2167,7 @@ function selPlace(id,centrar,src){
     const [x,y]=PROJ(p.ll[0],p.ll[1]), [vx,vy,vw,vh]=MAP.vb;
     if(y>vy+vh*0.5) animarA([vx,y-vh*0.38,vw,vh]); else renderMap();
   } else renderMap();
-  if(src!=='map') verFicha();
+  if(src!=='map' && src!=='tasador') verFicha();
 }
 const ANGOSTO = ()=>innerWidth<=880;
 function renderMCard(){
@@ -2177,6 +2246,10 @@ function aviso(t){ const a=$('mwheel'); a.textContent=t; a.hidden=false; clearTi
   $('mZin').addEventListener('click',()=>{ const [x,y,w,h]=MAP.vb; zoomEn(1/1.6,x+w/2,y+h/2); });
   $('mZout').addEventListener('click',()=>{ const [x,y,w,h]=MAP.vb; zoomEn(1.6,x+w/2,y+h/2); });
   $('mZall').addEventListener('click',()=>irVista('todo'));
+  $('mFondo').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setFondo(b.dataset.f)));
+  $('mFondo').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===MAP.fondo));
+  $('attrFondo').textContent = FONDOS[MAP.fondo] ? FONDOS[MAP.fondo].attr : '';
+  $('mapwrap').classList.toggle('sat', MAP.fondo==='sat');
   let rzT=0; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ const a=ASP; medirASP(); if(Math.abs(a-ASP)<.002) { drawMap(); return; }
     MAP.vb = VISTAS.hasOwnProperty(MAP.vista) ? vbDe(MAP.vista) : clampVB(MAP.vb); renderMap(); },120); });
 })();
@@ -2370,6 +2443,7 @@ function elegirLugar(l, sinCalc){
     : `<span class="lugar-chip">Zona · ${escH(ZONAS[l.i].g)}</span>`;
   if(libre) vEvento('no_esta',{x:libre,l:ZONAS[l.i].n});
   MAP.sel=null; TOUCHED.add('lugar');
+  if(l.k==='p'){ if(MAP.capa!=='lote') setCapa('lote'); selPlace(l.id,true,'tasador'); }
   fillBase(); if(!sinCalc) calc();
 }
 acIn.addEventListener('focus',()=>{ acIn.select(); acRender(); });
@@ -2478,8 +2552,8 @@ function vistaZona(n){
 }
 function mapaPNG(zi){
   return new Promise(res=>{
-    const keep={capa:MAP.capa,sel:MAP.sel,selP:MAP.selP,hovP:MAP.hovP,view:MAP.view,vb:MAP.vb.slice(),vista:MAP.vista};
-    MAP.capa=S.tipo; MAP.sel=zi; MAP.selP=null; MAP.hovP=null; MAP.view='detail'; MAP.vista='zona'; MAP.pxw=440;
+    const keep={capa:MAP.capa,sel:MAP.sel,selP:MAP.selP,hovP:MAP.hovP,view:MAP.view,vb:MAP.vb.slice(),vista:MAP.vista,fondo:MAP.fondo};
+    MAP.fondo='simple'; MAP.capa=S.tipo; MAP.sel=zi; MAP.selP=null; MAP.hovP=null; MAP.view='detail'; MAP.vista='zona'; MAP.pxw=440;
     const zp=ZPOS[ZONAS[zi].n]; if(zp){ const [cx,cy]=PROJ(zp[0],zp[1]); const vw=280, vh=200; MAP.vb=[cx-vw/2,cy-vh/2,vw,vh]; } else MAP.vb=vbDe('todo');
     renderMap();
     const svg=$('map').cloneNode(true);
