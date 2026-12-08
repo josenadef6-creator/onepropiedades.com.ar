@@ -352,9 +352,15 @@
   #map .pin{cursor:pointer}
   #map .pin:focus{outline:none}
   #map .pin:focus-visible{outline:2px solid #E0B354;outline-offset:2px}
-  .mfondo{position:absolute;right:12px;top:146px;display:flex;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(18,63,63,.16);overflow:hidden;z-index:2}
+  .mfondo{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:row;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(18,63,63,.16);overflow:hidden;z-index:2}
   .mfondo button{font-family:inherit;font-size:11.5px;font-weight:600;color:var(--teal);background:#fff;border:0;padding:8px 9px;cursor:pointer;text-align:center}
-  .mfondo button+button{border-top:1px solid var(--line)}
+  .mfondo button+button{border-left:1px solid var(--line)}
+  .tend{font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+  .tend.up{background:#d9f0e8;color:#1A6B6B}
+  .tend.dn{background:#fbebeb;color:#9b3434}
+  .tend.eq{background:#eef2f1;color:#5f7f7b}
+  .mkt{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:#5f7f7b;margin:6px 0 2px}
+  .mkt b{color:var(--teal);font-weight:700}
   .mfondo button.on{background:var(--teal2);color:var(--cream)}
   #mTiles image{image-rendering:auto}
   .legend .lgscale{display:flex;justify-content:space-between;font-size:10.5px;color:#7a9894;font-variant-numeric:tabular-nums;width:100%;margin-top:-4px}
@@ -371,6 +377,7 @@
   .mwheel{position:absolute;inset:auto 50% 50% auto;transform:translate(50%,50%);background:rgba(18,63,63,.88);color:var(--cream);font-size:13px;padding:10px 14px;border-radius:12px;max-width:80%;text-align:center;pointer-events:none;z-index:4}
   .mwheel[hidden]{display:none}
   .mhint.off{opacity:0;transition:opacity .4s}
+  @media (max-width:560px){ .mhint{display:none} }
   .mhint{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.88);color:#5f7f7b;font-size:11px;padding:5px 9px;border-radius:999px;pointer-events:none;max-width:calc(100% - 140px)}
   .legend .dot2{display:inline-block;width:9px;height:9px;border-radius:50%;background:#44A690;border:1.5px solid #fff;box-shadow:0 0 0 1px #c9d6d3;vertical-align:-1px;margin-right:4px}
   .legend [hidden]{display:none}
@@ -1653,6 +1660,10 @@ const INFO = Object.fromEntries(PLACES.filter(p=>BASE.info&&BASE.info[p.n]).map(
 /* Historial: mediana de avisos publicados de cada country (si no hay avisos, valor de cierre). Se suma una medición (clave 'AAAA-MM') en cada actualización. */
 const HIST = Object.fromEntries(MESES_AV.map(m=>[m,Object.fromEntries(PLACES.filter(p=>AV[m].places[p.n]).map(p=>[p.id,AV[m].places[p.n].v]))]));
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+/* tendencia mes contra mes de cada country (como el "market trend" de Redfin) */
+const MES_ANT = MESES_AV.length>1 ? MESES_AV[MESES_AV.length-2] : null;
+function tendDe(p){ if(!MES_ANT||!p||p.sd) return null; const a=HIST[MES_ANT]&&HIST[MES_ANT][p.id], b=HIST[ULT]&&HIST[ULT][p.id]; return a&&b ? b/a-1 : null; }
+function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
 const red500 = n => Math.round(n/500)*500;
 const usdK = n => n>=1e6 ? 'US$ '+(n/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M' : 'US$ '+Math.round(n/1000)+' mil';
@@ -1949,7 +1960,8 @@ function contador(){
   el.hidden=false;
   if(MAP.drawing){ el.innerHTML='<b>Dibujá el contorno</b> de la zona con el dedo o el mouse'; return; }
   const L=PLACES.filter(p=>pasaFiltro(p)&&(MAP.area||enVista(p))), vs=L.map(pval).filter(Boolean);
-  el.innerHTML=`<b>${L.length}</b> ${L.length===1?'country':'countries'} ${MAP.area?'en tu zona':''}`+(vs.length?` · mediana <span class="mm">${usd(Math.round(mediana(vs)))}/m²</span>`:'');
+  const ts=L.map(tendDe).filter(d=>d!=null);
+  el.innerHTML=`<b>${L.length}</b> ${L.length===1?'country':'countries'} ${MAP.area?'en tu zona':''}`+(vs.length?` · mediana <span class="mm">${usd(Math.round(mediana(vs)))}/m²</span>`:'')+(ts.length>=3?tendHTML(mediana(ts),true):'');
 }
 const PENCIL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5 4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function drawBtn(){
@@ -2007,7 +2019,12 @@ function renderLista(){
     const b=PLACES.filter(p=>!p.sd&&costoDe(p)).sort((a,c)=>costoDe(a)-costoDe(c))[0];
     vacio = `Con ${usd(MAP.pres)} no alcanza para ${tam} en los countries relevados${MAP.precio!=='all'||busca?' con estos filtros':''}.`+(b?` El más accesible es <b>${b.n}</b>: ≈ ${usd(red500(costoDe(b)))}.`:'')+` <a href="${WA+encodeURIComponent(`Hola José Ignacio, usé Valuo. Tengo un presupuesto de ${usd(MAP.pres)} para un terreno. ¿Qué opciones me recomendás?`)}" target="_blank" rel="noopener">Consultanos por otras opciones</a>.`;
   }
-  box.innerHTML=`<div class="lhead">${head}${headA}
+  let mkt='';
+  if(!pres && !busca && MES_ANT){
+    const ds=L.map(tendDe).filter(d=>d!=null), up=ds.filter(d=>d>=.03).length, dn=ds.filter(d=>d<=-.03).length;
+    if(ds.length) mkt=`<div class="mkt"><span>Mercado de terrenos · <b>${mesTxt(ULT)}</b></span><span><b>${(AV[ULT].total||0).toLocaleString('es-AR')}</b> avisos analizados</span><span>Contra ${mesTxt(MES_ANT)}: <b>${up}</b> subieron · <b>${dn}</b> bajaron · <b>${ds.length-up-dn}</b> estables</span></div>`;
+  }
+  box.innerHTML=`<div class="lhead">${head}${headA}${mkt}
       <div class="lord"><label for="mOrden">Ordenar</label><select id="mOrden">
         <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div></div>
     <div class="mlist" id="mlist">`+
@@ -2015,7 +2032,7 @@ function renderLista(){
       const sub = p.sd ? 'Sin datos todavía · aportá un precio'
         : pres ? `terreno de ${m2De(p).toLocaleString('es-AR')} m² ≈ ${usd(red500(cost))} · ${usd(v)}/m²`
         : c ? `${p.tag?p.tag+' · ':''}Valor de cierre verificado` : `${rango(p.mn,p.mx)} · ${p.c} aviso${p.c===1?'':'s'}${p.c<3?' · pocos datos':''}`;
-      return `<button class="li${p.sd?' sd':''}" data-id="${p.id}"><span class="sw${c?' one':''}" style="background:${p.sd?'#e4ebe9':colorDe(v)}"></span><span class="ln">${p.n}${c?' <i class="bone">CIERRE</i>':''}<small>${PLACE_GRUPO[p.g]} · ${sub}</small></span><b>${!v?'s/d':pres?usdK(cost):usd(v)}</b></button>`;}).join('')
+      return `<button class="li${p.sd?' sd':''}" data-id="${p.id}"><span class="sw${c?' one':''}" style="background:${p.sd?'#e4ebe9':colorDe(v)}"></span><span class="ln">${p.n}${c?' <i class="bone">CIERRE</i>':''}${pres||c?'':tendHTML(tendDe(p))}<small>${PLACE_GRUPO[p.g]} · ${sub}</small></span><b>${!v?'s/d':pres?usdK(cost):usd(v)}</b></button>`;}).join('')
      : `<div class="lempty">${vacio}</div>`)+`</div>`+
     (pres && L.length ? `<a class="clead" href="${WA+encodeURIComponent(`Hola José Ignacio, usé Valuo. Tengo un presupuesto de ${usd(MAP.pres)} para ${tam}. Me interesan: ${L.slice(0,5).map(p=>p.n).join(', ')}. ¿Me avisás si aparece algo?`)}" target="_blank" rel="noopener">Quiero que me avisen de terrenos en estos countries</a>` : '')+
     `<a class="caporte" href="${waAporte('un barrio privado o country')}" target="_blank" rel="noopener">¿Falta un country o tenés un precio de cierre? Sumalo a la base</a>`;
@@ -2175,7 +2192,7 @@ function renderMCard(){
   if(!p || MAP.view!=='detail' || MAP.capa!=='lote' || !ANGOSTO() || MAP.src!=='map'){ c.hidden=true; return; }
   const v=pval(p);
   const sub = p.sd ? 'Sin datos todavía · tocá para aportar un precio' : [cierreDe(p)?'Valor de cierre verificado ONE'+(p.tag?' · '+p.tag:''):`${rango(p.mn,p.mx)} · ${p.c} aviso${p.c===1?'':'s'}`, m2De(p)?`terreno de ${m2De(p).toLocaleString('es-AR')} m² ≈ ${usd(red500(v*m2De(p)))}`:''].filter(Boolean).join(' · ');
-  c.innerHTML=`<button class="mcx" id="mcX" aria-label="Cerrar">×</button><div class="mcz">${PLACE_GRUPO[p.g]}</div><div class="mcn">${p.n}</div>
+  c.innerHTML=`<button class="mcx" id="mcX" aria-label="Cerrar">×</button><div class="mcz">${PLACE_GRUPO[p.g]}</div><div class="mcn">${p.n}${cierreDe(p)?'':tendHTML(tendDe(p))}</div>
     <div class="mcv">${v?usd(v):'s/d'}<small>${v?' /m² de terreno':''}</small></div><div class="mcs">${sub}</div><button class="mcb" id="mcB">Ver ficha completa</button>`;
   c.hidden=false;
   $('mcX').addEventListener('click',volverLista);
