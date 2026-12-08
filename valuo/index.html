@@ -950,7 +950,7 @@
       <div class="mstep"><b>2</b><h3>Superficie que se valoriza</h3><p>Los m² construidos cuentan completos, los semicubiertos la mitad y el terreno libre suma según cuánto aporta: un jardín con pileta no vale lo mismo que un patio chico.</p></div>
       <div class="mstep"><b>3</b><h3>Ajustes por características</h3><p>Estado, categoría, ubicación, luz, vista, cocheras y más. Cada dato muestra cuánto puede mover el valor, y cada dato que cargás achica el margen de error.</p></div>
     </div>
-    <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
+    <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
     <h2 class="faqT">Preguntas frecuentes</h2>
     <div class="faq">
       <details><summary>¿Esto es una tasación oficial?</summary><p>No. Es una estimación orientativa basada en datos de mercado. Para vender, para una sucesión o para cualquier trámite formal conviene una tasación profesional firmada por un Corredor Inmobiliario matriculado. En ONE la hacemos.</p></details>
@@ -1056,6 +1056,7 @@
 
 <script src="data/base.js"></script>
 <script src="data/avisos-2026-11.js"></script>
+<script src="data/avisos-2026-12.js"></script>
 <!--MESES-->
 <script>
 /* =========================================================
@@ -2623,7 +2624,7 @@ async function generarInforme(){
     if(LAST.metodo==='suma'){ ref(`Valor del m² de terreno en ${LAST.lugar}`, usd(LAST.base)+' por m² de terreno'); ref('Construcción valorizada', `${Math.round(LAST.sup)} m² × ${usd(LAST.costo)}/m² · ${ESTADO_TXT[S.estado]}`); }
     else ref('Valor base usado en este cálculo', usd(LAST.base)+' por m²');
     if(LAST.repo && LAST.metodo!=='suma') ref('Costo de construir hoy una casa así (sin terreno)', usd(r1000(LAST.repo))+` · ${usd(LAST.costo)}/m²`);
-    ref('Fuentes del análisis','Avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (nov 2026) y referencias de ONE Propiedades');
+    ref('Fuentes del análisis','Avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) y referencias de ONE Propiedades');
     y+=Math.max(mh+6, ry-y)+3;
     // análisis del corredor (borrador del agente revisado por José Ignacio)
     const A=window.INF_AG;
@@ -2870,7 +2871,7 @@ async function agArmarInforme(){
   agBusy(btn,true,'El agente está armando el borrador…');
   try{
     const prompt = `Sos el Agente de Informes de Valuo (ONE Propiedades, Tucumán). Armás el BORRADOR del análisis que va en el Informe ONE que paga el propietario. Lo revisa y firma José Ignacio Nadef, Corredor Inmobiliario Matr. C.I. 0432.
-Escribí para un propietario: claro, concreto, profesional, sin exagerar. Usá solo estos datos. No menciones un valor máximo ni un rango hacia arriba: hablá del valor estimado y del valor mínimo. Los datos de mercado son valores de oferta publicados (ZonaProp, Mercado Libre, Facebook Marketplace, nov 2026), no de cierre: decilo cuando corresponda.
+Escribí para un propietario: claro, concreto, profesional, sin exagerar. Usá solo estos datos. No menciones un valor máximo ni un rango hacia arriba: hablá del valor estimado y del valor mínimo. Los datos de mercado son valores de oferta publicados (ZonaProp, Mercado Libre, Facebook Marketplace; terrenos dic 2026, casas y departamentos nov 2026), no de cierre: decilo cuando corresponda.
 ${AG_REGLAS}
 
 Datos: ${JSON.stringify(datos)}
