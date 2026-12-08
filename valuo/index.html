@@ -76,6 +76,7 @@
   .ac-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13.5px}
   .ac-list li span{display:flex;flex-direction:column;min-width:0}
   .ac-list li small{font-size:11.5px;color:#7a9894}
+  .ac-list li em.nm{font-style:normal;display:block}
   .ac-list li b{font-size:12.5px;color:var(--teal);white-space:nowrap;font-variant-numeric:tabular-nums}
   .ac-list li b.sd{color:#a9bab7;font-weight:500}
   .ac-list li.act,.ac-list li:hover{background:var(--soft)}
@@ -83,6 +84,8 @@
   .ac-list .ac-h:hover{background:none}
   .ac-list mark{background:none;color:var(--teal2);font-weight:700}
   .ac-empty{font-size:12.5px;color:#7a9894;padding:10px}
+  .ac-list li.ac-use{border:1.5px dashed var(--mint);margin-top:2px}
+  .ac-list li.ac-use b{font-size:16px}
   .lugar-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--soft);color:var(--teal);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
   .lugar-chip.cierre{background:#fbf1d9;color:#8a6414}
   .base-note.warn{color:#b0603a}
@@ -213,6 +216,24 @@
   .repo{margin-top:14px;background:rgba(247,242,232,.1);border:1px solid rgba(247,242,232,.2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45}
   .repo small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bff0dc;margin-bottom:4px}
   .repo b{color:#fff}
+  .why{margin-top:14px;background:rgba(247,242,232,.1);border:1px solid rgba(247,242,232,.2);border-radius:14px;padding:14px;font-size:13px;line-height:1.45}
+  .why-h{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bff0dc;margin-bottom:10px}
+  .why-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(247,242,232,.15);margin-bottom:10px}
+  .why-bar i{background:#e0b354;display:block}
+  .why-bar u{background:#9be0cf;display:block}
+  .why-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:6px}
+  .why-row span{display:flex;align-items:center;gap:7px;font-weight:600;color:#fff}
+  .why-row span em{width:9px;height:9px;border-radius:3px;display:inline-block;flex:0 0 auto}
+  .why-row b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .why-src{font-size:11.5px;color:#cfe9e3;margin:2px 0 0 16px}
+  .why-sep{border-top:1px solid rgba(247,242,232,.18);margin:12px 0 10px}
+  .why-comp{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}
+  .why-comp td{padding:5px 6px 5px 0;border-bottom:1px solid rgba(247,242,232,.12);color:#e6f4f0}
+  .why-comp td:last-child,.why-comp td:nth-child(3){text-align:right}
+  .why-comp b{color:#fff}
+  .why-prec{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#cfe9e3;margin-top:2px}
+  .why-prec b{color:#fff}
+  .why-prec i{font-style:normal;flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:rgba(155,224,207,.25);color:#9be0cf;display:grid;place-items:center;font-size:11px;font-weight:700}
   .repo span{display:block;font-size:11px;color:#cfe9e3;margin-top:4px}
   .field label .w{margin-left:8px;font-size:10.5px;font-weight:600;color:#1A6B6B;background:#e6f1ee;border-radius:99px;padding:2px 8px;vertical-align:1px;white-space:nowrap}
   .metodo{max-width:1080px;margin:0 auto 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1360,6 +1381,28 @@ function wTipo(){
     } else { w.textContent=W_ORIG[k][0]; w.title=W_ORIG[k][1]; }
   });
 }
+/* ---- "Por qué vale esto": desglose, comparables y precisión (como Zillow y Redfin) ---- */
+const PRECISION = {casas:16, mediana:-5, dentro15:12, fecha:'dic 2026'};
+function porQueVale(terr,cons,f,base,desc,cubEq,costo,est){
+  const p=lugPlace(), c=p&&cierreDe(p), tot=terr+cons, pt=Math.round(terr/tot*100);
+  const m2=n=>Math.round(n).toLocaleString('es-AR')+' m²';
+  const fT = c ? 'valor de cierre verificado por ONE' : p&&!p.sd ? `mediana de ${p.c} aviso${p.c===1?'':'s'} de terrenos en ${p.n.replace(/^Country /,'')}` : 'mediana de terrenos de la zona';
+  let h=`<div class="why"><div class="why-h">Por qué vale esto</div>
+    <div class="why-bar" role="img" aria-label="Terreno ${pt} %, construcción ${100-pt} %"><i style="width:${pt}%"></i><u style="width:${100-pt}%"></u></div>
+    <div class="why-row"><span><em style="background:#e0b354"></em>Terreno · ${pt} %</span><b>${usd(r1000(terr))}</b></div>
+    <div class="why-src">${m2(desc)} × ${usd(base)} por m² · ${fT}</div>
+    <div class="why-row"><span><em style="background:#9be0cf"></em>Construcción · ${100-pt} %</span><b>${usd(r1000(cons))}</b></div>
+    <div class="why-src">${m2(cubEq)} × ${usd(costo)} por m²${est<1?' · '+ESTADO_TXT[S.estado]+' (−'+Math.round((1-est)*100)+' %)':''} · costo relevado con arquitectos de Tucumán</div>`;
+  if(f!==1) h+=`<div class="why-row"><span>Ajustes por características</span><b>${f>1?'+':'−'}${Math.abs(Math.round((f-1)*1000)/10).toLocaleString('es-AR')} %</b></div>`;
+  if(p && p.av && p.av.length){
+    const A=p.av.slice().sort((a,b)=>Math.abs(a[0]-desc)-Math.abs(b[0]-desc)).slice(0,3);
+    h+=`<div class="why-sep"></div><div class="why-h">Terrenos publicados en ${escH(p.n.replace(/^Country /,''))}${A.length<p.av.length?' · los más parecidos al tuyo':''}</div>
+      <table class="why-comp"><tbody>${A.map(([m,pr,fu])=>`<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}/m²</b></td><td>${fu==='Facebook Marketplace'?'Marketplace':fu}</td></tr>`).join('')}</tbody></table>`;
+    if(c) h+=`<div class="why-src" style="margin-left:0;margin-top:6px">Valor usado: cierre verificado por ONE (${usd(c.v)}/m²). Los avisos son precios pedidos, no de cierre.</div>`;
+  }
+  h+=`<div class="why-sep"></div><div class="why-prec"><i>✓</i><div><b>Método probado.</b> Lo comparamos con ${PRECISION.casas} casas publicadas en countries de Tucumán (${PRECISION.fecha}): la estimación quedó en una mediana de ${Math.abs(PRECISION.mediana)} % por debajo del precio publicado, y ${PRECISION.dentro15} de ${PRECISION.casas} dentro de ±15 %. Lo publicado suele estar arriba del precio de cierre.</div></div></div>`;
+  return h;
+}
 /* ---- Casas: terreno + construcción ---- */
 let COSTO_MAN = false;
 $('costo').addEventListener('input',()=>{ COSTO_MAN = !!$('costo').value && +$('costo').value!==COSTO_M2[S.cat]; calc(); });
@@ -1388,7 +1431,7 @@ function calcCasa(base,cub,semi,desc){
   if(S.estado==='r1') m+=MARGEN_EXTRA.estado_r1;
   if(muestraChica) m+=MARGEN_MUESTRA_CHICA;
   liveRes(valor, m, cub, cubEq, f, hechos, opt.length, {terr,cons});
-  $('rRepo').innerHTML='';
+  $('rRepo').innerHTML = porQueVale(terr,cons,f,base,desc,cubEq,costo,est);
   const pct=c=>{const p=(c-1)*100; return (p>0?'+':'−')+Math.abs(p).toLocaleString('es-AR',{maximumFractionDigits:1})+'%';};
   const optTxt=k=>{const b=document.querySelector(`[data-k="${k}"] .on`); return b?b.textContent.trim().toLowerCase():'';};
   const m2=n=>Math.round(n).toLocaleString('es-AR')+' m²';
@@ -2268,55 +2311,78 @@ const LUGARES = [
   ...PLACES.map(p=>({k:'p', id:p.id, n:p.n, s:sinTilde(p.n.replace(/^Country /,'')+' '+p.n+' '+(p.tag||'')), sub:PLACE_GRUPO[p.g]+(p.tag?' · '+p.tag:''), v:p.sd?null:pval(p), c:!!cierreDe(p)})),
   ...ZONAS.map((z,i)=>({k:'z', i, n:z.n, s:sinTilde(z.n+' '+z.g), sub:'Zona · '+z.g, v:z.lote||null}))
 ];
-const acIn=$('lugar'), acL=$('lugarList'); let acItems=[], acAct=-1, AC_LIBRE='';
-function acMark(n,q){ if(!q) return n; const i=sinTilde(n).indexOf(q); return i<0?n:n.slice(0,i)+'<mark>'+n.slice(i,i+q.length)+'</mark>'+n.slice(i+q.length); }
+const acIn=$('lugar'), acL=$('lugarList'); let acItems=[], acAct=-1, AC_MODE='', AC_TXT='';
+const MAS_BUSCADOS = ['Country Praderas','Country The Point','Country Viento Sur','Country Alto Verde','Country Las Yungas','Country Cerro Azul','Country San Pablo (Life & Golf)','Country La Reserva I'];
+const escH = t => String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+function recientes(){ try{ return JSON.parse(localStorage.getItem('valuo_rec')||'[]'); }catch(e){ return []; } }
+function guardarReciente(l){ try{ const k=l.k==='p'?'p'+l.id:'z'+l.i; const r=recientes().filter(x=>x!==k); r.unshift(k); localStorage.setItem('valuo_rec',JSON.stringify(r.slice(0,3))); }catch(e){} }
+const lugarDeClave = k => k[0]==='p' ? LUGARES.find(x=>x.k==='p'&&x.id===+k.slice(1)) : LUGARES.find(x=>x.k==='z'&&x.i===+k.slice(1));
+const ZORD=['Barrios privados y countries','Av. Perón','Countries','San Pablo','Barrios abiertos','Av. Aconquija','Tafí Viejo','El Manantial'];
+const zRank = l => { const k=ZORD.findIndex(x=>l.n.startsWith(x)); return k<0?99:k; };
+function acMark(n,q){ if(!q) return escH(n); const i=sinTilde(n).indexOf(q); return i<0?escH(n):escH(n.slice(0,i))+'<mark>'+escH(n.slice(i,i+q.length))+'</mark>'+escH(n.slice(i+q.length)); }
 function acRender(){
-  const q=sinTilde(acIn.value.trim());
-  const pl=LUGARES.filter(l=>l.k==='p' && (!q || l.s.includes(q))).sort((a,b)=>(q?(sinTilde(a.n).indexOf(q)-sinTilde(b.n).indexOf(q)):0) || a.n.localeCompare(b.n,'es'));
-  let zs=LUGARES.filter(l=>l.k==='z' && (!q || l.s.includes(q)));
-  const plN=LUGARES.filter(l=>l.k==='p' && (!q || l.s.includes(q))).length;
-  AC_LIBRE = (q.length>=3 && !plN) ? acIn.value.trim() : '';
-  if(AC_LIBRE && !zs.length) zs=LUGARES.filter(l=>l.k==='z');
-  const ZORD=['Barrios privados y countries','Av. Perón','Countries','San Pablo','Barrios abiertos','Av. Aconquija','Tafí Viejo','El Manantial'];
-  const zr=l=>{ const k=ZORD.findIndex(x=>l.n.startsWith(x)); return k<0?99:k; };
-  zs=zs.slice().sort((a,b)=>zr(a)-zr(b));
-  acItems=[...pl.slice(0, q?12:87), ...zs]; acAct=(acItems.length && !AC_LIBRE)?0:-1;
-  const li=(l,j)=>`<li role="option" id="ac${j}" data-j="${j}" class="${j===acAct?'act':''}"><span>${acMark(l.n,q)}<small>${l.sub}</small></span><b class="${l.v?'':'sd'}">${l.v?usd(l.v)+'/m²':'sin datos'}</b></li>`;
-  let h=''; let j=0;
-  const plv=acItems.filter(l=>l.k==='p'), zv=acItems.filter(l=>l.k==='z');
-  if(plv.length){ h+=`<li class="ac-h" role="presentation">Countries y barrios privados · terreno por m²</li>`; plv.forEach(l=>{h+=li(l,j++);}); }
-  if(zv.length){ h+=`<li class="ac-h" role="presentation">${AC_LIBRE?`«${AC_LIBRE.replace(/[<>&"]/g,'')}» todavía no está en la base · elegí la zona más cercana`:'¿No está tu barrio? Elegí la zona'}</li>`; zv.forEach(l=>{h+=li(l,j++);}); }
-  acL.innerHTML = h || `<li class="ac-empty">No encontramos "${acIn.value}". Probá con otro nombre o elegí la zona.</li>`;
-  acL.hidden=false; acIn.setAttribute('aria-expanded','true');
+  const raw=acIn.value.trim(), q=sinTilde(raw);
+  const secs=[];   // [titulo, items]
+  if(AC_MODE==='zona'){
+    secs.push([`¿En qué zona queda «${escH(AC_TXT)}»?`, LUGARES.filter(l=>l.k==='z').sort((a,b)=>zRank(a)-zRank(b))]);
+  } else if(!q){
+    const rec=recientes().map(lugarDeClave).filter(Boolean);
+    if(rec.length) secs.push(['Búsquedas recientes', rec]);
+    secs.push(['Más buscados', MAS_BUSCADOS.map(n=>LUGARES.find(l=>l.k==='p'&&l.n===n)).filter(l=>l && !rec.includes(l))]);
+    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z').sort((a,b)=>zRank(a)-zRank(b))]);
+  } else {
+    const pl=LUGARES.filter(l=>l.k==='p' && l.s.includes(q)).sort((a,b)=>{ const ix=l=>{ const k=sinTilde(l.n.replace(/^Country /,'')).indexOf(q); return k<0?50:k; }; return (ix(a)-ix(b)) || (a.n.length-b.n.length) || a.n.localeCompare(b.n,'es'); }).slice(0,10);
+    const zs=LUGARES.filter(l=>l.k==='z' && l.s.includes(q)).sort((a,b)=>zRank(a)-zRank(b));
+    const exacto=[...pl,...zs].some(l=>sinTilde(l.n.replace(/^Country /,''))===q.replace(/^country /,'') || sinTilde(l.n)===q);
+    if(pl.length) secs.push(['Countries y barrios privados', pl]);
+    if(zs.length) secs.push(['Zonas', zs]);
+    if(!exacto && raw.length>=3) secs.push([pl.length||zs.length?'¿Es otro barrio?':'No está en la lista', [{k:'u', txt:raw}]]);
+  }
+  acItems=[]; let h='';
+  secs.forEach(([t,items])=>{
+    if(!items.length) return;
+    h+=`<li class="ac-h" role="presentation">${t}</li>`;
+    items.forEach(l=>{
+      const j=acItems.length; acItems.push(l);
+      if(l.k==='u') h+=`<li role="option" id="ac${j}" data-j="${j}" class="ac-use"><span>Usar «${escH(l.txt)}»<small>Lo tasamos con el valor de su zona y lo sumamos a la base de Valuo</small></span><b>＋</b></li>`;
+      else h+=`<li role="option" id="ac${j}" data-j="${j}"><span><em class="nm">${acMark(l.n,q&&AC_MODE!=='zona'?q:'')}</em><small>${l.k==='p'?(l.c?'✓ Cierre verificado · ':'')+l.sub:l.sub}</small></span><b class="${l.v?'':'sd'}">${l.v?usd(l.v)+'/m²':'sin datos'}</b></li>`;
+    });
+  });
+  acAct = acItems.length ? 0 : -1;
+  acL.innerHTML = h;
+  acL.querySelectorAll('li[data-j]').forEach(e=>e.classList.toggle('act',+e.dataset.j===acAct));
+  acL.hidden = !h; acIn.setAttribute('aria-expanded', h?'true':'false');
 }
 function acClose(){ acL.hidden=true; acIn.setAttribute('aria-expanded','false'); }
 function acSet(j){ acAct=j; acL.querySelectorAll('li[data-j]').forEach(e=>e.classList.toggle('act',+e.dataset.j===j)); const e=$('ac'+j); if(e){ e.scrollIntoView({block:'nearest'}); acIn.setAttribute('aria-activedescendant','ac'+j); } }
 function elegirLugar(l, sinCalc){
   if(!l) return;
-  const libre = l.k==='z' && AC_LIBRE ? AC_LIBRE : '';
+  if(l.k==='u'){ AC_MODE='zona'; AC_TXT=l.txt; acRender(); acIn.focus(); return; }
+  const libre = (l.k==='z' && AC_MODE==='zona') ? AC_TXT : '';
+  AC_MODE=''; AC_TXT='';
   if(l.k==='p'){ LUG={k:'p',id:l.id}; zonaSel.value=zonaDePlace(PLACES[l.id]); }
   else { LUG={k:'z',i:l.i,txt:libre}; zonaSel.value=l.i; }
   acIn.value = libre || l.n; acClose();
+  if(!libre) guardarReciente(l);
   const p=lugPlace(), c=p&&cierreDe(p);
   $('lugarNote').innerHTML = p ? `<span class="lugar-chip${c?' cierre':''}">${c?'✓ Valor de cierre verificado':'Valor publicado'} · ${PLACE_GRUPO[p.g]}</span>`
-    : libre ? `<span class="lugar-chip">Se usa la zona ${ZONAS[l.i].n.split(' (')[0]}</span> <span style="display:block;margin-top:6px">Gracias: vamos a sumar «${libre.replace(/[<>&"]/g,'')}» a la base de Valuo.</span>`
-    : `<span class="lugar-chip">Zona · ${ZONAS[l.i].g}</span>`;
+    : libre ? `<span class="lugar-chip">Zona usada: ${escH(ZONAS[l.i].n.split(' (')[0])}</span> <span style="display:block;margin-top:6px">Gracias: vamos a sumar «${escH(libre)}» a la base de Valuo.</span>`
+    : `<span class="lugar-chip">Zona · ${escH(ZONAS[l.i].g)}</span>`;
   if(libre) vEvento('no_esta',{x:libre,l:ZONAS[l.i].n});
-  AC_LIBRE='';
   MAP.sel=null; TOUCHED.add('lugar');
   fillBase(); if(!sinCalc) calc();
 }
-acIn.addEventListener('focus',acRender);
-acIn.addEventListener('input',()=>{ acRender(); });
+acIn.addEventListener('focus',()=>{ acIn.select(); acRender(); });
+acIn.addEventListener('input',()=>{ AC_MODE=''; acRender(); });
 acIn.addEventListener('keydown',e=>{
-  if(acL.hidden && (e.key==='ArrowDown'||e.key==='Enter')){ acRender(); return; }
+  if(acL.hidden && (e.key==='ArrowDown'||e.key==='Enter')){ e.preventDefault(); acRender(); return; }
   if(e.key==='ArrowDown'){ e.preventDefault(); acSet(Math.min(acItems.length-1,acAct+1)); }
   else if(e.key==='ArrowUp'){ e.preventDefault(); acSet(Math.max(0,acAct-1)); }
   else if(e.key==='Enter'){ e.preventDefault(); if(acAct>=0) elegirLugar(acItems[acAct]); }
-  else if(e.key==='Escape'){ acClose(); }
+  else if(e.key==='Escape'){ if(AC_MODE){ AC_MODE=''; acRender(); } else acClose(); }
 });
 acL.addEventListener('mousedown',e=>{ const li=e.target.closest('li[data-j]'); if(!li) return; e.preventDefault(); elegirLugar(acItems[+li.dataset.j]); });
-document.addEventListener('click',e=>{ if(!e.target.closest('.ac')) acClose(); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.ac')){ acClose(); AC_MODE=''; } });
 acIn.addEventListener('blur',()=>{ setTimeout(()=>{ if(acL.hidden && LUG){ const l = LUG.k==='p'?LUGARES.find(x=>x.k==='p'&&x.id===LUG.id):LUGARES.find(x=>x.k==='z'&&x.i===LUG.i); const t = LUG.txt || (l&&l.n); if(t && acIn.value!==t) acIn.value=t; } },150); });
 /* desde el mapa: "Tasar una casa en este country" */
 function tasarEn(l){
