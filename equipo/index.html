@@ -48,6 +48,20 @@
   .res.top1 small{color:var(--mint)}
   .res.top1 b{color:var(--cream)}
 
+  .valuo{margin:34px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+  .vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+  @media (max-width:720px){.vgrid{grid-template-columns:1fr}}
+  .vbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .vbox h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .vbox ol,.vbox ul{margin:0;padding:0;list-style:none}
+  .vbox li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee7d9;font-size:.86rem}
+  .vbox li:last-child{border-bottom:0}
+  .vbox li b{color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vbox li small{color:var(--ink-soft)}
+  .vbars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:6px}
+  .vbars i{flex:1;background:var(--mint);border-radius:3px 3px 0 0;min-height:2px}
+  .vbars i.t{background:var(--teal)}
+  .vnota{font-size:.78rem;color:var(--ink-soft);margin:8px 0 0}
   .filtros{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:end}
   .filtros div{min-width:170px}
   .filtros label{margin-top:0}
@@ -124,6 +138,19 @@
   </div>
 
   <div class="lista" id="lista"></div>
+
+  <section class="valuo" id="valuo" hidden>
+    <h1>Valuo · tasador online</h1>
+    <p class="sub">Uso de onepropiedades.com.ar/valuo en los últimos 30 días. Sin datos personales; las visitas del equipo no se cuentan.</p>
+    <div class="resumen" id="v-res"></div>
+    <div class="vgrid">
+      <div class="vbox"><h3>Visitas y tasaciones por día</h3><div class="vbars" id="v-dias" aria-hidden="true"></div><p class="vnota" id="v-dias-nota"></p></div>
+      <div class="vbox"><h3>De dónde llegan</h3><ul id="v-fuentes"></ul></div>
+      <div class="vbox"><h3>Dónde están tasando</h3><ol id="v-lugares"></ol></div>
+      <div class="vbox"><h3>Barrios que buscaron y no están en la base</h3><ul id="v-noesta"></ul><p class="vnota">Para sumar a la base de Valuo: relevar precios de terrenos y cargar su ubicación.</p></div>
+    </div>
+  </section>
+
   <p class="llave" id="llave" hidden></p>
 </main>
 
@@ -159,6 +186,7 @@
       return api("GET", "/api/equipo?props=" + encodeURIComponent(lista.map(function (p) { return p.link; }).join(",")));
     }).then(function (d) {
       DATOS = d; pintar();
+      api("GET", "/api/valuo").then(pintarValuo).catch(function () {});
       if (d.llave_resumen) { $("llave").innerHTML = "Llave del reporte semanal automático (solo lectura, no compartir fuera de ONE): <code>" + esc(d.llave_resumen) + "</code>"; $("llave").hidden = false; }
     });
   }
@@ -222,6 +250,26 @@
         '<div class="registrar" hidden></div>' +
       "</article>";
     }).join("") : '<p class="vacio">No hay propiedades con esos filtros.</p>';
+  }
+
+  var FUENTE_TXT = { instagram: "Instagram", facebook: "Facebook", meta_ads: "Meta Ads", google: "Google", google_ads: "Google Ads", whatsapp: "WhatsApp", web: "Desde la web de ONE", directo: "Directo (link o escrito)", otro: "Otros sitios" };
+  function pintarValuo(v) {
+    var T = v.totales || {}, g = function (t, c) { return (T[t] || {})[c] || 0; };
+    $("v-res").innerHTML =
+      '<div class="res top1"><small>Visitas 7 días</small><b>' + n(g("vista", "s7")) + "</b></div>" +
+      '<div class="res"><small>Personas 30 días</small><b>' + n(g("vista", "u30")) + "</b></div>" +
+      '<div class="res"><small>Tasaciones 30 días</small><b>' + n(g("tasacion", "s30")) + "</b></div>" +
+      '<div class="res"><small>Contactos (WhatsApp + informe) 30 días</small><b>' + n(g("whatsapp", "s30") + g("informe", "s30")) + "</b></div>";
+    var dias = v.por_dia || [], max = Math.max.apply(null, [1].concat(dias.map(function (d) { return d.vistas || 0; })));
+    $("v-dias").innerHTML = dias.map(function (d) { return '<i title="' + esc(d.fecha) + ": " + d.vistas + " visitas, " + d.tasaciones + ' tasaciones" style="height:' + Math.max(2, Math.round((d.vistas || 0) / max * 100)) + '%"></i>'; }).join("");
+    $("v-dias-nota").textContent = dias.length ? "Hoy: " + n(g("vista", "hoy")) + " visitas y " + n(g("tasacion", "hoy")) + " tasaciones · Total desde el inicio: " + n(g("vista", "total")) + " visitas y " + n(g("tasacion", "total")) + " tasaciones." : "Todavía no hay visitas registradas.";
+    var fu = v.fuentes || [], tf = fu.reduce(function (a, b) { return a + b.n; }, 0);
+    $("v-fuentes").innerHTML = fu.length ? fu.map(function (f) { return "<li><span>" + esc(FUENTE_TXT[f.fuente] || f.fuente) + "</span><b>" + n(f.n) + " <small>(" + Math.round(f.n / tf * 100) + "%)</small></b></li>"; }).join("") : '<li><small>Sin datos todavía.</small></li>';
+    var lu = v.lugares || [];
+    $("v-lugares").innerHTML = lu.length ? lu.map(function (l) { return "<li><span>" + esc(l.lugar) + (l.valor_prom ? " <small>· prom. US$ " + n(Math.round(l.valor_prom / 1000) * 1000) + "</small>" : "") + "</span><b>" + n(l.n) + "</b></li>"; }).join("") : '<li><small>Sin tasaciones todavía.</small></li>';
+    var ne = v.no_esta || [];
+    $("v-noesta").innerHTML = ne.length ? ne.map(function (x) { return "<li><span>" + esc(x.texto) + " <small>· usaron " + esc(String(x.lugar || "").split(" (")[0]) + " · " + esc(x.ultima) + "</small></span><b>" + n(x.n) + "</b></li>"; }).join("") : '<li><small>Nadie buscó un barrio que no esté. Bien.</small></li>';
+    $("valuo").hidden = false;
   }
 
   function abrirRegistro(art) {

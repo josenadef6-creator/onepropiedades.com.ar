@@ -686,6 +686,11 @@
           <button data-v="exc">Excepcional</button>
         </div>
       </div>
+      <div class="field si-casa">
+        <label for="costo">Valor de construcción por m² <span class="hint">(USD)</span></label>
+        <input id="costo" type="number" min="0" step="10" placeholder="Ej: 700">
+        <div id="costoNote" class="base-note">Referencia en Tucumán: desde US$ 600 (construcción económica) hasta US$ 1.800 (premium de diseño). Se completa con la categoría; si conocés el valor, ajustalo.</div>
+      </div>
       <div class="field">
         <label>Estado</label>
         <div class="seg" data-k="estado">
@@ -1066,8 +1071,10 @@ const COEF = {
 };
 /* Costo de construcción nueva por m² en Tucumán (USD), según categoría.
    Estándar y Excepcional: relevamiento ONE con arquitectos de Tucumán (nov 2026).
-   Regular y Muy buena: valores intermedios, a confirmar. */
-const COSTO_M2 = {reg:550, std:700, mb:950, exc:1200};
+   Regular (piso de US$ 600) y Muy buena: valores intermedios, a confirmar.
+   En casas el valor se puede ajustar a mano: referencia en Tucumán de US$ 600 a US$ 1.800 por m². */
+const COSTO_RANGO = [600, 1800];
+const COSTO_M2 = {reg:600, std:700, mb:950, exc:1200};
 /* Casas: método de tasación por sumatoria (terreno + construcción), como en las tasaciones profesionales ONE.
    Terreno = m² de lote × USD por m² de terreno del country o barrio (valor de cierre verificado o mediana de avisos).
    Construcción = m² equivalentes × costo de construcción nueva × estado de conservación.
@@ -1106,6 +1113,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
     b.classList.add('on'); S[k] = b.dataset.v; TOUCHED.add(k);
     if(k==='tipo'){ applyTipo(); fillBase(); }
+    if(k==='cat' && typeof COSTO_MAN!=='undefined') COSTO_MAN=false;
     calc();
   });
 });
@@ -1124,7 +1132,7 @@ let baseManual = false, muestraChica = false;
 let LUG = null;
 const esCasa = () => S.tipo==='casa';
 const lugPlace = () => LUG && LUG.k==='p' ? PLACES[LUG.id] : null;
-function lugarTxt(){ const p=lugPlace(); if(p) return p.n; const z=ZONAS[zonaSel.value]; return z ? z.n.split(' (')[0] : ''; }
+function lugarTxt(){ const p=lugPlace(); if(p) return p.n; if(LUG && LUG.txt) return LUG.txt; const z=ZONAS[zonaSel.value]; return z ? z.n.split(' (')[0] : ''; }
 function zonaDePlace(p){
   if(p.tag==='Av. Perón'){ const i=ZONAS.findIndex(z=>z.n.startsWith('Av. Perón')); if(i>=0) return i; }
   const i=ZONAS.findIndex(z=>z.n===p.z); return i>=0 ? i : ZONAS.findIndex(z=>z.n==='Barrios privados y countries');
@@ -1179,6 +1187,7 @@ function applyTipo(){
   document.querySelectorAll('.only-depto').forEach(e=>e.classList.toggle('hide',!depto));
   document.querySelectorAll('.only-casa').forEach(e=>e.classList.toggle('hide',depto));
   document.querySelectorAll('.no-casa').forEach(e=>e.classList.toggle('hide',S.tipo==='casa'));
+  document.querySelectorAll('.si-casa').forEach(e=>e.classList.toggle('hide',S.tipo!=='casa'));
   setTimeout(wTipo,0);
   $('descLbl').textContent = depto ? 'Balcón / terraza' : 'Terreno total';
   $('desc').placeholder = depto ? 'Ej: 12' : 'Ej: 400';
@@ -1337,6 +1346,7 @@ function calc(){
   if(typeof leadLink==='function') leadLink();
   renderFund();
   renderMkt(valor,cub); renderMap();
+  if(typeof eventoTasacion==='function') eventoTasacion();
 }
 /* Etiquetas de peso de categoría y estado: en casas actúan sobre la construcción */
 const W_ORIG={};
@@ -1351,6 +1361,8 @@ function wTipo(){
   });
 }
 /* ---- Casas: terreno + construcción ---- */
+let COSTO_MAN = false;
+$('costo').addEventListener('input',()=>{ COSTO_MAN = !!$('costo').value && +$('costo').value!==COSTO_M2[S.cat]; calc(); });
 function calcCasa(base,cub,semi,desc){
   const plantas = +S.plantas || 1, huella = cub/plantas + semi;
   const ln=$('libreNote');
@@ -1359,7 +1371,11 @@ function calcCasa(base,cub,semi,desc){
   const cU = COEF.ubic[S.ubic];
   const terr = desc*base*cU;
   const cubEq = cub + semi*PESO_SEMI;
-  const costo = COSTO_M2[S.cat], est = ESTADO_CONS[S.estado];
+  if(!COSTO_MAN) $('costo').value = COSTO_M2[S.cat];
+  const costo = +$('costo').value || COSTO_M2[S.cat], est = ESTADO_CONS[S.estado];
+  const cn=$('costoNote');
+  if(costo<COSTO_RANGO[0]||costo>COSTO_RANGO[1]){ cn.textContent=`Ojo: ${usd(costo)} por m² está fuera de la referencia de Tucumán (${usd(COSTO_RANGO[0])} a ${usd(COSTO_RANGO[1])}).`; cn.className='base-note warn'; }
+  else { cn.textContent = COSTO_MAN ? `Valor cargado a mano. Referencia en Tucumán: ${usd(COSTO_RANGO[0])} a ${usd(COSTO_RANGO[1])} por m².` : `Costo de construcción ${(document.querySelector('[data-k="cat"] .on')||{}).textContent?.trim().toLowerCase()||''} en Tucumán. Referencia: desde ${usd(COSTO_RANGO[0])} (económica) hasta ${usd(COSTO_RANGO[1])} (premium de diseño); si conocés el valor, ajustalo.`; cn.className='base-note'; }
   const cons = cubEq*costo*est;
   const keys = ['doc','luz','ruido','vista','coch','pileta','pos','neg'];
   let f=1; const rows=[];
@@ -1382,7 +1398,7 @@ function calcCasa(base,cub,semi,desc){
   if(cU!==1) h+=`<div class="sub"><span>Ubicación del lote: ${optTxt('ubic')}</span><em class="${cU>1?'pos':'neg'}">${pct(cU)}</em></div>`;
   h+=`<div class="st"><b>2</b><span>Construcción</span><em>${usd(r1000(cons))}</em></div>`;
   h+=`<div class="sub"><span>${m2(cub)} cubiertos${semi?` + ${m2(semi)} semicubiertos al ${Math.round(PESO_SEMI*100)} %`:''} = ${m2(cubEq)}</span><em>${m2(cubEq)}</em></div>`;
-  h+=`<div class="sub"><span>Costo de construcción ${optTxt('cat')}: ${usd(costo)} por m²</span><em>${usd(cubEq*costo)}</em></div>`;
+  h+=`<div class="sub"><span>${COSTO_MAN?'Valor de construcción cargado':'Costo de construcción '+optTxt('cat')}: ${usd(costo)} por m²</span><em>${usd(cubEq*costo)}</em></div>`;
   h+=`<div class="sub"><span>Estado: ${ESTADO_TXT[S.estado]}</span><em class="${est<1?'neg':''}">${est<1?'−'+Math.round((1-est)*100)+'%':'a nuevo'}</em></div>`;
   h+=`<div class="st"><b>3</b><span>Ajustes por características</span><em class="${f>=1?'pos':'neg'}">${rows.length?pct(f):'sin ajustes'}</em></div>`;
   rows.forEach(([k,c])=>{ h+=`<div class="sub"><span>${LBL[k]}: ${optTxt(k)}</span><em class="${c>1?'pos':'neg'}">${pct(c)}</em></div>`; });
@@ -1396,6 +1412,7 @@ function calcCasa(base,cub,semi,desc){
   if(typeof leadLink==='function') leadLink();
   renderFund();
   renderMkt(valor,cub); renderMap();
+  if(typeof eventoTasacion==='function') eventoTasacion();
 }
 /* ---- Fundamento del valor: paso 1 abierto, pasos 2 a 6 en la tasación profesional ---- */
 const FUND_LOCK = [
@@ -2209,24 +2226,66 @@ if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`
   v.addEventListener('stalled',()=>{ if(!v.currentTime) v.remove(); });
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); }
 })();
+/* ===== Estadísticas de Valuo (sin cookies ni datos personales; las visitas del equipo no se cuentan) ===== */
+const VALUO_F = (function(){
+  const q=new URLSearchParams(location.search), s=(q.get('utm_source')||'').toLowerCase(), m=(q.get('utm_medium')||'').toLowerCase(), r=(document.referrer||'').toLowerCase(), pago=/paid|cpc|ads|pauta|anuncio/.test(m);
+  let f;
+  if(q.get('gclid')||(/google/.test(s)&&pago)) f='google_ads';
+  else if(/instagram|^ig$/.test(s)||/instagram\.com/.test(r)) f=pago?'meta_ads':'instagram';
+  else if(/facebook|^fb$|^meta$/.test(s)||/facebook\.com|fb\.com|fb\.me/.test(r)||q.get('fbclid')) f=pago?'meta_ads':'facebook';
+  else if(/whatsapp|^wa$/.test(s)||/whatsapp/.test(r)) f='whatsapp';
+  else if(/google/.test(s)||/google\./.test(r)) f='google';
+  else if(r && r.indexOf(location.hostname.replace(/^www\./,''))>=0) f='web';
+  else f = r ? 'otro' : 'directo';
+  let g=null; try{ g=sessionStorage.getItem('one_fuente'); }catch(e){}
+  if(f==='web' && g) return g;
+  if(f!=='web'){ try{ sessionStorage.setItem('one_fuente',f); }catch(e){} }
+  return f;
+})();
+const ES_EQUIPO = (()=>{ try{ return localStorage.getItem('one_equipo')==='1'; }catch(e){ return false; } })();
+function vEvento(t,o){
+  if(ES_EQUIPO) return;
+  try{
+    const c=JSON.stringify(Object.assign({t,f:VALUO_F},o||{}));
+    if(navigator.sendBeacon && navigator.sendBeacon('/api/valuo', new Blob([c],{type:'text/plain;charset=UTF-8'}))) return;
+    fetch('/api/valuo',{method:'POST',body:c,headers:{'content-type':'application/json'},keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+let V_TT=null, V_ULT='';
+function eventoTasacion(){
+  clearTimeout(V_TT);
+  V_TT=setTimeout(()=>{ if(!LAST) return; const k=[LAST.lugar,S.tipo,Math.round(LAST.valor/10000)].join('|'); if(k===V_ULT) return; V_ULT=k; vEvento('tasacion',{l:LAST.lugar,k:S.tipo,v:r1000(LAST.valor)}); },6000);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest?e.target.closest('a,button'):null; if(!a) return;
+  if(a.tagName==='A' && /wa\.me|whatsapp/.test(a.getAttribute('href')||'')) vEvento('whatsapp',{l:LAST?LAST.lugar:'',k:S.tipo,v:LAST?r1000(LAST.valor):0});
+  else if(a.id==='btnInf') vEvento('informe',{l:LAST?LAST.lugar:'',k:S.tipo,v:LAST?r1000(LAST.valor):0});
+},true);
+vEvento('vista');
 /* ===== Buscador de barrio o country (como el de Zillow/Redfin: escribís y elegís) ===== */
 const sinTilde = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const LUGARES = [
   ...PLACES.map(p=>({k:'p', id:p.id, n:p.n, s:sinTilde(p.n.replace(/^Country /,'')+' '+p.n+' '+(p.tag||'')), sub:PLACE_GRUPO[p.g]+(p.tag?' · '+p.tag:''), v:p.sd?null:pval(p), c:!!cierreDe(p)})),
   ...ZONAS.map((z,i)=>({k:'z', i, n:z.n, s:sinTilde(z.n+' '+z.g), sub:'Zona · '+z.g, v:z.lote||null}))
 ];
-const acIn=$('lugar'), acL=$('lugarList'); let acItems=[], acAct=-1;
+const acIn=$('lugar'), acL=$('lugarList'); let acItems=[], acAct=-1, AC_LIBRE='';
 function acMark(n,q){ if(!q) return n; const i=sinTilde(n).indexOf(q); return i<0?n:n.slice(0,i)+'<mark>'+n.slice(i,i+q.length)+'</mark>'+n.slice(i+q.length); }
 function acRender(){
   const q=sinTilde(acIn.value.trim());
   const pl=LUGARES.filter(l=>l.k==='p' && (!q || l.s.includes(q))).sort((a,b)=>(q?(sinTilde(a.n).indexOf(q)-sinTilde(b.n).indexOf(q)):0) || a.n.localeCompare(b.n,'es'));
-  const zs=LUGARES.filter(l=>l.k==='z' && (!q || l.s.includes(q)));
-  acItems=[...pl.slice(0, q?12:87), ...zs]; acAct=acItems.length?0:-1;
+  let zs=LUGARES.filter(l=>l.k==='z' && (!q || l.s.includes(q)));
+  const plN=LUGARES.filter(l=>l.k==='p' && (!q || l.s.includes(q))).length;
+  AC_LIBRE = (q.length>=3 && !plN) ? acIn.value.trim() : '';
+  if(AC_LIBRE && !zs.length) zs=LUGARES.filter(l=>l.k==='z');
+  const ZORD=['Barrios privados y countries','Av. Perón','Countries','San Pablo','Barrios abiertos','Av. Aconquija','Tafí Viejo','El Manantial'];
+  const zr=l=>{ const k=ZORD.findIndex(x=>l.n.startsWith(x)); return k<0?99:k; };
+  zs=zs.slice().sort((a,b)=>zr(a)-zr(b));
+  acItems=[...pl.slice(0, q?12:87), ...zs]; acAct=(acItems.length && !AC_LIBRE)?0:-1;
   const li=(l,j)=>`<li role="option" id="ac${j}" data-j="${j}" class="${j===acAct?'act':''}"><span>${acMark(l.n,q)}<small>${l.sub}</small></span><b class="${l.v?'':'sd'}">${l.v?usd(l.v)+'/m²':'sin datos'}</b></li>`;
   let h=''; let j=0;
   const plv=acItems.filter(l=>l.k==='p'), zv=acItems.filter(l=>l.k==='z');
   if(plv.length){ h+=`<li class="ac-h" role="presentation">Countries y barrios privados · terreno por m²</li>`; plv.forEach(l=>{h+=li(l,j++);}); }
-  if(zv.length){ h+=`<li class="ac-h" role="presentation">¿No está tu barrio? Elegí la zona</li>`; zv.forEach(l=>{h+=li(l,j++);}); }
+  if(zv.length){ h+=`<li class="ac-h" role="presentation">${AC_LIBRE?`«${AC_LIBRE.replace(/[<>&"]/g,'')}» todavía no está en la base · elegí la zona más cercana`:'¿No está tu barrio? Elegí la zona'}</li>`; zv.forEach(l=>{h+=li(l,j++);}); }
   acL.innerHTML = h || `<li class="ac-empty">No encontramos "${acIn.value}". Probá con otro nombre o elegí la zona.</li>`;
   acL.hidden=false; acIn.setAttribute('aria-expanded','true');
 }
@@ -2234,11 +2293,16 @@ function acClose(){ acL.hidden=true; acIn.setAttribute('aria-expanded','false');
 function acSet(j){ acAct=j; acL.querySelectorAll('li[data-j]').forEach(e=>e.classList.toggle('act',+e.dataset.j===j)); const e=$('ac'+j); if(e){ e.scrollIntoView({block:'nearest'}); acIn.setAttribute('aria-activedescendant','ac'+j); } }
 function elegirLugar(l, sinCalc){
   if(!l) return;
+  const libre = l.k==='z' && AC_LIBRE ? AC_LIBRE : '';
   if(l.k==='p'){ LUG={k:'p',id:l.id}; zonaSel.value=zonaDePlace(PLACES[l.id]); }
-  else { LUG={k:'z',i:l.i}; zonaSel.value=l.i; }
-  acIn.value=l.n; acClose();
+  else { LUG={k:'z',i:l.i,txt:libre}; zonaSel.value=l.i; }
+  acIn.value = libre || l.n; acClose();
   const p=lugPlace(), c=p&&cierreDe(p);
-  $('lugarNote').innerHTML = p ? `<span class="lugar-chip${c?' cierre':''}">${c?'✓ Valor de cierre verificado':'Valor publicado'} · ${PLACE_GRUPO[p.g]}</span>` : `<span class="lugar-chip">Zona · ${ZONAS[l.i].g}</span>`;
+  $('lugarNote').innerHTML = p ? `<span class="lugar-chip${c?' cierre':''}">${c?'✓ Valor de cierre verificado':'Valor publicado'} · ${PLACE_GRUPO[p.g]}</span>`
+    : libre ? `<span class="lugar-chip">Se usa la zona ${ZONAS[l.i].n.split(' (')[0]}</span> <span style="display:block;margin-top:6px">Gracias: vamos a sumar «${libre.replace(/[<>&"]/g,'')}» a la base de Valuo.</span>`
+    : `<span class="lugar-chip">Zona · ${ZONAS[l.i].g}</span>`;
+  if(libre) vEvento('no_esta',{x:libre,l:ZONAS[l.i].n});
+  AC_LIBRE='';
   MAP.sel=null; TOUCHED.add('lugar');
   fillBase(); if(!sinCalc) calc();
 }
@@ -2253,7 +2317,7 @@ acIn.addEventListener('keydown',e=>{
 });
 acL.addEventListener('mousedown',e=>{ const li=e.target.closest('li[data-j]'); if(!li) return; e.preventDefault(); elegirLugar(acItems[+li.dataset.j]); });
 document.addEventListener('click',e=>{ if(!e.target.closest('.ac')) acClose(); });
-acIn.addEventListener('blur',()=>{ setTimeout(()=>{ if(acL.hidden && LUG){ const l = LUG.k==='p'?LUGARES.find(x=>x.k==='p'&&x.id===LUG.id):LUGARES.find(x=>x.k==='z'&&x.i===LUG.i); if(l && acIn.value!==l.n) acIn.value=l.n; } },150); });
+acIn.addEventListener('blur',()=>{ setTimeout(()=>{ if(acL.hidden && LUG){ const l = LUG.k==='p'?LUGARES.find(x=>x.k==='p'&&x.id===LUG.id):LUGARES.find(x=>x.k==='z'&&x.i===LUG.i); const t = LUG.txt || (l&&l.n); if(t && acIn.value!==t) acIn.value=t; } },150); });
 /* desde el mapa: "Tasar una casa en este country" */
 function tasarEn(l){
   const tb=document.querySelector('[data-k="tipo"] button[data-v="casa"]'); if(tb && S.tipo!=='casa') tb.click();
