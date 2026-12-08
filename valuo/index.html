@@ -933,7 +933,7 @@
           <div class="mchip"><div class="mcount" id="mcount" aria-live="polite"></div><button class="mdraw" id="mDraw" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5 4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Dibujar zona</button></div>
         </div>
         <div class="legend"><span>Más barato</span><span class="lgw"><span class="bar"></span><span class="lgscale" id="lgScale" aria-hidden="true"></span></span><span>Más caro</span><span id="lgOne"><span class="dot1"></span>Valor de cierre verificado por ONE</span><span><span class="nd"></span>Sin datos todavía</span><span id="lgDot"><span class="dot2"></span>Punto: acercate para ver el precio</span><span id="lgClu"><span class="lgclu">5</span>Varios countries juntos: mediana del m² · tocá para acercar</span><span id="lgCalor" hidden><span class="lgheat"></span>Mapa de calor: precio estimado entre countries cercanos</span><span id="lgPoi" hidden><span class="pic esc">C</span> Colegio <span class="pic uni">U</span> Universidad <span class="pic sal">+</span> Salud <span class="pic sup">S</span> Súper <span class="pic mall">Sh</span> Shopping</span></div>
-        <div class="attr">Cartografía: © colaboradores de OpenStreetMap (ODbL)<span id="attrFondo"> · © CARTO</span>. Precios de terrenos: relevamiento automático de avisos de Mercado Libre y ZonaProp, y valores de cierre verificados por ONE Propiedades. Casas y departamentos: avisos de ZonaProp, Mercado Libre, Argenprop y Marketplace (nov 2026). Ubicaciones orientativas.</div>
+        <div class="attr">Cartografía: © colaboradores de OpenStreetMap (ODbL)<span id="attrFondo"> · Mapa base: Esri, HERE, Garmin</span>. Precios de terrenos: relevamiento automático de avisos de Mercado Libre y ZonaProp, y valores de cierre verificados por ONE Propiedades. Casas y departamentos: avisos de ZonaProp, Mercado Libre, Argenprop y Marketplace (nov 2026). Ubicaciones orientativas.</div>
       </div>
       <aside class="ficha" id="ficha" aria-live="polite"></aside>
     </div>
@@ -1738,8 +1738,8 @@ function mediana(a){ if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y),
 let BASE_DONE=false;
 /* ===== Fondo real del mapa (como Redfin / Idealista): calles o satélite en teselas, debajo de los countries ===== */
 const FONDOS = {
-  calles: { capas:[sub=>`https://${sub}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png`], attr:' · © CARTO' },
-  sat:    { capas:[()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', sub=>`https://${sub}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`], attr:' · Imágenes © Esri, Maxar, Earthstar Geographics · Nombres © CARTO' }
+  calles: { capas:[()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', ()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'], attr:' · Mapa base: Esri, HERE, Garmin' },
+  sat:    { capas:[()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', ()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', ()=> 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'], attr:' · Imágenes: Esri, Maxar, Earthstar Geographics' }
 };
 const TILE = {z:-1, f:'', els:new Map(), prev:null, prevT:0};
 const lonDeX = x => x/(GEO.K*GEO.S)+GEO.LON0, latDeY = y => GEO.LAT0-y/GEO.S;
