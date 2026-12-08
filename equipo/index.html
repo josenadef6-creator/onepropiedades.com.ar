@@ -95,6 +95,16 @@
   .regs button{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-family:var(--f);font-size:.75rem;flex:0 0 auto}
   .aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.84rem;z-index:20}
   .vacio{color:var(--ink-soft);font-size:.86rem}
+  .alerta-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .alerta-c.pend{border-color:var(--emerald);box-shadow:0 0 0 1px var(--emerald) inset}
+  .alerta-c h2{font-size:.95rem;margin:0}
+  .alerta-c .meta b{color:var(--teal)}
+  .coinc{list-style:none;margin:10px 0 0;padding:0}
+  .coinc li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:.86rem}
+  .coinc li span small{color:var(--ink-soft)}
+  .coinc .acciones{margin:0}
+  .alerta-pie{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:10px;font-size:.76rem;color:var(--ink-soft)}
+  .alerta-pie button{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-family:var(--f);font-size:.75rem}
 </style>
 </head>
 <body>
@@ -138,6 +148,13 @@
   </div>
 
   <div class="lista" id="lista"></div>
+
+  <section class="valuo" id="alertas" hidden>
+    <h1>Alertas de búsqueda</h1>
+    <p class="sub">Personas que guardaron su búsqueda en la web ("Avisame cuando entre algo así"). Cuando se publica una propiedad que coincide, aparece acá para avisarle por WhatsApp.</p>
+    <div class="resumen" id="a-res"></div>
+    <div class="lista" id="a-lista"></div>
+  </section>
 
   <section class="valuo" id="valuo" hidden>
     <h1>Valuo · tasador online</h1>
@@ -187,6 +204,7 @@
     }).then(function (d) {
       DATOS = d; pintar();
       api("GET", "/api/valuo").then(pintarValuo).catch(function () {});
+      cargarAlertas();
       if (d.llave_resumen) { $("llave").innerHTML = "Llave del reporte semanal automático (solo lectura, no compartir fuera de ONE): <code>" + esc(d.llave_resumen) + "</code>"; $("llave").hidden = false; }
     });
   }
@@ -271,6 +289,77 @@
     $("v-noesta").innerHTML = ne.length ? ne.map(function (x) { return "<li><span>" + esc(x.texto) + " <small>· usaron " + esc(String(x.lugar || "").split(" (")[0]) + " · " + esc(x.ultima) + "</small></span><b>" + n(x.n) + "</b></li>"; }).join("") : '<li><small>Nadie buscó un barrio que no esté. Bien.</small></li>';
     $("valuo").hidden = false;
   }
+
+  // ---------- alertas de búsqueda ----------
+  var ALERTAS = [];
+  var NOM_TIPO = { casa: "Casas", terreno: "Terrenos y lotes", comercial: "Propiedades comerciales" };
+  var NOM_ZONA = { "yerba-buena": "Yerba Buena", "san-pablo": "San Pablo", "san-miguel": "San Miguel de Tucumán", "tafi-viejo": "Tafí Viejo", "tafi-del-valle": "Tafí del Valle", "raco": "Raco", "otra": "Otras zonas" };
+  function resumenAlerta(a) {
+    return (NOM_TIPO[a.tipo] || "Propiedades") + (a.op === "alquiler" ? " en alquiler" : " en venta") + " · " +
+      (a.zona ? NOM_ZONA[a.zona] || a.zona : "todas las zonas") + (a.max ? " · hasta US$ " + n(a.max) : "");
+  }
+  function coincide(a, p) {
+    if (cerrada(p) || p.operacion !== a.op) return false;
+    if (a.tipo && p.tipo !== a.tipo) return false;
+    if (a.zona && p.localidad !== a.zona) return false;
+    if (a.max && !(p.usd && p.usd <= a.max)) return false;
+    return true;
+  }
+  function mensajeAlerta(a, p) {
+    var url = "https://www.onepropiedades.com.ar/" + p.link + ".html";
+    return "Hola " + a.nombre.split(" ")[0] + ", te escribo de ONE Propiedades por tu búsqueda de " + resumenAlerta(a).toLowerCase() +
+      ". Acaba de entrar una propiedad que coincide: " + p.titulo + (p.precio ? " · " + p.precio : "") + ". Te dejo el link: " + url +
+      "\n\nSi ya no estás buscando, respondé \"baja\" y no te escribimos más.";
+  }
+  function cargarAlertas() {
+    api("GET", "/api/alerta").then(function (d) { ALERTAS = d.alertas || []; pintarAlertas(); }).catch(function () {});
+  }
+  function pintarAlertas() {
+    var pend = 0, conPend = 0;
+    var filas = ALERTAS.map(function (a) {
+      var nuevas = PROPS.filter(function (p) { return coincide(a, p) && a.avisadas.indexOf(p.link) < 0; });
+      pend += nuevas.length; if (nuevas.length) conPend++;
+      return { a: a, nuevas: nuevas };
+    }).sort(function (x, y) { return y.nuevas.length - x.nuevas.length; });
+    $("a-res").innerHTML =
+      '<div class="res top1"><small>Para avisar hoy</small><b>' + n(pend) + "</b></div>" +
+      '<div class="res"><small>Personas con novedades</small><b>' + n(conPend) + "</b></div>" +
+      '<div class="res"><small>Alertas activas</small><b>' + n(ALERTAS.length) + "</b></div>" +
+      '<div class="res"><small>Nuevas esta semana</small><b>' + n(ALERTAS.filter(function (a) { return a.fecha >= new Date(Date.now() - 9 * 86400000 - 3 * 3600000).toISOString().slice(0, 10); }).length) + "</b></div>";
+    $("a-lista").innerHTML = filas.length ? filas.map(function (f) {
+      var a = f.a;
+      return '<article class="alerta-c' + (f.nuevas.length ? " pend" : "") + '">' +
+        "<h2>" + esc(a.nombre) + "</h2>" +
+        '<p class="meta"><b>' + esc(resumenAlerta(a)) + "</b> · WhatsApp +" + esc(a.whatsapp) + "</p>" +
+        (f.nuevas.length ? '<ul class="coinc">' + f.nuevas.map(function (p) {
+          return "<li><span>" + esc(p.titulo) + " <small>· " + esc(p.precio || "") + " · " + esc(p.vendedor || "") + "</small></span>" +
+            '<span class="acciones"><a class="btn solido" target="_blank" rel="noopener" data-avisar="' + a.id + '" data-prop="' + esc(p.link) + '" href="https://wa.me/' + esc(a.whatsapp) + "?text=" + encodeURIComponent(mensajeAlerta(a, p)) + '">Avisar por WhatsApp</a>' +
+            '<button class="btn" type="button" data-avisada="' + a.id + '" data-prop="' + esc(p.link) + '">Ya avisé</button></span></li>';
+        }).join("") + "</ul>" : '<p class="vacio">Sin propiedades nuevas que coincidan todavía.</p>') +
+        '<div class="alerta-pie"><span>Guardada el ' + esc(a.fecha) + " · " + a.avisadas.length + " propiedad(es) ya vistas o avisadas</span>" +
+        '<button type="button" data-baja="' + a.id + '">Dar de baja</button></div></article>';
+    }).join("") : '<p class="vacio">Todavía nadie guardó una alerta. El botón está en el buscador de la portada.</p>';
+    $("alertas").hidden = false;
+  }
+  function marcarAvisada(id, prop) {
+    return api("POST", "/api/alerta", { accion: "avisada", id: id, prop: prop }).then(function () {
+      var a = ALERTAS.filter(function (x) { return x.id === id; })[0];
+      if (a && a.avisadas.indexOf(prop) < 0) a.avisadas.push(prop);
+      pintarAlertas();
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-avisar],[data-avisada],[data-baja]") : null;
+    if (!t || !$("a-lista").contains(t)) return;
+    if (t.dataset.avisar) { setTimeout(function () { marcarAvisada(+t.dataset.avisar, t.dataset.prop).catch(function () {}); }, 400); return; }
+    if (t.dataset.avisada) { marcarAvisada(+t.dataset.avisada, t.dataset.prop).then(function () { avisar("Marcada como avisada."); }).catch(function (er) { avisar(er.message); }); return; }
+    if (t.dataset.baja) {
+      if (t.dataset.seguro !== "1") { t.dataset.seguro = "1"; t.textContent = "Tocá de nuevo para confirmar la baja"; return; }
+      api("POST", "/api/alerta", { accion: "baja", id: +t.dataset.baja }).then(function () {
+        ALERTAS = ALERTAS.filter(function (x) { return x.id !== +t.dataset.baja; }); pintarAlertas(); avisar("Alerta dada de baja.");
+      }).catch(function (er) { avisar(er.message); });
+    }
+  });
 
   function abrirRegistro(art) {
     var caja = art.querySelector(".registrar"), link = art.dataset.link;

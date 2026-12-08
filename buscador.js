@@ -155,6 +155,54 @@
   });
   $("ver-favs").addEventListener("click", function () { st.fav = !st.fav; pintarFavs(); aplicar(); });
 
+  // ---------- alerta de búsqueda ("Avisame cuando entre algo así") ----------
+  function resumenBusqueda() {
+    var PLURAL = { casa: "Casas", terreno: "Terrenos y lotes", comercial: "Propiedades comerciales" };
+    var partes = [(PLURAL[st.tipo] || "Propiedades") + (st.op === "alquiler" ? " en alquiler" : " en venta")];
+    partes.push(st.loc ? NOMBRE_LOC[st.loc] || st.loc : "todas las zonas");
+    if (st.max) partes.push("hasta US$ " + Number(st.max).toLocaleString("es-AR"));
+    return partes.join(" · ");
+  }
+  var dlg = $("alerta-dlg");
+  function abrirAlerta() {
+    if (!dlg) return;
+    $("alerta-busqueda").textContent = resumenBusqueda();
+    $("alerta-error").textContent = "";
+    $("alerta-campos").hidden = false; $("alerta-ok").hidden = true;
+    $("alerta-enviar").disabled = false; $("alerta-enviar").textContent = "Guardar alerta";
+    try { var g = JSON.parse(localStorage.getItem("one_alerta_datos") || "{}"); if (g.n && !$("alerta-nombre").value) $("alerta-nombre").value = g.n; if (g.w && !$("alerta-wa").value) $("alerta-wa").value = g.w; } catch (e) {}
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    setTimeout(function () { ($("alerta-nombre").value ? $("alerta-wa") : $("alerta-nombre")).focus(); }, 30);
+  }
+  function cerrarAlerta() { if (!dlg) return; if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
+  if (dlg) {
+    $("alerta-abrir").addEventListener("click", abrirAlerta);
+    $("sin-alerta").addEventListener("click", abrirAlerta);
+    $("alerta-cerrar").addEventListener("click", cerrarAlerta);
+    $("alerta-listo").addEventListener("click", cerrarAlerta);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) cerrarAlerta(); });
+    $("alerta-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target, nombre = f.nombre.value.trim(), wa = f.whatsapp.value.trim();
+      if (nombre.length < 2) { $("alerta-error").textContent = "Escribí tu nombre."; f.nombre.focus(); return; }
+      if (wa.replace(/\D/g, "").length < 7) { $("alerta-error").textContent = "Escribí tu WhatsApp con característica (ej. 381 555 1234)."; f.whatsapp.focus(); return; }
+      var vistas = D.filter(function (p) { return pasa(p) && abierta(p); }).map(function (p) { return p.link; });
+      var b = $("alerta-enviar"); b.disabled = true; b.textContent = "Guardando…"; $("alerta-error").textContent = "";
+      fetch("/api/alerta", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ op: st.op, tipo: st.tipo, zona: st.loc, max: st.max, nombre: nombre, whatsapp: wa, web: f.web.value, vistas: vistas })
+      }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "No se pudo guardar."); return j; }); })
+        .then(function () {
+          try { localStorage.setItem("one_alerta_datos", JSON.stringify({ n: nombre, w: wa })); } catch (e2) {}
+          $("alerta-campos").hidden = true; $("alerta-ok").hidden = false;
+        })
+        .catch(function (err) {
+          b.disabled = false; b.textContent = "Guardar alerta";
+          $("alerta-error").textContent = err.message === "Failed to fetch" ? "Sin conexión. Probá de nuevo." : err.message;
+        });
+    });
+  }
+
   // ---------- comparador ----------
   var aviso;
   function avisar(t) {

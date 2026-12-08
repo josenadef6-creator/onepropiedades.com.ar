@@ -476,6 +476,26 @@
   .chip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .sin-resultados{margin-top:30px;padding:30px;border:1px dashed var(--border);border-radius:var(--r);text-align:center;color:var(--text-soft)}
   .sin-resultados .btn{margin-top:16px}
+  .sin-resultados .sin-wa{display:block;margin-top:12px;font-size:.84rem;color:var(--accent);text-underline-offset:3px}
+
+  /* ---------- alerta de búsqueda ---------- */
+  .chip-alerta{border-color:var(--teal);color:var(--teal);font-weight:600}
+  .chip-alerta svg{fill:currentColor}
+  @media (max-width:560px){ .chip-alerta .largo{display:none} }
+  .alerta-dlg{border:0;border-radius:18px;padding:0;width:min(440px,calc(100vw - 28px));background:var(--surface);color:var(--text);box-shadow:0 30px 70px rgba(18,80,79,.28)}
+  .alerta-dlg::backdrop{background:rgba(18,80,79,.45)}
+  .alerta-dlg form{position:relative;padding:26px 24px 22px}
+  .alerta-dlg h3{font-size:1.2rem;margin:4px 0 6px;line-height:1.25}
+  .alerta-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.6rem;line-height:1;color:var(--text-soft);cursor:pointer;padding:4px 8px}
+  .alerta-busqueda{margin:0 0 14px;padding:10px 12px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;font-size:.88rem;color:var(--teal);font-weight:600}
+  .alerta-campos label{display:block;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-soft);margin:12px 0 6px}
+  .alerta-campos input{width:100%;font-family:var(--f);font-size:.95rem;color:var(--text);background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .alerta-campos input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .alerta-campos .btn{width:100%;justify-content:center;margin-top:12px}
+  .alerta-trampa{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+  .alerta-legal{font-size:.74rem;color:var(--text-soft);margin:12px 0 0;line-height:1.45}
+  .alerta-error{color:#a0402a;font-size:.82rem;margin:8px 0 0;min-height:1.1em}
+  .alerta-ok p{font-size:.95rem;margin:0 0 14px}
 
   /* ---------- mapa ---------- */
   .mapa{margin-top:26px;height:clamp(380px,62vh,560px);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:var(--surface-alt)}
@@ -731,6 +751,7 @@
       <p class="resultado" id="resultado" aria-live="polite"></p>
       <div class="barra-der">
         <button class="chip" type="button" id="ver-favs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>Favoritos <span id="n-favs">0</span></button>
+        <button class="chip chip-alerta" type="button" id="alerta-abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zm0 18a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 21z"/></svg>Avisame<span class="largo"> cuando entre algo así</span></button>
         <button class="chip" type="button" data-vista="lista" aria-pressed="true">Lista</button>
         <button class="chip" type="button" data-vista="mapa" aria-pressed="false">Mapa</button>
       </div>
@@ -738,8 +759,9 @@
     <div class="props" id="props">
 [[TARJETAS]]    </div>
     <div class="sin-resultados" id="sin-resultados" hidden>
-      <p id="sin-texto">No tenemos propiedades publicadas con esa búsqueda. Escribinos y te avisamos cuando entre algo así.</p>
-      <a class="btn btn-solid" id="sin-wa" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20estoy%20buscando%20una%20propiedad" target="_blank" rel="noopener">Contanos qué buscás</a>
+      <p id="sin-texto">No tenemos propiedades publicadas con esa búsqueda. Dejanos tu WhatsApp y te avisamos cuando entre algo así.</p>
+      <button class="btn btn-solid" type="button" id="sin-alerta">Avisame cuando entre</button>
+      <a class="sin-wa" id="sin-wa" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20estoy%20buscando%20una%20propiedad" target="_blank" rel="noopener">o contanos por WhatsApp qué buscás</a>
     </div>
     <div id="mapa-caja" hidden>
       <div class="mapa" id="mapa" role="region" aria-label="Mapa de propiedades"></div>
@@ -847,6 +869,28 @@
 <script>
 var PROPS = [[DATOS_JSON]];
 </script>
+<dialog class="alerta-dlg" id="alerta-dlg" aria-labelledby="alerta-tit">
+  <form id="alerta-form" method="dialog" novalidate>
+    <button class="alerta-x" type="button" id="alerta-cerrar" aria-label="Cerrar">×</button>
+    <p class="eyebrow">Alerta de búsqueda</p>
+    <h3 id="alerta-tit">Te avisamos cuando entre algo así</h3>
+    <p class="alerta-busqueda" id="alerta-busqueda"></p>
+    <div class="alerta-campos" id="alerta-campos">
+      <label for="alerta-nombre">Tu nombre</label>
+      <input id="alerta-nombre" name="nombre" autocomplete="name" maxlength="60" required>
+      <label for="alerta-wa">WhatsApp</label>
+      <input id="alerta-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="381 555 1234" required>
+      <input class="alerta-trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="alerta-legal">Usamos tu número solo para avisarte de propiedades que coincidan con esta búsqueda. Para darte de baja, respondé "baja" al mensaje.</p>
+      <p class="alerta-error" id="alerta-error" role="alert"></p>
+      <button class="btn btn-solid" type="submit" id="alerta-enviar">Guardar alerta</button>
+    </div>
+    <div class="alerta-ok" id="alerta-ok" hidden>
+      <p><b>¡Listo!</b> Guardamos tu búsqueda. Cuando publiquemos una propiedad que coincida, te escribimos por WhatsApp.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="alerta-listo">Seguir mirando</button>
+    </div>
+  </form>
+</dialog>
 <script src="buscador.js" defer></script>
 <script src="seguimiento.js" defer></script>
 
