@@ -70,6 +70,21 @@
   .only-casa,.only-depto{}
   .hide{display:none!important}
   .base-note{font-size:12px;color:#7a9894;margin-top:6px}
+  .ac{position:relative}
+  .ac input{padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a9894' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px 50%}
+  .ac-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(18,63,63,.16);max-height:330px;overflow:auto;padding:6px;list-style:none;margin:0}
+  .ac-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13.5px}
+  .ac-list li span{display:flex;flex-direction:column;min-width:0}
+  .ac-list li small{font-size:11.5px;color:#7a9894}
+  .ac-list li b{font-size:12.5px;color:var(--teal);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ac-list li b.sd{color:#a9bab7;font-weight:500}
+  .ac-list li.act,.ac-list li:hover{background:var(--soft)}
+  .ac-list .ac-h{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#7a9894;text-transform:uppercase;padding:8px 10px 4px;cursor:default;background:none}
+  .ac-list .ac-h:hover{background:none}
+  .ac-list mark{background:none;color:var(--teal2);font-weight:700}
+  .ac-empty{font-size:12.5px;color:#7a9894;padding:10px}
+  .lugar-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--soft);color:var(--teal);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+  .lugar-chip.cierre{background:#fbf1d9;color:#8a6414}
   .base-note.warn{color:#b0603a}
   /* resultado */
   main > aside{position:sticky;top:16px;align-self:start}
@@ -587,17 +602,22 @@
       </div>
       <div class="row">
         <div class="field">
-          <label>Zona</label>
-          <select id="zona"></select>
+          <label for="lugar">Barrio o country</label>
+          <div class="ac">
+            <input id="lugar" type="text" autocomplete="off" spellcheck="false" placeholder="Escribí tu country o barrio: Praderas, The Point…" role="combobox" aria-expanded="false" aria-controls="lugarList" aria-autocomplete="list">
+            <ul id="lugarList" class="ac-list" role="listbox" hidden></ul>
+          </div>
+          <div id="lugarNote" class="base-note"></div>
+          <select id="zona" hidden aria-hidden="true" tabindex="-1"></select>
         </div>
         <div class="field">
-          <label>Valor de referencia de la zona <span class="hint">(USD por m² construido)</span></label>
-          <input id="base" type="number" min="0" step="10" placeholder="Ej: 1000">
+          <label for="base" id="baseLbl">Valor del m² de terreno <span class="hint">(USD)</span></label>
+          <input id="base" type="number" min="0" step="1" placeholder="Ej: 150">
           <div id="baseNote" class="base-note"></div>
         </div>
       </div>
       <div class="field">
-        <label>Ubicación dentro de la zona</label>
+        <label id="ubicLbl">Ubicación dentro del barrio</label>
         <div class="seg" data-k="ubic">
           <button data-v="reg">Regular</button>
           <button data-v="tip" class="on">Típica</button>
@@ -644,7 +664,7 @@
         </div>
         <div id="libreNote" class="base-note"></div>
       </div>
-      <div class="field">
+      <div class="field no-casa">
         <label>¿Cuánto valor aporta la superficie descubierta?</label>
         <div class="seg" data-k="descq">
           <button data-v="0">No aporta</button>
@@ -1048,6 +1068,15 @@ const COEF = {
    Estándar y Excepcional: relevamiento ONE con arquitectos de Tucumán (nov 2026).
    Regular y Muy buena: valores intermedios, a confirmar. */
 const COSTO_M2 = {reg:550, std:700, mb:950, exc:1200};
+/* Casas: método de tasación por sumatoria (terreno + construcción), como en las tasaciones profesionales ONE.
+   Terreno = m² de lote × USD por m² de terreno del country o barrio (valor de cierre verificado o mediana de avisos).
+   Construcción = m² equivalentes × costo de construcción nueva × estado de conservación.
+   Calibración (8/12/2026): en 16 casas publicadas en countries con terreno y m² cubiertos conocidos,
+   la construcción vale en el mercado una mediana de USD 1.020 por m² (precio − terreno, ÷ m² cubiertos):
+   en línea con la categoría "Muy buena" a estrenar (USD 950). */
+const ESTADO_CONS = {r1:0.35, r2:0.55, r3:0.72, ok:0.85, new:1.00};
+const ESTADO_TXT = {r1:'a reciclar completo', r2:'reciclar parcial', r3:'para refrescar', ok:'buen estado', new:'a estrenar / refaccionado'};
+const POCOS_AVISOS_TERRENO = 3;   // menos avisos de terrenos en el country = margen extra
 /* Ponderación de superficies */
 const PESO_SEMI = 0.50;
 const PESO_DESC = {"0":0.00, "1":0.05, "2":0.10, "3":0.20};
@@ -1091,10 +1120,42 @@ ZONAS.forEach((z,i)=>{
 { const di=ZONAS.findIndex(z=>z.n==='Barrios privados y countries'); if(di>=0) zonaSel.value=di; }
 
 let baseManual = false, muestraChica = false;
+/* Ubicación elegida en el buscador: {k:'p', id} = country / barrio privado · {k:'z', i} = zona */
+let LUG = null;
+const esCasa = () => S.tipo==='casa';
+const lugPlace = () => LUG && LUG.k==='p' ? PLACES[LUG.id] : null;
+function lugarTxt(){ const p=lugPlace(); if(p) return p.n; const z=ZONAS[zonaSel.value]; return z ? z.n.split(' (')[0] : ''; }
+function zonaDePlace(p){
+  if(p.tag==='Av. Perón'){ const i=ZONAS.findIndex(z=>z.n.startsWith('Av. Perón')); if(i>=0) return i; }
+  const i=ZONAS.findIndex(z=>z.n===p.z); return i>=0 ? i : ZONAS.findIndex(z=>z.n==='Barrios privados y countries');
+}
 function fillBase(){
-  const z = ZONAS[zonaSel.value]; const v = z[S.tipo];
+  const z = ZONAS[zonaSel.value];
   const note = $('baseNote');
   muestraChica = false;
+  $('baseLbl').innerHTML = esCasa() ? 'Valor del m² de terreno <span class="hint">(USD)</span>' : 'Valor de referencia <span class="hint">(USD por m² construido)</span>';
+  $('base').placeholder = esCasa() ? 'Ej: 150' : 'Ej: 1000';
+  $('ubicLbl').textContent = esCasa() ? 'Ubicación del lote dentro del barrio' : 'Ubicación dentro de la zona';
+  if(esCasa()){
+    const p = lugPlace();
+    if(p && !p.sd){
+      const c = cierreDe(p);
+      $('base').value = pval(p);
+      if(c){ baseManual=false; note.textContent = `Valor de cierre verificado por ONE en ${p.n}${c.mn!==c.mx?` (${usd(c.mn)} a ${usd(c.mx)})`:''}.`; note.className='base-note'; }
+      else { baseManual=true; muestraChica = p.c < POCOS_AVISOS_TERRENO;
+        note.textContent = muestraChica ? `Pocos datos: ${p.c} aviso${p.c===1?'':'s'} de terrenos en ${p.n}. Se suma margen de error; si conocés un cierre, cargalo a mano.`
+          : `Mediana de ${p.c} avisos de terrenos en ${p.n} (${usd(p.mn)} a ${usd(p.mx)} por m²).`;
+        note.className = muestraChica ? 'base-note warn' : 'base-note'; }
+      return;
+    }
+    if(z && z.lote){
+      $('base').value = z.lote; baseManual=true; muestraChica = (z.ml||0) < MUESTRA_MIN;
+      note.textContent = p ? `Todavía no hay precios de terrenos en ${p.n}: se usa la mediana de ${z.ml} terrenos de la zona.` : `Mediana de ${z.ml} terrenos publicados en la zona${z.lrg?` (la mitad central entre ${usd(z.lrg[0])} y ${usd(z.lrg[1])})`:''}.`;
+      note.className = (p || muestraChica) ? 'base-note warn' : 'base-note';
+    } else { $('base').value=''; baseManual=true; note.textContent='Sin valor de terreno cargado para esta zona: ingresalo a mano.'; note.className='base-note warn'; }
+    return;
+  }
+  const v = z[S.tipo];
   if(v && z.fuente==='avisos'){
     const n = z.m[S.tipo]; $('base').value = v; baseManual=true;
     muestraChica = n < MUESTRA_MIN;
@@ -1117,12 +1178,19 @@ function applyTipo(){
   if(!depto && S.coch==='m'){ document.querySelectorAll('[data-k=coch] button').forEach(x=>x.classList.toggle('on',x.dataset.v==='1')); S.coch='1'; }
   document.querySelectorAll('.only-depto').forEach(e=>e.classList.toggle('hide',!depto));
   document.querySelectorAll('.only-casa').forEach(e=>e.classList.toggle('hide',depto));
+  document.querySelectorAll('.no-casa').forEach(e=>e.classList.toggle('hide',S.tipo==='casa'));
   $('descLbl').textContent = depto ? 'Balcón / terraza' : 'Terreno total';
   $('desc').placeholder = depto ? 'Ej: 12' : 'Ej: 400';
 }
 zonaSel.addEventListener('change',()=>{fillBase();calc();});
 $('base').addEventListener('input',()=>{
   const z = ZONAS[zonaSel.value];
+  if(esCasa()){
+    const p=lugPlace(), ref = p && !p.sd ? pval(p) : z.lote, c = p && cierreDe(p);
+    if(+$('base').value!==ref){ baseManual=true; muestraChica=false; $('baseNote').textContent='Valor cargado a mano.'; $('baseNote').className='base-note'; }
+    else baseManual = !c;
+    calc(); return;
+  }
   baseManual = !(z[S.tipo] && +$('base').value===z[S.tipo] && z.fuente!=='avisos');
   if(+$('base').value!==z[S.tipo]) muestraChica = false;
   calc();
@@ -1145,7 +1213,7 @@ function tween(el,key,to,fmt){
   el._raf=requestAnimationFrame(step);
 }
 function bandaPos(m){ const w=Math.min(1,m/M_ESC)*100; return [50-w/2, w]; }
-function liveRes(valor,m,cub,sup,f,hechos,tot){
+function liveRes(valor,m,cub,sup,f,hechos,tot,tc){
   const out=$('out');
   if(!$('rVal')) out.innerHTML = `
     <div class="val" id="rVal"></div>
@@ -1169,8 +1237,17 @@ function liveRes(valor,m,cub,sup,f,hechos,tot){
   tween($('rM'),'m',mp,x=>'± '+Math.round(x)+'%');
   tween($('kM'),'km',mp,x=>'± '+Math.round(x)+'%');
   tween($('kU'),'ku',valor/cub,x=>usd(x));
-  tween($('kS'),'ks',Math.round(sup),x=>Math.round(x)+' m²');
-  $('kA').textContent=`${f>=1?'+':''}${((f-1)*100).toFixed(1)}%`;
+  const kS=$('kS'), kSl=kS.previousElementSibling, kA=$('kA'), kAl=kA.previousElementSibling;
+  if(tc){
+    kSl.textContent='Terreno'; kAl.textContent='Construcción';
+    tween(kS,'ks',r1000(tc.terr),x=>usd(r1000(x)));
+    tween(kA,'ka',r1000(tc.cons),x=>usd(r1000(x)));
+  } else {
+    kSl.textContent='Superficie valorizada'; kAl.textContent='Ajuste total';
+    delete TW.ka;
+    tween(kS,'ks',Math.round(sup),x=>Math.round(x)+' m²');
+  }
+  if(!tc) $('kA').textContent=`${f>=1?'+':''}${((f-1)*100).toFixed(1)}%`;
   const [l,w]=bandaPos(m), bf=$('rbFill'); bf.style.left=l+'%'; bf.style.width=w+'%';
   bf.className='rb-fill '+(mp<=9?'ok':mp<=15?'mid':'wide');
   $('rProg').textContent=`Completaste ${hechos} de ${tot} datos${hechos<tot?'. Cada dato que sumás achica el margen.':'. Margen mínimo alcanzado.'}`;
@@ -1202,10 +1279,11 @@ function miniVis(){ const b=$('rMini'); if(!b) return; b.classList.toggle('show'
 function calc(){
   const base=+$('base').value||0, cub=+$('cub').value||0, semi=+$('semi').value||0, desc=+$('desc').value||0;
   const out=$('out');
-  if(!base||!cub){
-    out.innerHTML='<div class="val">—</div><p class="empty">Completá el valor de referencia de la zona y los m² construidos para ver la estimación.</p>'; for(const k in TW) delete TW[k]; PREV=null; miniRes(null);
+  if(!base||!cub||(esCasa()&&!desc)){
+    out.innerHTML=`<div class="val">—</div><p class="empty">${esCasa()?'Elegí el country o barrio y completá el terreno y los m² construidos para ver la estimación.':'Completá el valor de referencia de la zona y los m² construidos para ver la estimación.'}</p>`; for(const k in TW) delete TW[k]; PREV=null; miniRes(null);
     $('det').innerHTML=''; if($('fund')) $('fund').hidden=true; if($('lead')) $('lead').hidden=true; if($('pay')) $('pay').hidden=true; if($('ctaLegal')) $('ctaLegal').hidden=false; LAST=null; if($('btnInf')) $('btnInf').disabled=true; renderMkt(0,0); renderMap(); return;
   }
+  if(esCasa()){ calcCasa(base,cub,semi,desc); return; }
   const depto = S.tipo==='depto';
   const plantas = +S.plantas || 1;
   const huella = cub/plantas + semi;            // lo que ocupa la casa en planta baja
@@ -1253,7 +1331,54 @@ function calc(){
   $('det').innerHTML = h;
   if($('lead')) $('lead').hidden=false; if($('pay')) $('pay').hidden=false;
   if($('ctaLegal')) $('ctaLegal').hidden=true;
-  LAST={valor,min:valor*(1-m),max:valor*(1+m),m,cub,semi,desc,sup,f,base,zi:+zonaSel.value,repo,costo:COSTO_M2[S.cat]};
+  LAST={valor,min:valor*(1-m),max:valor*(1+m),m,cub,semi,desc,sup,f,base,zi:+zonaSel.value,repo,costo:COSTO_M2[S.cat],lugar:lugarTxt(),metodo:'m2'};
+  if($('btnInf')) $('btnInf').disabled=false;
+  if(typeof leadLink==='function') leadLink();
+  renderFund();
+  renderMkt(valor,cub); renderMap();
+}
+/* ---- Casas: terreno + construcción ---- */
+function calcCasa(base,cub,semi,desc){
+  const plantas = +S.plantas || 1, huella = cub/plantas + semi;
+  const ln=$('libreNote');
+  if(desc < huella){ ln.textContent=`El terreno (${desc} m²) es menor que lo que ocupa la casa en planta baja (${Math.round(huella)} m²). Revisá los datos.`; ln.className='base-note warn'; }
+  else { ln.textContent=''; }
+  const cU = COEF.ubic[S.ubic];
+  const terr = desc*base*cU;
+  const cubEq = cub + semi*PESO_SEMI;
+  const costo = COSTO_M2[S.cat], est = ESTADO_CONS[S.estado];
+  const cons = cubEq*costo*est;
+  const keys = ['doc','luz','ruido','vista','coch','pileta','pos','neg'];
+  let f=1; const rows=[];
+  keys.forEach(k=>{ const c=COEF[k][S[k]]; f*=c; if(c!==1) rows.push([k,c]); });
+  const valor = (terr+cons)*f;
+  const opt = optKeys(), hechos = opt.filter(k=>TOUCHED.has(k)).length;
+  let m = MARGEN_BASE + MARGEN_SIN_DATOS*(1-hechos/opt.length) + (baseManual?MARGEN_MANUAL:0);
+  if(S.pos==='dif') m+=MARGEN_EXTRA.pos_dif;
+  if(S.neg==='est') m+=MARGEN_EXTRA.neg_est;
+  if(S.estado==='r1') m+=MARGEN_EXTRA.estado_r1;
+  if(muestraChica) m+=MARGEN_MUESTRA_CHICA;
+  liveRes(valor, m, cub, cubEq, f, hechos, opt.length, {terr,cons});
+  $('rRepo').innerHTML='';
+  const pct=c=>{const p=(c-1)*100; return (p>0?'+':'−')+Math.abs(p).toLocaleString('es-AR',{maximumFractionDigits:1})+'%';};
+  const optTxt=k=>{const b=document.querySelector(`[data-k="${k}"] .on`); return b?b.textContent.trim().toLowerCase():'';};
+  const m2=n=>Math.round(n).toLocaleString('es-AR')+' m²';
+  const p=lugPlace(), lug=lugarTxt();
+  let h=`<div class="st"><b>1</b><span>Terreno${lug?' en '+lug:''}</span><em>${usd(r1000(terr))}</em></div>`;
+  h+=`<div class="sub"><span>${m2(desc)} × ${usd(base)} por m² de terreno</span><em>${usd(desc*base)}</em></div>`;
+  if(cU!==1) h+=`<div class="sub"><span>Ubicación del lote: ${optTxt('ubic')}</span><em class="${cU>1?'pos':'neg'}">${pct(cU)}</em></div>`;
+  h+=`<div class="st"><b>2</b><span>Construcción</span><em>${usd(r1000(cons))}</em></div>`;
+  h+=`<div class="sub"><span>${m2(cub)} cubiertos${semi?` + ${m2(semi)} semicubiertos al ${Math.round(PESO_SEMI*100)} %`:''} = ${m2(cubEq)}</span><em>${m2(cubEq)}</em></div>`;
+  h+=`<div class="sub"><span>Costo de construcción ${optTxt('cat')}: ${usd(costo)} por m²</span><em>${usd(cubEq*costo)}</em></div>`;
+  h+=`<div class="sub"><span>Estado: ${ESTADO_TXT[S.estado]}</span><em class="${est<1?'neg':''}">${est<1?'−'+Math.round((1-est)*100)+'%':'a nuevo'}</em></div>`;
+  h+=`<div class="st"><b>3</b><span>Ajustes por características</span><em class="${f>=1?'pos':'neg'}">${rows.length?pct(f):'sin ajustes'}</em></div>`;
+  rows.forEach(([k,c])=>{ h+=`<div class="sub"><span>${LBL[k]}: ${optTxt(k)}</span><em class="${c>1?'pos':'neg'}">${pct(c)}</em></div>`; });
+  h+=`<div class="st tot"><b>=</b><span>(${usd(r1000(terr))} + ${usd(r1000(cons))})${rows.length?' '+pct(f):''}</span><em>${usd(r1000(valor))}</em></div>`;
+  h+=`<div class="sub"><span>Valor del terreno: ${p&&cierreDe(p)?'cierre verificado por ONE':'mediana de avisos publicados'}. Costo de construcción: relevamiento ONE con arquitectos de Tucumán.</span><em></em></div>`;
+  $('det').innerHTML = h;
+  if($('lead')) $('lead').hidden=false; if($('pay')) $('pay').hidden=false;
+  if($('ctaLegal')) $('ctaLegal').hidden=true;
+  LAST={valor,min:valor*(1-m),max:valor*(1+m),m,cub,semi,desc,sup:cubEq,f,base,zi:+zonaSel.value,repo:cubEq*costo,costo,terr,cons,est,lugar:lug,metodo:'suma'};
   if($('btnInf')) $('btnInf').disabled=false;
   if(typeof leadLink==='function') leadLink();
   renderFund();
@@ -1272,10 +1397,17 @@ function renderFund(){
   const L=LAST, depto=S.tipo==='depto', z=ZONAS[L.zi]||{};
   const cubEq=L.cub+L.semi*PESO_SEMI;
   const m2=n=>Math.round(n).toLocaleString('es-AR')+' m²';
+  let p1;
+  if(L.metodo==='suma'){
+    p1=`<div class="ft">Terreno + construcción</div>
+      <div class="fd">Terreno: ${m2(L.desc)} × ${usd(L.base)}/m² en ${L.lugar} = <em>${usd(r1000(L.terr))}</em><br>
+      Construcción: ${m2(cubEq)} × ${usd(L.costo)}/m² (${ESTADO_TXT[S.estado]}) = <em>${usd(r1000(L.cons))}</em><br>
+      <span style="opacity:.8">El terreno se valoriza por el precio del m² de terreno de su country o barrio; la construcción, por su costo y estado.</span></div>`;
+  }
   const terr=(!depto && L.desc>0 && z.lote) ? L.desc*z.lote : 0;
   const cons=r1000(L.valor)-terr;
-  let p1;
-  if(terr && cons>L.valor*0.2){
+  if(p1){}
+  else if(terr && cons>L.valor*0.2){
     p1=`<div class="ft">Terreno y construcción</div>
       <div class="fd">Terreno: ${m2(L.desc)} × ${usd(z.lote)}/m² = <em>${usd(terr)}</em><br>
       Construcción: <em>${usd(cons)}</em> → <em>${usd(cons/cubEq)} por m² de construcción</em> (sin terreno)<br>
@@ -1289,7 +1421,7 @@ function renderFund(){
     h+=`<div class="fstep lock"><b>${i+2}</b><div><div class="ft">${t}</div><div class="fd" aria-hidden="true">${d}</div></div><span class="lk" aria-label="Disponible en la tasación profesional">🔒</span></div>`;
   });
   $('fundSteps').innerHTML=h;
-  const zn=z.n?` en ${z.n}`:'';
+  const zn=L.lugar?` en ${L.lugar}`:(z.n?` en ${z.n}`:'');
   const msg=`Hola José Ignacio, hice la estimación en Valuo de mi propiedad${zn} (${usd(r1000(L.valor))}) y quiero el fundamento completo con una tasación profesional ONE.`;
   $('fundWa').href='https://wa.me/5493816363940?text='+encodeURIComponent(msg);
   box.hidden=false;
@@ -1313,6 +1445,23 @@ function fuentesDe(z,tipo){
 }
 function renderMkt(valor,cub){
   const z=ZONAS[zonaSel.value], v=z[S.tipo], box=$('mkt');
+  if(esCasa()){
+    const p=lugPlace(), c=p&&cierreDe(p);
+    let h='<h3>REFERENCIA DE MERCADO</h3>';
+    if(p && !p.sd){
+      h+=`<div class="mrow"><span>Terreno en ${p.n}</span><b>${usd(pval(p))}/m²</b></div>`;
+      h+= c ? `<div class="mrow"><span>Origen del dato</span><b>Cierre verificado ONE</b></div>`
+            : `<div class="mrow"><span>Avisos de terrenos</span><b>${p.c}${p.c<POCOS_AVISOS_TERRENO?' · pocos datos':''}</b></div><div class="mrow"><span>Mínimo y máximo</span><b>${usd(p.mn)} a ${usd(p.mx)}</b></div>`;
+    } else if(z.lote){
+      h+=`<div class="mrow"><span>Terrenos en la zona (mediana)</span><b>${usd(z.lote)}/m²</b></div><div class="mrow"><span>Avisos de terrenos</span><b>${z.ml}</b></div>`;
+    }
+    if(v && z.fuente==='avisos' && valor && cub){
+      const d=(valor/cub)/v-1;
+      h+=`<div class="mrow"><span>Casas publicadas en la zona</span><b>${usd(v)}/m² construido</b></div><div class="mrow"><span>Tu estimación vs. publicadas</span><b class="${d>=0?'up':'down'}">${d>=0?'+':''}${Math.round(d*100)}%</b></div>`;
+    }
+    h+=`<div class="src">Terrenos: Mercado Libre, ZonaProp y Facebook Marketplace${ULT?' · relevamiento de '+mesTxt(ULT):''}${c?' y cierres verificados por ONE':''}. Avisos: valor de oferta, no de cierre.</div>`;
+    box.innerHTML=h; return;
+  }
   if(!v || z.fuente!=='avisos'){
     box.innerHTML='<h3>REFERENCIA DE MERCADO</h3><div class="src">Todavía no hay avisos relevados para esta zona y tipo de propiedad.</div>'; return;
   }
@@ -1788,6 +1937,7 @@ function renderPlace(p){
       h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f])=>`<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}">${f==='Mercado Libre'?'ML':f==='ZonaProp'?'ZP':f}</td></tr>`).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp). Son valores de oferta.</div></details>`;
     }
   }
+  h+=`<button class="fb" id="fTasarP">Tasar una casa en ${p.n.replace(/^Country /,'')}</button>`;
   h+=cercaHTML(p);
   h+=infoHTML(p);
   if(p.ap) h+=`<div class="fw">Ubicación aproximada en el mapa.</div>`;
@@ -1797,6 +1947,7 @@ function renderPlace(p){
   $('ficha').innerHTML=h;
   $('cBack').addEventListener('click',volverLista);
   $('cCmp').addEventListener('click',()=>{ toggleCmp(p.id); renderPlace(p); });
+  $('fTasarP').addEventListener('click',()=>tasarEn(LUGARES.find(x=>x.k==='p'&&x.id===p.id)));
 }
 /* ---------- Comparador (como Zillow) ---------- */
 function toggleCmp(id){ const i=MAP.cmp.indexOf(id); if(i>=0) MAP.cmp.splice(i,1); else { if(MAP.cmp.length>=3) MAP.cmp.shift(); MAP.cmp.push(id); } if(MAP.cmp.length<2) MAP.cmpOpen=false; renderTray(); }
@@ -1860,7 +2011,7 @@ function renderZona(i){
   $('ficha').innerHTML=h;
   $('cBack').addEventListener('click',volverLista);
   $('ficha').querySelectorAll('.clist button').forEach(b=>b.addEventListener('click',()=>{ if(MAP.capa!=='lote') setCapa('lote'); selPlace(+b.dataset.id,true); }));
-  const fb=$('fTasar'); if(fb) fb.addEventListener('click',()=>{ const tb=document.querySelector(`[data-k="tipo"] button[data-v="${MAP.capa}"]`); if(tb && S.tipo!==MAP.capa) tb.click(); zonaSel.value=i; MAP.sel=null; fillBase(); calc(); document.querySelector('.card').scrollIntoView({behavior:RM.matches?'auto':'smooth'}); });
+  const fb=$('fTasar'); if(fb) fb.addEventListener('click',()=>{ const tb=document.querySelector(`[data-k="tipo"] button[data-v="${MAP.capa}"]`); if(tb && S.tipo!==MAP.capa) tb.click(); elegirLugar(LUGARES.find(x=>x.k==='z'&&x.i===i)); MAP.sel=null; document.querySelector('.card').scrollIntoView({behavior:RM.matches?'auto':'smooth'}); });
 }
 function volverLista(){ MAP.view='list'; MAP.selP=null; MAP.sel=null; renderMap(); }
 function verFicha(){ if(innerWidth<=880) $('ficha').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'}); }
@@ -2045,6 +2196,59 @@ if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`
   v.addEventListener('stalled',()=>{ if(!v.currentTime) v.remove(); });
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); }
 })();
+/* ===== Buscador de barrio o country (como el de Zillow/Redfin: escribís y elegís) ===== */
+const sinTilde = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const LUGARES = [
+  ...PLACES.map(p=>({k:'p', id:p.id, n:p.n, s:sinTilde(p.n.replace(/^Country /,'')+' '+p.n+' '+(p.tag||'')), sub:PLACE_GRUPO[p.g]+(p.tag?' · '+p.tag:''), v:p.sd?null:pval(p), c:!!cierreDe(p)})),
+  ...ZONAS.map((z,i)=>({k:'z', i, n:z.n, s:sinTilde(z.n+' '+z.g), sub:'Zona · '+z.g, v:z.lote||null}))
+];
+const acIn=$('lugar'), acL=$('lugarList'); let acItems=[], acAct=-1;
+function acMark(n,q){ if(!q) return n; const i=sinTilde(n).indexOf(q); return i<0?n:n.slice(0,i)+'<mark>'+n.slice(i,i+q.length)+'</mark>'+n.slice(i+q.length); }
+function acRender(){
+  const q=sinTilde(acIn.value.trim());
+  const pl=LUGARES.filter(l=>l.k==='p' && (!q || l.s.includes(q))).sort((a,b)=>(q?(sinTilde(a.n).indexOf(q)-sinTilde(b.n).indexOf(q)):0) || a.n.localeCompare(b.n,'es'));
+  const zs=LUGARES.filter(l=>l.k==='z' && (!q || l.s.includes(q)));
+  acItems=[...pl.slice(0, q?12:87), ...zs]; acAct=acItems.length?0:-1;
+  const li=(l,j)=>`<li role="option" id="ac${j}" data-j="${j}" class="${j===acAct?'act':''}"><span>${acMark(l.n,q)}<small>${l.sub}</small></span><b class="${l.v?'':'sd'}">${l.v?usd(l.v)+'/m²':'sin datos'}</b></li>`;
+  let h=''; let j=0;
+  const plv=acItems.filter(l=>l.k==='p'), zv=acItems.filter(l=>l.k==='z');
+  if(plv.length){ h+=`<li class="ac-h" role="presentation">Countries y barrios privados · terreno por m²</li>`; plv.forEach(l=>{h+=li(l,j++);}); }
+  if(zv.length){ h+=`<li class="ac-h" role="presentation">¿No está tu barrio? Elegí la zona</li>`; zv.forEach(l=>{h+=li(l,j++);}); }
+  acL.innerHTML = h || `<li class="ac-empty">No encontramos "${acIn.value}". Probá con otro nombre o elegí la zona.</li>`;
+  acL.hidden=false; acIn.setAttribute('aria-expanded','true');
+}
+function acClose(){ acL.hidden=true; acIn.setAttribute('aria-expanded','false'); }
+function acSet(j){ acAct=j; acL.querySelectorAll('li[data-j]').forEach(e=>e.classList.toggle('act',+e.dataset.j===j)); const e=$('ac'+j); if(e){ e.scrollIntoView({block:'nearest'}); acIn.setAttribute('aria-activedescendant','ac'+j); } }
+function elegirLugar(l, sinCalc){
+  if(!l) return;
+  if(l.k==='p'){ LUG={k:'p',id:l.id}; zonaSel.value=zonaDePlace(PLACES[l.id]); }
+  else { LUG={k:'z',i:l.i}; zonaSel.value=l.i; }
+  acIn.value=l.n; acClose();
+  const p=lugPlace(), c=p&&cierreDe(p);
+  $('lugarNote').innerHTML = p ? `<span class="lugar-chip${c?' cierre':''}">${c?'✓ Valor de cierre verificado':'Valor publicado'} · ${PLACE_GRUPO[p.g]}</span>` : `<span class="lugar-chip">Zona · ${ZONAS[l.i].g}</span>`;
+  MAP.sel=null; TOUCHED.add('lugar');
+  fillBase(); if(!sinCalc) calc();
+}
+acIn.addEventListener('focus',acRender);
+acIn.addEventListener('input',()=>{ acRender(); });
+acIn.addEventListener('keydown',e=>{
+  if(acL.hidden && (e.key==='ArrowDown'||e.key==='Enter')){ acRender(); return; }
+  if(e.key==='ArrowDown'){ e.preventDefault(); acSet(Math.min(acItems.length-1,acAct+1)); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); acSet(Math.max(0,acAct-1)); }
+  else if(e.key==='Enter'){ e.preventDefault(); if(acAct>=0) elegirLugar(acItems[acAct]); }
+  else if(e.key==='Escape'){ acClose(); }
+});
+acL.addEventListener('mousedown',e=>{ const li=e.target.closest('li[data-j]'); if(!li) return; e.preventDefault(); elegirLugar(acItems[+li.dataset.j]); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.ac')) acClose(); });
+acIn.addEventListener('blur',()=>{ setTimeout(()=>{ if(acL.hidden && LUG){ const l = LUG.k==='p'?LUGARES.find(x=>x.k==='p'&&x.id===LUG.id):LUGARES.find(x=>x.k==='z'&&x.i===LUG.i); if(l && acIn.value!==l.n) acIn.value=l.n; } },150); });
+/* desde el mapa: "Tasar una casa en este country" */
+function tasarEn(l){
+  const tb=document.querySelector('[data-k="tipo"] button[data-v="casa"]'); if(tb && S.tipo!=='casa') tb.click();
+  elegirLugar(l);
+  document.querySelector('.card').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
+  setTimeout(()=>{ const d=$('desc'); if(d && !d.value) d.focus({preventScroll:true}); },450);
+}
+$('lugarNote').textContent='Elegí tu country o barrio para usar su precio del m² de terreno. Si no está, elegí la zona.';
 applyTipo(); fillBase(); calc();
 if('IntersectionObserver' in window){
   const fs=document.querySelector('main > section'), rc=$('out');
@@ -2079,7 +2283,7 @@ function leadLink(){
   if(!LAST) return;
   const z=ZONAS[LAST.zi], tipo=((document.querySelector('[data-k=tipo] .on')||{}).textContent||'propiedad').trim().toLowerCase();
   const nom=($('leadNom').value||'').trim();
-  let t=`Hola José Ignacio${nom?', soy '+nom:''}. Usé Valuo: ${tipo} en ${z.n.split(' (')[0]}, ${LAST.cub} m² construidos`;
+  let t=`Hola José Ignacio${nom?', soy '+nom:''}. Usé Valuo: ${tipo} en ${LAST.lugar||z.n.split(' (')[0]}, ${LAST.cub} m² construidos`;
   if(LAST.desc && S.tipo!=='depto') t+=`, terreno de ${LAST.desc} m²`;
   if(S.dorm) t+=`, ${S.dorm==='5'?'5 o más':S.dorm} dormitorio${S.dorm==='1'?'':'s'}`;
   if(S.banos) t+=`, ${S.banos==='4'?'4 o más':S.banos} baño${S.banos==='1'?'':'s'}`;
@@ -2099,7 +2303,7 @@ function payLink(){
   if(!LAST || !$('payMp')) return;
   const z=ZONAS[LAST.zi], tipo=((document.querySelector('[data-k=tipo] .on')||{}).textContent||'propiedad').trim();
   const nom=($('leadNom').value||'').trim();
-  let d=`Tipo: ${tipo}\nZona: ${z.n.split(' (')[0]}\nM² construidos: ${LAST.cub} m²`;
+  let d=`Tipo: ${tipo}\nUbicación: ${LAST.lugar||z.n.split(' (')[0]}\nM² construidos: ${LAST.cub} m²`;
   if(LAST.desc && S.tipo!=='depto') d+=`\nTerreno: ${LAST.desc} m²`;
   if(S.dorm) d+=`\nDormitorios: ${S.dorm==='5'?'5 o más':S.dorm}`;
   if(S.banos) d+=`\nBaños: ${S.banos==='4'?'4 o más':S.banos}`;
@@ -2175,13 +2379,13 @@ async function generarInforme(){
     F('medium',8,[207,233,227]); doc.text('VALOR ESTIMADO',M+7,y+9,{charSpace:.6});
     F('bold',25,CREAM); doc.text(usd(r1000(LAST.valor)),M+7,y+21);
     F('regular',8.5,[207,233,227]); doc.text(`Valor mínimo estimado: ${usd(r1000(LAST.min))}`,M+7,y+29);
-    const kx=W-M-62; [['Margen de error','± '+Math.round(LAST.m*100)+'%'],['USD por m² construido',usd(LAST.valor/LAST.cub)],['Superficie valorizada',Math.round(LAST.sup)+' m²']].forEach(([a,b],i)=>{
+    const kx=W-M-62; (LAST.metodo==='suma'?[['Margen de error','± '+Math.round(LAST.m*100)+'%'],['Terreno',usd(r1000(LAST.terr))],['Construcción',usd(r1000(LAST.cons))]]:[['Margen de error','± '+Math.round(LAST.m*100)+'%'],['USD por m² construido',usd(LAST.valor/LAST.cub)],['Superficie valorizada',Math.round(LAST.sup)+' m²']]).forEach(([a,b],i)=>{
       F('regular',7.3,[207,233,227]); doc.text(a,kx,y+8.5+i*9.5); F('bold',10,CREAM); doc.text(b,kx,y+13+i*9.5); });
     y+=43;
     // la propiedad
     const sec=(t)=>{ F('bold',10.5,T2); doc.text(t.toUpperCase(),M,y,{charSpace:.5}); doc.setDrawColor(...EM); doc.setLineWidth(.6); doc.line(M,y+2,M+14,y+2); y+=7; };
     sec('La propiedad');
-    const tipoTxt=(document.querySelector('[data-k=tipo] .on')||{}).textContent||''; const filas=[['Tipo',tipoTxt.trim()],['Zona',z.n],['M² construidos',LAST.cub+' m²']];
+    const tipoTxt=(document.querySelector('[data-k=tipo] .on')||{}).textContent||''; const filas=[['Tipo',tipoTxt.trim()],[LAST.metodo==='suma'?'Barrio / country':'Zona',LAST.lugar||z.n],['M² construidos',LAST.cub+' m²']];
     if(LAST.semi) filas.push(['Semicubierta',LAST.semi+' m²']);
     if(LAST.desc) filas.push([S.tipo==='depto'?'Balcón / terraza':'Terreno total',LAST.desc+' m²']);
     selTxt().forEach(r=>filas.push(r));
@@ -2199,8 +2403,9 @@ async function generarInforme(){
     const vz=z[S.tipo];
     ref(`Mediana de la zona (${TIPO_TXT[S.tipo]})`, vz?usd(vz)+' por m² construido':'Sin datos suficientes');
     if(z.lote) ref('Mediana de terrenos en la zona', usd(z.lote)+' por m² de terreno'+(z.lrg?` (rango ${usd(z.lrg[0])} a ${usd(z.lrg[1])})`:''));
-    ref('Valor base usado en este cálculo', usd(LAST.base)+' por m²');
-    if(LAST.repo) ref('Costo de construir hoy una casa así (sin terreno)', usd(r1000(LAST.repo))+` · ${usd(LAST.costo)}/m²`);
+    if(LAST.metodo==='suma'){ ref(`Valor del m² de terreno en ${LAST.lugar}`, usd(LAST.base)+' por m² de terreno'); ref('Construcción valorizada', `${Math.round(LAST.sup)} m² × ${usd(LAST.costo)}/m² · ${ESTADO_TXT[S.estado]}`); }
+    else ref('Valor base usado en este cálculo', usd(LAST.base)+' por m²');
+    if(LAST.repo && LAST.metodo!=='suma') ref('Costo de construir hoy una casa así (sin terreno)', usd(r1000(LAST.repo))+` · ${usd(LAST.costo)}/m²`);
     ref('Fuentes del análisis','Avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (nov 2026) y referencias de ONE Propiedades');
     y+=Math.max(mh+6, ry-y)+3;
     // análisis del corredor (borrador del agente revisado por José Ignacio)
@@ -2434,13 +2639,13 @@ function agInfoInforme(){
   if(!LAST){ box.innerHTML='<p class="ag-warn">Primero hacé una estimación en el tasador (cerrá este panel, cargá la propiedad y volvé).</p>'; $('iGen').disabled=true; return; }
   $('iGen').disabled=false;
   const z=ZONAS[LAST.zi], tipo=((document.querySelector('[data-k=tipo] .on')||{}).textContent||'').trim();
-  box.innerHTML=`<div class="ag-ctx"><div><small>Propiedad</small><b>${agEsc(tipo)} · ${agEsc(z.n.split(' (')[0])}</b></div><div><small>M² construidos</small><b>${LAST.cub}</b></div><div><small>Valor estimado</small><b>${usd(r1000(LAST.valor))}</b></div><div><small>Valor mínimo</small><b>${usd(r1000(LAST.min))}</b></div></div>`;
+  box.innerHTML=`<div class="ag-ctx"><div><small>Propiedad</small><b>${agEsc(tipo)} · ${agEsc(LAST.lugar||z.n.split(' (')[0])}</b></div><div><small>M² construidos</small><b>${LAST.cub}</b></div><div><small>Valor estimado</small><b>${usd(r1000(LAST.valor))}</b></div><div><small>Valor mínimo</small><b>${usd(r1000(LAST.min))}</b></div></div>`;
 }
 async function agArmarInforme(){
   if(!LAST) return; const btn=$('iGen'), msg=$('iMsg'); msg.textContent='';
   const z=ZONAS[LAST.zi], tipo=((document.querySelector('[data-k=tipo] .on')||{}).textContent||'').trim();
   const cierresZona = AG.cierres.filter(x=>x.zona===z.n && x.veredicto==='aprobado').slice(0,8).map(x=>({lugar:x.lugar, tipo:x.tipo, usd_m2:x.usdm2, mes:x.mes}));
-  const datos = {tipo, zona:z.n, m2_construidos:LAST.cub, semicubierta:LAST.semi||0, terreno_o_balcon:LAST.desc||0,
+  const datos = {tipo, zona:z.n, barrio_o_country:LAST.lugar||null, metodo:LAST.metodo==='suma'?'terreno + construcción':'USD por m² construido de la zona', valor_terreno_usd:LAST.terr?r1000(LAST.terr):null, valor_construccion_usd:LAST.cons?r1000(LAST.cons):null, m2_construidos:LAST.cub, semicubierta:LAST.semi||0, terreno_o_balcon:LAST.desc||0,
     caracteristicas:Object.fromEntries(selTxt()), valor_estimado_usd:r1000(LAST.valor), valor_minimo_usd:r1000(LAST.min), margen_error_pct:Math.round(LAST.m*100),
     usd_m2_resultante:Math.round(LAST.valor/LAST.cub), mediana_zona_usd_m2:z[S.tipo]||null, avisos_zona:(z.m||{})[S.tipo]||null,
     mediana_terrenos_zona:z.lote||null, costo_construccion_usd_m2:LAST.costo||null, costo_reposicion_usd:LAST.repo?r1000(LAST.repo):null,
