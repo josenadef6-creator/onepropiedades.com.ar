@@ -641,9 +641,9 @@
       </div>
       <div class="row">
         <div class="field">
-          <label for="lugar">Barrio o country</label>
+          <label for="lugar">Ubicación</label>
           <div class="ac">
-            <input id="lugar" type="text" autocomplete="off" spellcheck="false" placeholder="Escribí tu country o barrio: Praderas, The Point…" role="combobox" aria-expanded="false" aria-controls="lugarList" aria-autocomplete="list">
+            <input id="lugar" name="valuo-ubicacion" type="text" autocomplete="valuo-ubicacion" autocorrect="off" autocapitalize="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="Escribí tu barrio: Praderas, The Point, Alto Verde…" role="combobox" aria-expanded="false" aria-controls="lugarList" aria-autocomplete="list">
             <ul id="lugarList" class="ac-list" role="listbox" hidden></ul>
           </div>
           <div id="lugarNote" class="base-note"></div>
@@ -919,7 +919,7 @@
       <button class="bclr" id="bClr" hidden>Limpiar</button>
     </div>
     <div class="mtools" id="mtools">
-      <div class="msearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mBuscar" type="search" placeholder="Buscar un country…" aria-label="Buscar un country o barrio privado" autocomplete="off" spellcheck="false"></div>
+      <div class="msearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mBuscar" name="valuo-mapa" type="search" placeholder="Buscá un barrio…" aria-label="Buscar un barrio privado" autocomplete="valuo-mapa" data-lpignore="true" data-1p-ignore spellcheck="false"></div>
       <div class="seg mprecio" id="mPrecio" role="group" aria-label="Filtrar por precio del m² de terreno"><button data-p="all" class="on">Todos</button><button data-p="a">Hasta US$ 50</button><button data-p="b">US$ 50–100</button><button data-p="c">US$ 100–200</button><button data-p="d">Más de US$ 200</button></div>
       <label class="msd"><input type="checkbox" id="mSD" checked> Mostrar los que no tienen datos</label>
       <label class="msd"><input type="checkbox" id="mCalor"> Mapa de calor</label>
@@ -999,7 +999,7 @@
    <p class="ag-lead">Cargá una operación cerrada. El agente la compara con el mercado y decide si entra a la base: <b>aprobado, revisar o rechazado</b>.</p>
    <div class="ag-grid">
     <label>Zona<select id="cZona"></select></label>
-    <label>Barrio / country <span>(opcional)</span><input id="cLugar" list="cLugares" placeholder="Ej: Country The Point"><datalist id="cLugares"></datalist></label>
+    <label>Barrio <span>(opcional)</span><input id="cLugar" name="valuo-barrio" list="cLugares" autocomplete="valuo-barrio" placeholder="Ej: The Point"><datalist id="cLugares"></datalist></label>
     <label>Tipo<select id="cTipo"><option value="terreno">Terreno</option><option value="casa">Casa</option><option value="depto">Departamento</option><option value="duplex">Dúplex / PH</option></select></label>
     <label id="cM2w">M² construidos<input id="cM2" type="number" min="0" placeholder="Ej: 180"></label>
     <label>M² de terreno<input id="cTer" type="number" min="0" placeholder="Ej: 600"></label>
