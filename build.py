@@ -226,6 +226,7 @@ def datos_json(props):
             "dorm": p["dormitorios"], "banos": p["banos"], "cub": p["m2_cubiertos"],
             "terreno": p["m2_terreno"], "etiqueta": (p.get("etiqueta") or "").strip(),
             "foto": p["portada"], "lat": p["lat"], "lng": p["lng"], "aprox": p["aprox"],
+            "dueno": bool(p.get("del_dueno")),
         })
     return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
 
@@ -283,7 +284,8 @@ def pagina_propiedad(p, plantilla, plantilla_galeria):
         "[[WHATSAPP]]": esc_attr(link_whatsapp(
             "Hola ONE, quiero consultar por %s (%s)" % (nombre_largo, precio), p["whatsapp_numero"])),
         "[[ESTADO]]": ('<span class="estado-ficha estado-%s">%s</span>' % (p["estado"], ESTADOS[p["estado"]])
-                       if ESTADOS[p["estado"]] else ""),
+                       if ESTADOS[p["estado"]] else "") +
+                      ('<span class="estado-ficha estado-dueno">Publicada por el dueño</span>' if p.get("del_dueno") else ""),
         "[[VENDEDOR]]": esc("%s · %s" % (p["vendedor_datos"]["nombre"], p["vendedor_datos"]["cargo"])),
         "[[LINK]]": esc_attr(p["link"]),
         "[[FOTOS]]": bloque_fotos,
@@ -314,6 +316,8 @@ def tarjeta(p):
     ver = "Ver propiedad" + (" · %d foto%s" % (cant, "" if cant == 1 else "s") if cant else "")
     etiqueta = (p.get("etiqueta") or "").strip()
     tags = '<span class="tag">%s</span>' % esc(etiqueta) if etiqueta else ""
+    if p.get("del_dueno"):
+        tags = '<span class="tag tag-dueno">Publicada por el dueño</span>' + tags
     cerrada = p["estado"] in ("vendida", "alquilada")
     badge = ESTADOS[p["estado"]] or OPERACIONES[p["operacion"]]
     botones = "" if cerrada else (
@@ -404,7 +408,7 @@ def copiar_estaticos():
 
 
 # Páginas fijas que van al sitemap (las propiedades se suman solas).
-PAGINAS_SITEMAP = ["", "valuo/", "calculadora/", "alquileres/", "rentabilidad/"]
+PAGINAS_SITEMAP = ["", "valuo/", "publicar/", "calculadora/", "alquileres/", "rentabilidad/"]
 
 
 def escribir_sitemap(props):

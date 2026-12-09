@@ -95,6 +95,7 @@
   .regs button{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-family:var(--f);font-size:.75rem;flex:0 0 auto}
   .aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.84rem;z-index:20}
   .vacio{color:var(--ink-soft);font-size:.86rem}
+  #p-lista{display:grid;gap:12px}
   .alerta-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
   .alerta-c.pend{border-color:var(--emerald);box-shadow:0 0 0 1px var(--emerald) inset}
   .alerta-c h2{font-size:.95rem;margin:0}
@@ -148,6 +149,13 @@
   </div>
 
   <div class="lista" id="lista"></div>
+
+  <section class="valuo" id="publicaciones" hidden>
+    <h1>Publicá gratis</h1>
+    <p class="sub">Propiedades que cargaron los dueños desde la web. Llamalos, pediles las fotos y, si la publicás, cargala en el administrador con "Publicada por el dueño" marcado.</p>
+    <div class="resumen" id="p-res"></div>
+    <div id="p-lista"></div>
+  </section>
 
   <section class="valuo" id="suscriptores" hidden>
     <h1>Informe semanal</h1>
@@ -213,6 +221,7 @@
       api("GET", "/api/valuo").then(pintarValuo).catch(function () {});
       cargarAlertas();
       cargarSuscriptores();
+      cargarPublicaciones();
       if (d.llave_resumen) { $("llave").innerHTML = "Llave del reporte semanal automático (solo lectura, no compartir fuera de ONE): <code>" + esc(d.llave_resumen) + "</code>"; $("llave").hidden = false; }
     });
   }
@@ -297,6 +306,44 @@
     $("v-noesta").innerHTML = ne.length ? ne.map(function (x) { return "<li><span>" + esc(x.texto) + " <small>· usaron " + esc(String(x.lugar || "").split(" (")[0]) + " · " + esc(x.ultima) + "</small></span><b>" + n(x.n) + "</b></li>"; }).join("") : '<li><small>Nadie buscó un barrio que no esté. Bien.</small></li>';
     $("valuo").hidden = false;
   }
+
+  // ---------- publicá gratis: propiedades de dueños ----------
+  var P_ESTADOS = { nueva: "Nueva", contactada: "Contactada", publicada: "Publicada", descartada: "Descartada" };
+  var P_TIPOS = { casa: "Casa", departamento: "Departamento", terreno: "Terreno", local: "Local u oficina", otro: "Otro" };
+  var P_LOC = { "yerba-buena": "Yerba Buena", "san-pablo": "San Pablo", "san-miguel": "San Miguel de Tucumán", "tafi-viejo": "Tafí Viejo", "tafi-del-valle": "Tafí del Valle", raco: "Raco", otra: "Otra" };
+  function cargarPublicaciones() {
+    api("GET", "/api/publicar").then(function (d) {
+      var lista = d.publicaciones || [];
+      var cuenta = function (e) { return lista.filter(function (x) { return x.estado === e; }).length; };
+      $("p-res").innerHTML = '<div class="res top1"><small>Nuevas</small><b>' + n(cuenta("nueva")) + '</b></div>' +
+        '<div class="res"><small>Contactadas</small><b>' + n(cuenta("contactada")) + '</b></div>' +
+        '<div class="res"><small>Publicadas</small><b>' + n(cuenta("publicada")) + '</b></div>';
+      $("p-lista").innerHTML = lista.filter(function (x) { return x.estado !== "descartada"; }).map(function (x) {
+        var datos = [P_TIPOS[x.tipo] || x.tipo, x.operacion === "alquiler" ? "alquiler" : "venta",
+          x.m2_terreno ? n(x.m2_terreno) + " m² terreno" : "", x.m2_cubiertos ? n(x.m2_cubiertos) + " m² cub." : "",
+          x.dormitorios ? x.dormitorios + " dorm." : "", x.banos ? x.banos + " baños" : ""].filter(Boolean).join(" · ");
+        var precio = x.precio ? (x.moneda === "ARS" ? "$ " : "US$ ") + n(x.precio) : "sin precio";
+        var msj = "Hola " + x.nombre.split(" ")[0] + ", te escribo de ONE Propiedades por la propiedad que cargaste para publicar gratis en " + x.zona + ". ¿Tenés un momento para revisar los datos y las fotos?";
+        return '<article class="alerta-c' + (x.estado === "nueva" ? " pend" : "") + '"><p class="meta"><b>' + esc(x.zona) + '</b> · ' + esc(P_LOC[x.localidad] || x.localidad) + ' · ' + esc(precio) +
+          ' <small>(' + esc(P_ESTADOS[x.estado]) + ' · ' + esc(x.fecha) + ')</small></p>' +
+          '<p>' + esc(datos) + '</p>' +
+          (x.descripcion ? '<p><small>' + esc(x.descripcion) + '</small></p>' : '') +
+          (/^https?:\/\//.test(x.fotos || "") ? '<p><a href="' + esc(x.fotos) + '" target="_blank" rel="noopener noreferrer">Ver fotos</a></p>' : (x.fotos ? '<p><small>Fotos: ' + esc(x.fotos) + '</small></p>' : '')) +
+          '<p>' + esc(x.nombre) + (x.email ? ' · ' + esc(x.email) : '') + '</p>' +
+          '<p class="acciones"><a class="btn solido" target="_blank" rel="noopener" href="https://wa.me/' + esc(x.whatsapp) + '?text=' + encodeURIComponent(msj) + '">WhatsApp</a> ' +
+          ['contactada', 'publicada', 'descartada'].filter(function (e) { return e !== x.estado; }).map(function (e) {
+            return '<button class="btn" type="button" data-pub="' + x.id + '" data-est="' + e + '">' + P_ESTADOS[e] + '</button>';
+          }).join(' ') + '</p></article>';
+      }).join("") || '<p class="sub">Todavía no cargó nadie.</p>';
+      $("publicaciones").hidden = false;
+    }).catch(function () {});
+  }
+  $("p-lista").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pub]"); if (!b) return;
+    b.disabled = true;
+    api("POST", "/api/publicar", { accion: "estado", id: Number(b.getAttribute("data-pub")), estado: b.getAttribute("data-est") })
+      .then(cargarPublicaciones).catch(function (er) { b.disabled = false; avisar(er.message); });
+  });
 
   // ---------- informe semanal: suscriptores ----------
   function cargarSuscriptores() {

@@ -166,6 +166,13 @@ collections:
         widget: string
         hint: "Versión corta para la tarjeta del catálogo. Ej: 3 dorm. · 2 baños · 199 m² cub. · 380 m² terreno"
 
+      - label: Publicada por el dueño
+        name: del_dueno
+        widget: boolean
+        default: false
+        required: false
+        hint: "Marcalo si la propiedad llegó por \"Publicá gratis\" y la publica el dueño. Aparece el sello \"Publicada por el dueño\" en la tarjeta y en la ficha."
+
       - label: Etiqueta (opcional)
         name: etiqueta
         widget: string

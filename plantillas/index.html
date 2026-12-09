@@ -349,6 +349,7 @@
   /* ---------- datos y etiquetas de la tarjeta ---------- */
   .prop .datos{margin-top:10px;font-size:.86rem;color:var(--text-soft);line-height:1.5}
   .prop .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .prop .tag.tag-dueno{background:var(--cream);color:var(--teal);border:1px solid var(--teal)}
   .prop .tag{
     font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
     color:var(--accent-soft);border:1px solid var(--border);border-radius:999px;padding:4px 10px
@@ -478,6 +479,11 @@
   .sin-resultados .btn{margin-top:16px}
   .sin-resultados .sin-wa{display:block;margin-top:12px;font-size:.84rem;color:var(--accent);text-underline-offset:3px}
 
+  /* ---------- publicá gratis ---------- */
+  .publicar-banda{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px 22px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+  .publicar-banda h3{margin:0 0 4px}
+  .publicar-banda p{margin:0;color:var(--text-soft)}
+
   /* ---------- informe semanal ---------- */
   .suscribir{padding:56px 0;background:var(--surface-alt);border-top:1px solid var(--border)}
   .suscribir .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
@@ -595,7 +601,7 @@
       <a class="hide-sm" href="#inicio">Inicio</a>
       <a class="hide-sm" href="#tasacion">Tasación</a>
       <a class="hide-sm" href="#propiedades">Propiedades</a>
-      <a class="hide-sm" href="#nosotros">Nosotros</a>       <a href="/valuo/">Valuo</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
+      <a class="hide-sm" href="#nosotros">Nosotros</a>       <a href="/valuo/">Valuo</a> <a href="/publicar/">Publicá gratis</a> <a href="/calculadora/">Tu cuota</a> <a href="/alquileres/">Alquileres</a> <a href="/rentabilidad/">Rentabilidad</a>
       <a class="btn btn-solid btn-sm" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20asesorarme" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
   </div>
@@ -779,6 +785,13 @@
     <div id="mapa-caja" hidden>
       <div class="mapa" id="mapa" role="region" aria-label="Mapa de propiedades"></div>
       <p class="mapa-nota">Los puntos claros marcan la zona aproximada de la propiedad. La ubicación exacta te la pasamos por WhatsApp.</p>
+    </div>
+    <div class="publicar-banda">
+      <div>
+        <h3>¿Vendés o alquilás tu propiedad?</h3>
+        <p>Publicala gratis en ONE, junto a nuestras propiedades. Sin exclusividad.</p>
+      </div>
+      <a class="btn btn-solid" href="/publicar/">Publicar gratis</a>
     </div>
   </div>
 </section>
