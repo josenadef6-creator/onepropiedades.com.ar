@@ -3,8 +3,9 @@
 // la carga en la web (desde el administrador, con "Publicada por el dueño" marcado).
 // Se guarda en la base D1 de Cloudflare (binding "DB").
 //
-// POST público               → guarda la propiedad con estado "nueva" (y suscribe el mail al informe si lo pidió).
-// GET  con clave del equipo  → { publicaciones } con las últimas 300.
+// POST público               → guarda la propiedad con estado "nueva", sus fotos (JPEG ya achicadas en el
+//                              navegador, hasta 12) y suscribe el mail al informe si lo pidió.
+// GET  con clave del equipo  → { publicaciones } con las últimas 300 · con ?foto=<id>&n=<orden> devuelve la foto.
 // POST con clave del equipo  → { id, estado } cambia el estado: nueva · contactada · publicada · descartada.
 
 const OPERACIONES = new Set(["venta", "alquiler"]);
@@ -22,6 +23,8 @@ async function crearTablas(db) {
     "m2_cubiertos INTEGER, m2_terreno INTEGER, dormitorios INTEGER, banos INTEGER, descripcion TEXT, fotos TEXT, " +
     "nombre TEXT NOT NULL, whatsapp TEXT NOT NULL, email TEXT, novedades INTEGER NOT NULL DEFAULT 0)"
   ).run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS publicacion_fotos (id INTEGER PRIMARY KEY AUTOINCREMENT, pub_id INTEGER NOT NULL, orden INTEGER NOT NULL, datos TEXT NOT NULL)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_pubfotos ON publicacion_fotos (pub_id, orden)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS suscriptores (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, fecha TEXT NOT NULL, email TEXT NOT NULL UNIQUE, origen TEXT NOT NULL DEFAULT 'web', activo INTEGER NOT NULL DEFAULT 1)").run();
   tablasListas = true;
 }
@@ -79,7 +82,18 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.EQUIPO_CLAVE) return json({ error: "Falta activar el sistema en Cloudflare (base de datos y claves)." }, 503);
   if (!esEquipo(request, env)) return noEsEquipo();
   await crearTablas(env.DB);
-  const r = await env.DB.prepare("SELECT * FROM publicaciones ORDER BY ts DESC LIMIT 300").all();
+  const q = new URL(request.url).searchParams;
+  if (q.has("foto")) {
+    const f = await env.DB.prepare("SELECT datos FROM publicacion_fotos WHERE pub_id = ? AND orden = ?")
+      .bind(Number(q.get("foto")), Number(q.get("n") || 0)).first();
+    if (!f) return json({ error: "No existe esa foto." }, 404);
+    const bin = atob(f.datos), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Response(bytes, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=3600" } });
+  }
+  const r = await env.DB.prepare(
+    "SELECT p.*, (SELECT COUNT(*) FROM publicacion_fotos f WHERE f.pub_id = p.id) AS nfotos FROM publicaciones p ORDER BY p.ts DESC LIMIT 300"
+  ).all();
   return json({ publicaciones: r.results || [] });
 }
 
@@ -117,16 +131,24 @@ export async function onRequestPost({ request, env }) {
   const previas = await env.DB.prepare("SELECT COUNT(*) AS n FROM publicaciones WHERE whatsapp = ? AND ts > ?").bind(whatsapp, ahora - 86400000).first();
   if (previas && previas.n >= 5) return json({ error: "Ya recibimos varias propiedades tuyas hoy. Te vamos a llamar." }, 429);
 
+  // Fotos: JPEG en base64, achicadas en el navegador (máx. 12 y ~1,4 MB cada una).
+  const fotos = (Array.isArray(d.imagenes) ? d.imagenes : []).slice(0, 12)
+    .map((x) => String(x || "").replace(/^data:image\/jpeg;base64,/, ""))
+    .filter((x) => x.startsWith("/9j/") && x.length <= 1900000 && /^[A-Za-z0-9+/=]+$/.test(x));
+
   const novedades = d.novedades && email ? 1 : 0;
-  await env.DB.prepare(
+  const fila = await env.DB.prepare(
     "INSERT INTO publicaciones (ts, fecha, estado, operacion, tipo, localidad, zona, precio, moneda, m2_cubiertos, m2_terreno, dormitorios, banos, descripcion, fotos, nombre, whatsapp, email, novedades) " +
-    "VALUES (?, ?, 'nueva', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    "VALUES (?, ?, 'nueva', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id"
   ).bind(
     ahora, fechaTucuman(ahora), operacion, tipo, localidad, zona,
     numero(d.precio, 100000000), d.moneda === "ARS" ? "ARS" : "USD",
     numero(d.m2_cubiertos, 100000), numero(d.m2_terreno, 10000000), numero(d.dormitorios, 30), numero(d.banos, 30),
     texto(d.descripcion, 1500), texto(d.fotos, 500), nombre, whatsapp, email || null, novedades
-  ).run();
+  ).first();
+  for (let i = 0; i < fotos.length; i++) {
+    await env.DB.prepare("INSERT INTO publicacion_fotos (pub_id, orden, datos) VALUES (?, ?, ?)").bind(fila.id, i, fotos[i]).run();
+  }
 
   if (novedades) {
     await env.DB.prepare(

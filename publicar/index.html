@@ -138,6 +138,12 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
 .campo input:focus-visible,.campo select:focus-visible,.campo textarea:focus-visible{outline:2px solid var(--emerald);outline-offset:1px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:.88rem}
 .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal);flex:0 0 auto}
+.subir{display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px dashed var(--emerald);border-radius:12px;color:var(--accent);font-weight:600;cursor:pointer;background:var(--soft)}
+.miniaturas{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.miniaturas:empty{display:none}
+.mini{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft)}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.mini button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .trampa{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .enviar{width:100%;font-size:1rem;padding:14px 22px}
 .enviar:disabled{opacity:.6}
@@ -173,7 +179,7 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
         <p class="sec">Cómo funciona</p>
         <ol class="pasos">
           <li>Cargás los datos de tu propiedad en este formulario.</li>
-          <li>Te llamamos para pedirte las fotos y revisar los datos y el precio con vos.</li>
+          <li>Te llamamos para revisar los datos, las fotos y el precio con vos.</li>
           <li>La publicamos en la web de ONE con el sello "Publicada por el dueño".</li>
           <li>Las consultas de los compradores llegan a ONE: te avisamos de cada una y coordinamos las visitas con vos.</li>
         </ol>
@@ -208,9 +214,11 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
           </div>
           <div class="campo"><label for="descripcion">Contanos de tu propiedad (opcional)</label>
             <textarea id="descripcion" name="descripcion" maxlength="1500" placeholder="Estado, antigüedad, lo que la hace especial…"></textarea></div>
-          <div class="campo"><label for="fotos">Link a las fotos (opcional)</label>
-            <input id="fotos" name="fotos" maxlength="500" placeholder="Google Drive, Google Fotos o similar">
-            <p class="hint">Si no tenés las fotos a mano, te las pedimos cuando te llamamos.</p></div>
+          <div class="campo"><span class="lbl">Fotos (hasta 12)</span>
+            <label class="subir" for="fotos-in">+ Agregar fotos</label>
+            <input id="fotos-in" type="file" accept="image/*" multiple hidden>
+            <div class="miniaturas" id="miniaturas"></div>
+            <p class="hint">Las revisamos antes de publicar. Si no las tenés a mano, te las pedimos cuando te llamamos.</p></div>
           <p class="hint">¿No sabés cuánto pedir? <a href="/valuo/">Tasala gratis en Valuo</a>.</p>
         </fieldset>
       </div>
@@ -252,16 +260,53 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
 <script>
 (function () {
   var f = document.getElementById("pub"), msg = document.getElementById("msg"), btn = f.querySelector(".enviar");
+  var FOTOS = [], entrada = document.getElementById("fotos-in"), minis = document.getElementById("miniaturas");
+  // Achica cada foto en el navegador (lado mayor 1600 px, JPEG) para que suba rápido.
+  function achicar(archivo) {
+    return new Promise(function (ok, mal) {
+      var url = URL.createObjectURL(archivo), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        var q = 0.82, dato = c.toDataURL("image/jpeg", q);
+        while (dato.length > 1800000 && q > 0.4) { q -= 0.12; dato = c.toDataURL("image/jpeg", q); }
+        ok(dato.split(",")[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); mal(); };
+      img.src = url;
+    });
+  }
+  function pintar() {
+    minis.innerHTML = FOTOS.map(function (b, i) {
+      return '<div class="mini"><img alt="Foto ' + (i + 1) + '" src="data:image/jpeg;base64,' + b + '"><button type="button" data-quitar="' + i + '" aria-label="Quitar foto">×</button></div>';
+    }).join("");
+  }
+  entrada.addEventListener("change", function () {
+    var lista = Array.prototype.slice.call(entrada.files, 0, 12 - FOTOS.length);
+    if (!lista.length) return;
+    msg.textContent = "Preparando fotos…";
+    lista.reduce(function (p, a) {
+      return p.then(function () { return achicar(a).then(function (b) { FOTOS.push(b); pintar(); }, function () {}); });
+    }, Promise.resolve()).then(function () {
+      msg.textContent = FOTOS.length >= 12 ? "Llegaste al máximo de 12 fotos." : ""; entrada.value = "";
+    });
+  });
+  minis.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-quitar]"); if (!b) return;
+    FOTOS.splice(Number(b.getAttribute("data-quitar")), 1); pintar();
+  });
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var d = {};
-    ["operacion","tipo","localidad","zona","precio","moneda","m2_terreno","m2_cubiertos","dormitorios","banos","descripcion","fotos","nombre","whatsapp","email","web"]
+    ["operacion","tipo","localidad","zona","precio","moneda","m2_terreno","m2_cubiertos","dormitorios","banos","descripcion","nombre","whatsapp","email","web"]
       .forEach(function (k) { d[k] = (f.elements[k].value || "").trim(); });
     d.novedades = f.elements.novedades.checked; d.acepta = f.elements.acepta.checked;
+    d.imagenes = FOTOS.slice();
     var falta = !d.zona ? "zona" : !d.nombre ? "nombre" : !d.whatsapp ? "whatsapp" : "";
     if (falta) { msg.textContent = "Completá los datos marcados."; f.elements[falta].focus(); return; }
     if (!d.acepta) { msg.textContent = "Marcá que aceptás que te llamemos para revisar la publicación."; return; }
-    btn.disabled = true; msg.textContent = "Enviando…";
+    btn.disabled = true; msg.textContent = FOTOS.length ? "Enviando la propiedad y " + FOTOS.length + " foto" + (FOTOS.length > 1 ? "s" : "") + "…" : "Enviando…";
     fetch("/api/publicar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "No se pudo enviar."); }); })
       .then(function () { f.hidden = true; document.getElementById("listo").hidden = false; window.scrollTo(0, 0); })
