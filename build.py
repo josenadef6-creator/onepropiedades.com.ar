@@ -475,7 +475,7 @@ def copiar_estaticos():
 
 
 # Páginas fijas que van al sitemap (las propiedades se suman solas).
-PAGINAS_SITEMAP = ["", "valuo/", "publicar/", "calculadora/", "alquileres/", "rentabilidad/", "gastos/", "omituc/"]
+PAGINAS_SITEMAP = ["", "valuo/", "publicar/", "calculadora/", "alquileres/", "rentabilidad/", "gastos/", "omituc/", "privacidad/"]
 
 
 def escribir_sitemap(props):
