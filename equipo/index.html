@@ -96,6 +96,7 @@
   .aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.84rem;z-index:20}
   .vacio{color:var(--ink-soft);font-size:.86rem}
   #p-lista{display:grid;gap:12px}
+  .coinc .baja{color:#9b2c2c;font-size:.78rem}
   .p-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:8px 0}
   .p-fotos .btn{grid-column:1/-1;justify-self:start}
   .p-foto{display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eef5f2}
@@ -384,22 +385,31 @@
   var ALERTAS = [];
   var NOM_TIPO = { casa: "Casas", terreno: "Terrenos y lotes", comercial: "Propiedades comerciales" };
   var NOM_ZONA = { "yerba-buena": "Yerba Buena", "san-pablo": "San Pablo", "san-miguel": "San Miguel de Tucumán", "tafi-viejo": "Tafí Viejo", "tafi-del-valle": "Tafí del Valle", "raco": "Raco", "otra": "Otras zonas" };
+  function zonasDe(a) { return a.zona ? String(a.zona).split(",") : []; }
   function resumenAlerta(a) {
+    var z = zonasDe(a);
     return (NOM_TIPO[a.tipo] || "Propiedades") + (a.op === "alquiler" ? " en alquiler" : " en venta") + " · " +
-      (a.zona ? NOM_ZONA[a.zona] || a.zona : "todas las zonas") + (a.max ? " · hasta US$ " + n(a.max) : "");
+      (z.length ? z.map(function (x) { return NOM_ZONA[x] || x; }).join(" o ") : "todas las zonas") +
+      (a.dorm ? " · " + a.dorm + "+ dormitorios" : "") + (a.max ? " · hasta US$ " + n(a.max) : "") + (a.credito ? " · apto crédito" : "");
   }
   function coincide(a, p) {
     if (cerrada(p) || p.operacion !== a.op) return false;
     if (a.tipo && p.tipo !== a.tipo) return false;
-    if (a.zona && p.localidad !== a.zona) return false;
+    var z = zonasDe(a);
+    if (z.length && z.indexOf(p.localidad) < 0) return false;
+    if (a.dorm && !(p.dorm && p.dorm >= a.dorm)) return false;
     if (a.max && !(p.usd && p.usd <= a.max)) return false;
+    if (a.credito && !p.credito) return false;
     return true;
   }
-  function mensajeAlerta(a, p) {
+  // Clave de aviso: el link si es una propiedad nueva; "link~precio" si es una baja de precio.
+  function claveBaja(p) { return p.link + "~" + (p.usd || 0); }
+  function mensajeAlerta(a, p, baja) {
     var url = "https://www.onepropiedades.com.ar/" + p.link + ".html";
     return "Hola " + a.nombre.split(" ")[0] + ", te escribo de ONE Propiedades por tu búsqueda de " + resumenAlerta(a).toLowerCase() +
-      ". Acaba de entrar una propiedad que coincide: " + p.titulo + (p.precio ? " · " + p.precio : "") + ". Te dejo el link: " + url +
-      "\n\nSi ya no estás buscando, respondé \"baja\" y no te escribimos más.";
+      (baja ? ". Bajó de precio una propiedad que coincide: " + p.titulo + " · antes US$ " + n(p.antes) + ", ahora " + (p.precio || "US$ " + n(p.usd))
+            : ". Acaba de entrar una propiedad que coincide: " + p.titulo + (p.precio ? " · " + p.precio : "")) +
+      ". Te dejo el link: " + url + "\n\nSi ya no estás buscando, respondé \"baja\" y no te escribimos más.";
   }
   function cargarAlertas() {
     api("GET", "/api/alerta").then(function (d) { ALERTAS = d.alertas || []; pintarAlertas(); }).catch(function () {});
@@ -407,7 +417,12 @@
   function pintarAlertas() {
     var pend = 0, conPend = 0;
     var filas = ALERTAS.map(function (a) {
-      var nuevas = PROPS.filter(function (p) { return coincide(a, p) && a.avisadas.indexOf(p.link) < 0; });
+      var nuevas = [];
+      PROPS.forEach(function (p) {
+        if (!coincide(a, p)) return;
+        if (a.avisadas.indexOf(p.link) < 0) nuevas.push({ p: p, baja: false, clave: p.link });
+        else if (p.antes && a.avisadas.indexOf(claveBaja(p)) < 0) nuevas.push({ p: p, baja: true, clave: claveBaja(p) });
+      });
       pend += nuevas.length; if (nuevas.length) conPend++;
       return { a: a, nuevas: nuevas };
     }).sort(function (x, y) { return y.nuevas.length - x.nuevas.length; });
@@ -421,10 +436,11 @@
       return '<article class="alerta-c' + (f.nuevas.length ? " pend" : "") + '">' +
         "<h2>" + esc(a.nombre) + "</h2>" +
         '<p class="meta"><b>' + esc(resumenAlerta(a)) + "</b> · WhatsApp +" + esc(a.whatsapp) + "</p>" +
-        (f.nuevas.length ? '<ul class="coinc">' + f.nuevas.map(function (p) {
-          return "<li><span>" + esc(p.titulo) + " <small>· " + esc(p.precio || "") + " · " + esc(p.vendedor || "") + "</small></span>" +
-            '<span class="acciones"><a class="btn solido" target="_blank" rel="noopener" data-avisar="' + a.id + '" data-prop="' + esc(p.link) + '" href="https://wa.me/' + esc(a.whatsapp) + "?text=" + encodeURIComponent(mensajeAlerta(a, p)) + '">Avisar por WhatsApp</a>' +
-            '<button class="btn" type="button" data-avisada="' + a.id + '" data-prop="' + esc(p.link) + '">Ya avisé</button></span></li>';
+        (f.nuevas.length ? '<ul class="coinc">' + f.nuevas.map(function (x) {
+          var p = x.p;
+          return "<li><span>" + (x.baja ? '<b class="baja">Bajó de precio</b> ' : "") + esc(p.titulo) + " <small>· " + esc(p.precio || "") + " · " + esc(p.vendedor || "") + "</small></span>" +
+            '<span class="acciones"><a class="btn solido" target="_blank" rel="noopener" data-avisar="' + a.id + '" data-prop="' + esc(x.clave) + '" href="https://wa.me/' + esc(a.whatsapp) + "?text=" + encodeURIComponent(mensajeAlerta(a, p, x.baja)) + '">Avisar por WhatsApp</a>' +
+            '<button class="btn" type="button" data-avisada="' + a.id + '" data-prop="' + esc(x.clave) + '">Ya avisé</button></span></li>';
         }).join("") + "</ul>" : '<p class="vacio">Sin propiedades nuevas que coincidan todavía.</p>') +
         '<div class="alerta-pie"><span>Guardada el ' + esc(a.fecha) + " · " + a.avisadas.length + " propiedad(es) ya vistas o avisadas</span>" +
         '<button type="button" data-baja="' + a.id + '">Dar de baja</button></div></article>';

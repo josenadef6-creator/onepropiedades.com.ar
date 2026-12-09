@@ -124,6 +124,38 @@ collections:
         required: false
         hint: "Ej: 260000 · Si lo dejás vacío se toma del precio de arriba cuando está en US$."
 
+      - label: Precio anterior en dólares (si bajó de precio)
+        name: precio_anterior_usd
+        widget: number
+        value_type: int
+        required: false
+        hint: "Cuando bajes el precio, poné acá el precio de antes y arriba el nuevo. Aparece el sello \"Bajó de precio\" y el historial en la ficha. Dejalo vacío si no bajó."
+
+      - label: Fecha en que bajó de precio
+        name: fecha_baja_precio
+        widget: datetime
+        date_format: "DD/MM/YYYY"
+        time_format: false
+        format: "YYYY-MM-DD"
+        required: false
+        default: ""
+
+      - label: Apto crédito
+        name: apto_credito
+        widget: boolean
+        default: false
+        required: false
+        hint: "Marcalo si la propiedad es apta crédito hipotecario. Activa el filtro \"Apto crédito\" y la cuota estimada en la ficha (también se detecta si la etiqueta dice \"Apto crédito\")."
+
+      - label: Fecha de publicación
+        name: fecha_alta
+        widget: datetime
+        date_format: "DD/MM/YYYY"
+        time_format: false
+        format: "YYYY-MM-DD"
+        required: false
+        hint: "Día en que se publicó. Las propiedades llevan el sello \"Nueva\" sus primeros 15 días y sirve para ordenar por \"Más nuevas\"."
+
       - label: Dormitorios
         name: dormitorios
         widget: number

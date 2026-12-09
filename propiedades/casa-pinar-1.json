@@ -43,5 +43,6 @@
     {"dato": "Documentación", "valor": "Apta crédito hipotecario"}
   ],
   "descripcion": "",
-  "orden": 5
+  "orden": 5,
+  "fecha_alta": "2026-12-04"
 }

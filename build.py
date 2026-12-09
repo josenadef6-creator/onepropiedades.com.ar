@@ -168,6 +168,12 @@ def cargar_propiedades():
     return props
 
 
+def fecha_iso(v):
+    """Fecha del administrador (AAAA-MM-DD, con o sin hora) → "AAAA-MM-DD", o "" si no hay."""
+    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})", str(v or ""))
+    return m.group(1) if m else ""
+
+
 def completar(p):
     """Campos nuevos (buscador, mapa, comparador y vendedor), con valores por defecto
     para las propiedades cargadas antes de que existieran."""
@@ -200,6 +206,14 @@ def completar(p):
         else:
             p["lat"] = p["lng"] = None
             p["aprox"] = True
+    # Apto crédito: tildado en el administrador o escrito en la etiqueta / descripción.
+    texto_credito = " ".join(str(p.get(k) or "") for k in ("etiqueta", "descripcion", "resumen"))
+    p["apto_credito"] = bool(p.get("apto_credito")) or bool(re.search(r"apto\s*cr[eé]dito", texto_credito, re.I))
+    # Fecha de alta (sello "Nueva") y baja de precio (sello "Bajó de precio" + historial en la ficha).
+    p["fecha_alta"] = fecha_iso(p.get("fecha_alta"))
+    p["precio_anterior_usd"] = numero(p.get("precio_anterior_usd"))
+    p["fecha_baja_precio"] = fecha_iso(p.get("fecha_baja_precio"))
+    p["bajo_precio"] = bool(p["precio_anterior_usd"] and p["precio_usd"] and p["precio_anterior_usd"] > p["precio_usd"])
     v = VENDEDORES.get(p.get("vendedor") or "nacho") or VENDEDORES["nacho"]
     p["vendedor_datos"] = v
     p["whatsapp_numero"] = v["whatsapp"] or WHATSAPP
@@ -226,7 +240,10 @@ def datos_json(props):
             "dorm": p["dormitorios"], "banos": p["banos"], "cub": p["m2_cubiertos"],
             "terreno": p["m2_terreno"], "etiqueta": (p.get("etiqueta") or "").strip(),
             "foto": p["portada"], "lat": p["lat"], "lng": p["lng"], "aprox": p["aprox"],
-            "dueno": bool(p.get("del_dueno")),
+            "dueno": bool(p.get("del_dueno")), "credito": p["apto_credito"],
+            "alta": p["fecha_alta"], "orden": float(p.get("orden") or 999),
+            "antes": p["precio_anterior_usd"] if p["bajo_precio"] else None,
+            "baja": p["fecha_baja_precio"] if p["bajo_precio"] else "",
         })
     return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
 
@@ -292,6 +309,8 @@ def pagina_propiedad(p, plantilla, plantilla_galeria):
         "[[ZONA]]": esc(p.get("zona")),
         "[[TITULO]]": esc(titulo),
         "[[PRECIO]]": esc(precio),
+        "[[HISTORIAL]]": bloque_historial(p),
+        "[[CUOTA]]": bloque_cuota(p),
         "[[RESUMEN]]": esc(p.get("resumen")),
         "[[FICHA]]": ficha,
         "[[SCRIPT_FOTOS]]": script_fotos,
@@ -318,6 +337,8 @@ def tarjeta(p):
     tags = '<span class="tag">%s</span>' % esc(etiqueta) if etiqueta else ""
     if p.get("del_dueno"):
         tags = '<span class="tag tag-dueno">Publicada por el dueño</span>' + tags
+    if p["bajo_precio"] and p["estado"] == "disponible":
+        tags = '<span class="tag tag-baja">Bajó de precio</span>' + tags
     cerrada = p["estado"] in ("vendida", "alquilada")
     badge = ESTADOS[p["estado"]] or OPERACIONES[p["operacion"]]
     botones = "" if cerrada else (
@@ -345,6 +366,36 @@ def tarjeta(p):
          p["estado"], p["precio_usd"] or "", esc_attr(p["link"]), foto, p["estado"], esc(badge),
          esc(p.get("zona")), esc(p.get("titulo")), esc(p.get("datos_tarjeta")), esc(p.get("precio")),
          tags, ver, botones)
+
+
+def fecha_ar(iso):
+    return "%s/%s/%s" % (iso[8:10], iso[5:7], iso[0:4]) if iso else ""
+
+
+def bloque_historial(p):
+    """Historial de precio en la ficha, cuando la propiedad bajó de precio."""
+    if not p["bajo_precio"] or p["estado"] != "disponible":
+        return ""
+    cuando = (" el " + fecha_ar(p["fecha_baja_precio"])) if p["fecha_baja_precio"] else ""
+    return ('<p class="historial"><span class="tag tag-baja">Bajó de precio</span> Antes US$ %s, ahora US$ %s%s.</p>\n'
+            % (fmt_num(p["precio_anterior_usd"]), fmt_num(p["precio_usd"]), cuando))
+
+
+# Supuestos de la cuota estimada (los mismos que trae por defecto "Tu cuota").
+CUOTA_FINANCIADO, CUOTA_TNA, CUOTA_ANIOS = 0.70, 6.9, 20
+
+
+def bloque_cuota(p):
+    """Cuota estimada del crédito hipotecario, solo en propiedades aptas crédito en venta."""
+    if not (p["apto_credito"] and p["precio_usd"] and p["operacion"] == "venta" and p["estado"] == "disponible"):
+        return ""
+    capital, i, n = p["precio_usd"] * CUOTA_FINANCIADO, CUOTA_TNA / 100 / 12, CUOTA_ANIOS * 12
+    cuota = capital * i * (1 + i) ** n / ((1 + i) ** n - 1)
+    return ('<div class="cuota-est"><p><span>Cuota estimada</span><b>US$ %s<small>/mes</small></b></p>'
+            '<p class="cuota-nota">Con el %d%% financiado a %d años y una tasa de %s%% anual. Es orientativa: '
+            'varía según el banco. <a href="/calculadora/?valor=%d">Calculá la tuya</a></p></div>\n'
+            % (fmt_num(int(round(cuota))), int(CUOTA_FINANCIADO * 100), CUOTA_ANIOS,
+               str(CUOTA_TNA).replace(".", ","), p["precio_usd"]))
 
 
 def bloque_zonas(props):

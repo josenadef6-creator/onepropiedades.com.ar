@@ -249,6 +249,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     $('waCta').href='https://wa.me/5493816363940?text='+encodeURIComponent(msg);
   }
   ['valor','fin','tna','tc'].forEach(function(id){$(id).addEventListener('input',render)});
+  (function(){ try{ var v=Number(new URLSearchParams(location.search).get('valor')); if(v>0) $('valor').value=nf.format(v); }catch(e){} })();
   [['valor',nf],['tc',nf2]].forEach(function(p){$(p[0]).addEventListener('blur',function(){var n=parseMoney(this.value);if(n>0)this.value=p[1].format(n);render()})});
   document.querySelectorAll('[data-tna]').forEach(function(b){b.addEventListener('click',function(){$('tna').value=this.dataset.tna.replace('.',',');render()})});
   document.querySelectorAll('[data-years]').forEach(function(b){b.addEventListener('click',function(){years=Number(this.dataset.years);render()})});

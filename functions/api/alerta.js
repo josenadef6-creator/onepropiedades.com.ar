@@ -4,14 +4,15 @@
 // (onepropiedades.com.ar/equipo) la muestra con un botón para avisarle por WhatsApp.
 // Se guarda en la base D1 de Cloudflare (binding "DB").
 //
-// POST público                → { op, tipo, zona, max, nombre, whatsapp, vistas: [links] } guarda la alerta.
+// POST público                → { op, tipo, zona (una o varias, separadas por coma), dorm, credito, max, nombre,
+//                                whatsapp, vistas: [links] } guarda la alerta.
 // GET  con clave del equipo   → lista de alertas activas.
 // POST con clave del equipo   → { accion: "avisada", id, prop } o { accion: "baja", id }.
 
 const OPS = new Set(["venta", "alquiler"]);
 const TIPOS = new Set(["", "casa", "terreno", "comercial"]);
 const ZONAS = new Set(["", "yerba-buena", "san-pablo", "san-miguel", "tafi-viejo", "tafi-del-valle", "raco", "otra"]);
-const PROP_OK = /^[a-z0-9-]{1,80}$/;
+const PROP_OK = /^[a-z0-9-]{1,80}(~\d{1,10})?$/; // "link" (nueva) o "link~precio" (bajó de precio)
 const MAX_POR_PERSONA = 5;
 
 let tablasListas = false;
@@ -21,6 +22,10 @@ async function crearTablas(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS alertas (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, fecha TEXT NOT NULL, op TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT '', zona TEXT NOT NULL DEFAULT '', max INTEGER NOT NULL DEFAULT 0, nombre TEXT NOT NULL, whatsapp TEXT NOT NULL, avisadas TEXT NOT NULL DEFAULT '', activa INTEGER NOT NULL DEFAULT 1)"),
     db.prepare("CREATE INDEX IF NOT EXISTS alertas_whatsapp ON alertas (whatsapp, activa)"),
   ]);
+  // Columnas agregadas después (dormitorios mínimos y apto crédito): si ya existen, el ALTER falla y se ignora.
+  for (const sql of ["ALTER TABLE alertas ADD COLUMN dorm INTEGER NOT NULL DEFAULT 0", "ALTER TABLE alertas ADD COLUMN credito INTEGER NOT NULL DEFAULT 0"]) {
+    try { await db.prepare(sql).run(); } catch (e) { /* ya existe */ }
+  }
   tablasListas = true;
 }
 
@@ -75,7 +80,7 @@ export async function onRequestGet({ request, env }) {
   }
   await crearTablas(env.DB);
   const r = await env.DB.prepare(
-    "SELECT id, fecha, op, tipo, zona, max, nombre, whatsapp, avisadas FROM alertas WHERE activa = 1 ORDER BY ts DESC LIMIT 500"
+    "SELECT id, fecha, op, tipo, zona, max, dorm, credito, nombre, whatsapp, avisadas FROM alertas WHERE activa = 1 ORDER BY ts DESC LIMIT 500"
   ).all();
   const alertas = (r.results || []).map((a) => ({ ...a, avisadas: a.avisadas ? a.avisadas.split(",") : [] }));
   return json({ alertas });
@@ -117,15 +122,17 @@ export async function onRequestPost({ request, env }) {
   if (d.web) return json({ ok: true }); // campo trampa para robots
   const op = OPS.has(d.op) ? d.op : "venta";
   const tipo = TIPOS.has(d.tipo || "") ? d.tipo || "" : "";
-  const zona = ZONAS.has(d.zona || "") ? d.zona || "" : "";
+  const zona = [...new Set(String(d.zona || "").split(",").filter((z) => z && ZONAS.has(z)))].sort().join(",");
+  const dorm = Math.max(0, Math.min(10, Math.round(Number(d.dorm) || 0)));
+  const credito = d.credito ? 1 : 0;
   const max = Math.max(0, Math.min(50000000, Math.round(Number(d.max) || 0)));
   const nombre = String(d.nombre || "").replace(/\s+/g, " ").trim().slice(0, 60);
   const whatsapp = normalizarWhatsapp(d.whatsapp);
   if (nombre.length < 2) return json({ error: "Escribí tu nombre." }, 400);
   if (!whatsapp) return json({ error: "Revisá el número de WhatsApp (ej. 381 555 1234)." }, 400);
 
-  const activas = await db.prepare("SELECT id, op, tipo, zona, max FROM alertas WHERE whatsapp = ? AND activa = 1").bind(whatsapp).all();
-  const mismas = (activas.results || []).find((a) => a.op === op && a.tipo === tipo && a.zona === zona && a.max === max);
+  const activas = await db.prepare("SELECT id, op, tipo, zona, max, dorm, credito FROM alertas WHERE whatsapp = ? AND activa = 1").bind(whatsapp).all();
+  const mismas = (activas.results || []).find((a) => a.op === op && a.tipo === tipo && a.zona === zona && a.max === max && a.dorm === dorm && a.credito === credito);
   if (mismas) {
     await db.prepare("UPDATE alertas SET nombre = ?, ts = ?, fecha = ? WHERE id = ?").bind(nombre, ahora, fechaTucuman(ahora), mismas.id).run();
     return json({ ok: true, repetida: true });
@@ -136,8 +143,8 @@ export async function onRequestPost({ request, env }) {
   // Lo que ya está publicado y la persona acaba de ver no se le vuelve a avisar: solo lo nuevo.
   const vistas = linksValidos(d.vistas).join(",");
   await db.prepare(
-    "INSERT INTO alertas (ts, fecha, op, tipo, zona, max, nombre, whatsapp, avisadas, activa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
-  ).bind(ahora, fechaTucuman(ahora), op, tipo, zona, max, nombre, whatsapp, vistas).run();
+    "INSERT INTO alertas (ts, fecha, op, tipo, zona, max, dorm, credito, nombre, whatsapp, avisadas, activa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
+  ).bind(ahora, fechaTucuman(ahora), op, tipo, zona, max, dorm, credito, nombre, whatsapp, vistas).run();
   return json({ ok: true });
 }
 
