@@ -310,7 +310,7 @@ def pagina_propiedad(p, plantilla, plantilla_galeria):
         "[[TITULO]]": esc(titulo),
         "[[PRECIO]]": esc(precio),
         "[[HISTORIAL]]": bloque_historial(p),
-        "[[CUOTA]]": bloque_cuota(p),
+        "[[CUOTA]]": bloque_cuota(p) + bloque_gastos(p),
         "[[RESUMEN]]": esc(p.get("resumen")),
         "[[FICHA]]": ficha,
         "[[SCRIPT_FOTOS]]": script_fotos,
@@ -396,6 +396,22 @@ def bloque_cuota(p):
             'varía según el banco. <a href="/calculadora/?valor=%d">Calculá la tuya</a></p></div>\n'
             % (fmt_num(int(round(cuota))), int(CUOTA_FINANCIADO * 100), CUOTA_ANIOS,
                str(CUOTA_TNA).replace(".", ","), p["precio_usd"]))
+
+
+# Gastos del comprador para escriturar (mismos supuestos que /gastos/, sin exención de vivienda única):
+# sellos 1% (su mitad del 2%), escribano 2% + IVA, Registro Inmobiliario 0,3% y honorarios de ONE 3%.
+GASTOS_COMPRADOR = 0.01 + 0.02 * 1.21 + 0.003 + 0.03
+
+
+def bloque_gastos(p):
+    """Gastos estimados para escriturar, en propiedades en venta disponibles con precio."""
+    if not (p["precio_usd"] and p["operacion"] == "venta" and p["estado"] == "disponible"):
+        return ""
+    gastos = p["precio_usd"] * GASTOS_COMPRADOR
+    return ('<div class="cuota-est"><p><span>Gastos para escriturar</span><b>US$ %s</b></p>'
+            '<p class="cuota-nota">Estimación para el comprador: sellos, escribano, Registro Inmobiliario '
+            'y honorarios de ONE (%s%% del precio). <a href="/gastos/?precio=%d">Ver el detalle</a></p></div>\n'
+            % (fmt_num(int(round(gastos))), ("%.1f" % (GASTOS_COMPRADOR * 100)).replace(".", ","), p["precio_usd"]))
 
 
 def bloque_zonas(props):

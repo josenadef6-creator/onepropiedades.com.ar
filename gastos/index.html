@@ -194,7 +194,15 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       <div class="field">
         <label for="esc">Honorarios del escribano</label>
         <div class="affix"><input id="esc" type="text" inputmode="decimal" autocomplete="off" value="2"><span>% + IVA</span></div>
-        <p class="hint">En Tucumán suelen estar entre el 1% y el 2% más IVA. Cambialo si ya tenés el presupuesto.</p>
+        <p class="hint">Se pactan libremente con el escribano. El Colegio de Escribanos publica aranceles sugeridos y en el mercado suelen estar entre el 1% y el 2% más IVA. Cambialo si ya tenés el presupuesto.</p>
+      </div>
+      <div class="field">
+        <span class="lbl" id="crLbl">¿Compra con crédito hipotecario?</span>
+        <div class="chips" role="group" aria-labelledby="crLbl">
+          <button type="button" class="chip" data-cr="no" aria-pressed="true">No</button>
+          <button type="button" class="chip" data-cr="si" aria-pressed="false">Sí, con crédito</button>
+        </div>
+        <p class="hint">Si es su única vivienda y la financia con un banco, el arancel del escribano tiene una reducción del 50%. El banco suma sus propios gastos (tasación y escritura de hipoteca).</p>
       </div>
       <p class="hint">Honorarios de ONE Propiedades: 3% del precio para el comprador y 3% para el vendedor.</p>
     </section>
@@ -215,7 +223,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     </div>
   </div>
   <p class="note">Estimación orientativa. El monto final lo fija el escribano en su presupuesto.</p>
-  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la vivienda familiar, única y de ocupación permanente (Ley Nº 9976 y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). El Impuesto de Sellos se reparte por mitades entre comprador y vendedor, como es costumbre; las partes pueden pactar otra cosa. Vendedor: el Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743, y desde el 1/1/2026 la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). No alcanza a empresas ni a quienes venden en forma habitual.</p>
+  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la vivienda familiar, única y de ocupación permanente (Ley Nº 9976 y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). El Impuesto de Sellos se reparte por mitades entre comprador y vendedor, como es costumbre; las partes pueden pactar otra cosa. Vendedor: el Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743, y desde el 1/1/2026 la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). No alcanza a empresas ni a quienes venden en forma habitual. Escribano: los honorarios se pactan libremente y el Colegio de Escribanos de Tucumán publica aranceles sugeridos, que cada escribanía debe exhibir; la compra o hipoteca de la vivienda propia y única financiada por instituciones de crédito tiene una reducción del 50%; en la compraventa de contado el escribano lo elige el comprador, y si hay saldo de precio, el vendedor (<a href="https://sitio.colesctuc.com/ley-notarial" target="_blank" rel="noopener">Ley Notarial Nº 5732</a>, arts. 19, 221, 222 y 223).</p>
 </main>
 
 <footer>
@@ -230,7 +238,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 (function(){
   var $=function(id){return document.getElementById(id)};
   var nf=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
-  var SELLOS=0.02, REGISTRO=0.003, IVA=0.21, vu=false;
+  var SELLOS=0.02, REGISTRO=0.003, IVA=0.21, vu=false, cr=false;
   function num(s){var n=parseFloat(String(s||'').replace(/[\s.$]/g,'').replace(',','.'));return isFinite(n)?n:NaN}
   function usd(v){return 'US$ '+nf.format(Math.round(v))}
   function ars(v){return '$ '+nf.format(Math.round(v))}
@@ -242,18 +250,20 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     var P=num($('precio').value), tc=num($('tc').value), cat=num($('catastral').value), esc=num($('esc').value)/100, inm=0.03;
     if(!(P>0)||!(tc>0)){ $('outUsd').textContent='—'; $('outArs').textContent='Cargá el precio y el dólar'; $('compra').innerHTML=$('venta').innerHTML=''; $('outTotal').textContent=''; return; }
     if(!(esc>=0)) esc=0;
+    var redEsc=vu&&cr; // Ley 5732, art. 223: 50% menos en la compra de vivienda única financiada con crédito
     // Base de sellos (en dólares): el mayor entre el precio y el valor catastral menos 30%.
     var baseCat=(cat>0)? cat*0.7/tc : 0, base=Math.max(P,baseCat);
     var sellosParte=vu?null:base*SELLOS/2;
-    var honEsc=P*esc*(1+IVA), reg=P*REGISTRO, honInmC=P*inm, honInmV=P*inm;
+    var honEsc=P*esc*(redEsc?0.5:1)*(1+IVA), reg=P*REGISTRO, honInmC=P*inm, honInmV=P*inm;
     var totC=(sellosParte||0)+honEsc+reg+honInmC, totV=(sellosParte||0)+honInmV;
     var notaBase= baseCat>P ? 'sobre el valor catastral menos 30% ('+usd(baseCat)+')' : 'sobre el precio';
     $('compra').innerHTML=
       fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
-      fila('Escribano',String(esc*100).replace('.',',')+'% + IVA',honEsc,tc)+
+      fila('Escribano',String(esc*100).replace('.',',')+'% + IVA'+(redEsc?' · 50% menos por vivienda única con crédito':''),honEsc,tc)+
       fila('Registro Inmobiliario','0,3% de inscripción',reg,tc)+
       fila('Honorarios ONE Propiedades','3% del precio',honInmC,tc)+
-      fila('Total comprador',pct(totC,P)+' del precio',totC,tc,'total');
+      fila('Total comprador',pct(totC,P)+' del precio',totC,tc,'total')+
+      '<p class="hint" style="margin-top:10px">'+(cr?'Con crédito, el escribano lo suele designar el banco.':'Si pagás de contado, el escribano lo elegís vos.')+'</p>';
     $('venta').innerHTML=
       fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
       fila('Honorarios ONE Propiedades','3% del precio',honInmV,tc)+
@@ -269,6 +279,11 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   document.querySelectorAll('[data-vu]').forEach(function(b){b.addEventListener('click',function(){
     vu=this.dataset.vu==='si';
     document.querySelectorAll('[data-vu]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    render();
+  })});
+  document.querySelectorAll('[data-cr]').forEach(function(b){b.addEventListener('click',function(){
+    cr=this.dataset.cr==='si';
+    document.querySelectorAll('[data-cr]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
     render();
   })});
   try{ var v=Number(new URLSearchParams(location.search).get('precio')); if(v>0) $('precio').value=nf.format(v); }catch(e){}
