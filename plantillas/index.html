@@ -505,7 +505,9 @@
   /* ---------- herramientas ---------- */
   .herramientas{padding:56px 0}
   .herramientas h2{margin:6px 0 20px}
-  .her-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .her-grid{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media (max-width:900px){ .her-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:480px){ .her-grid{grid-template-columns:1fr} }
   .her{display:grid;align-content:start;gap:6px;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .15s}
   .her:hover{border-color:var(--accent)}
   .her b{font-size:1.02rem;color:var(--accent)}
@@ -993,6 +995,8 @@
       <a class="her" href="/calculadora/"><b>Tu cuota</b><span>Calculá la cuota de tu crédito hipotecario en dólares y en pesos.</span></a>
       <a class="her" href="/rentabilidad/"><b>Rentabilidad</b><span>Calculá la rentabilidad anual en dólares de una propiedad en alquiler.</span></a>
       <a class="her" href="/alquileres/"><b>Actualizá tu alquiler</b><span>Calculá el aumento de tu alquiler con ICL o IPC.</span></a>
+      <a class="her" href="/gastos/"><b>Gastos de escritura</b><span>Calculá cuánto cuesta escriturar en Tucumán, para el comprador y el vendedor.</span></a>
+      <a class="her" href="/omituc/"><b>Valor catastral y OMITUC</b><span>Qué es, cómo se consulta y cómo influye en los sellos al escriturar.</span></a>
     </div>
   </div>
 </section>
@@ -1051,7 +1055,7 @@ var PROPS = [[DATOS_JSON]];
     <p class="cred">Corredor Inmobiliario · Matr. C.I. 0432 · 381-6363940 · onepropiedades.com.ar</p>
     <nav class="foot-grupos" aria-label="Más de ONE">
       <div><p>ONE</p><a href="#propiedades">Propiedades</a><a href="#tasacion">Tasación</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></div>
-      <div><p>Herramientas</p><a href="/valuo/">Valuo</a><a href="/publicar/">Publicá gratis</a><a href="/calculadora/">Tu cuota</a><a href="/rentabilidad/">Rentabilidad</a><a href="/alquileres/">Actualizá tu alquiler</a></div>
+      <div><p>Herramientas</p><a href="/valuo/">Valuo</a><a href="/publicar/">Publicá gratis</a><a href="/calculadora/">Tu cuota</a><a href="/rentabilidad/">Rentabilidad</a><a href="/alquileres/">Actualizá tu alquiler</a><a href="/gastos/">Gastos de escritura</a><a href="/omituc/">Valor catastral y OMITUC</a></div>
       <div><p>Contacto</p><a href="https://wa.me/5493816363940" target="_blank" rel="noopener">WhatsApp 381-6363940</a><a href="#informe">Informe semanal</a><span>Yerba Buena, Tucumán</span></div>
     </nav>
     <p class="legal">ONE Propiedades · Yerba Buena, Tucumán, Argentina</p>
