@@ -231,6 +231,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     <img class="foot-logo" src="/logo-cream.png" alt="ONE Propiedades">
     <p class="firma">José Ignacio Nadef</p>
     <p class="cred">Corredor Inmobiliario · Matr. C.I. 0432 · 381-6363940 · onepropiedades.com.ar</p>
+    <p class="cred" style="margin-top:10px"><a href="/privacidad/" style="color:inherit">Política de privacidad</a></p>
   </div>
 </footer>
 
@@ -287,6 +288,9 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     render();
   })});
   try{ var v=Number(new URLSearchParams(location.search).get('precio')); if(v>0) $('precio').value=nf.format(v); }catch(e){}
+  try{ var q=new URLSearchParams(location.search);
+    if(q.get('vu')==='1'){ var b1=document.querySelector('[data-vu="si"]'); if(b1) b1.click(); }
+    if(q.get('cr')==='1'){ var b2=document.querySelector('[data-cr="si"]'); if(b2) b2.click(); } }catch(e){}
   render();
 })();
 </script>
