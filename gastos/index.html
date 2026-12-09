@@ -215,7 +215,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     </div>
   </div>
   <p class="note">Estimación orientativa. El monto final lo fija el escribano en su presupuesto.</p>
-  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la vivienda familiar, única y de ocupación permanente (Ley Nº 9976 y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). El Impuesto de Sellos se reparte por mitades entre comprador y vendedor, como es costumbre; las partes pueden pactar otra cosa. Las personas humanas que venden fuera de una actividad habitual no pagan Ganancias por operaciones desde el 1/1/2026.</p>
+  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la vivienda familiar, única y de ocupación permanente (Ley Nº 9976 y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). El Impuesto de Sellos se reparte por mitades entre comprador y vendedor, como es costumbre; las partes pueden pactar otra cosa. Vendedor: el Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743, y desde el 1/1/2026 la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). No alcanza a empresas ni a quienes venden en forma habitual.</p>
 </main>
 
 <footer>
@@ -257,6 +257,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     $('venta').innerHTML=
       fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
       fila('Honorarios ONE Propiedades','3% del precio',honInmV,tc)+
+      '<div class="fact exento"><dt>ITI y Ganancias (cedular)<small>No corresponden: ITI derogado y venta exenta para personas humanas</small></dt><dd>US$ 0</dd></div>'+
       fila('Total vendedor',pct(totV,P)+' del precio',totV,tc,'total')+
       '<p class="hint" style="margin-top:10px">Además, el vendedor paga los certificados y gastos previos que liquide el escribano.</p>';
     $('outUsd').textContent=usd(totC);
