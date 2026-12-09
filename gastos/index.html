@@ -129,7 +129,16 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 .fact dd small{display:block;font-size:.74rem;font-weight:500;color:var(--text-soft)}
 .fact.exento dd{color:var(--accent)}
 .fuentes{margin:14px 0 0;font-size:.76rem;color:var(--text-soft);line-height:1.5}
-.fuentes a{color:var(--accent)}
+.fuentes a,.hint a{color:var(--accent);font-weight:600}
+.g2{display:grid;gap:16px;margin-top:-18px}
+.g2 .result,.g2 .inputs{grid-area:auto}
+.der{display:grid;gap:16px;align-content:start}
+@media (min-width:860px){
+  .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .g2 .inputs{grid-column:1;grid-row:1 / span 2}
+  .g2 .result{grid-column:2;grid-row:1;position:static}
+  .g2 .der{grid-column:2;grid-row:2}
+}
 .result-sub{margin:8px 0 0;font-size:.82rem;color:rgba(247,242,232,.85)}
 </style>
 </head>
@@ -151,7 +160,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 </section>
 
 <main class="wrap">
-  <div class="grid">
+  <div class="g2">
     <section class="result" aria-live="polite">
       <p class="result-label">Gastos del comprador</p>
       <p class="result-ars" id="outUsd">—</p>
@@ -171,8 +180,8 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       </div>
       <div class="field">
         <label for="catastral">Valor catastral (opcional)</label>
-        <div class="affix"><span>$</span><input id="catastral" type="text" inputmode="numeric" autocomplete="off" placeholder="El que figura en Catastro (OMITUC)"></div>
-        <p class="hint">Los sellos se calculan sobre el precio o sobre el valor catastral menos un 30%, el que sea mayor.</p>
+        <div class="affix"><span>$</span><input id="catastral" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 150.000.000"></div>
+        <p class="hint">Lo consultás en la <a href="https://catastrotucuman.gov.ar/2025/12/01/omituc/" target="_blank" rel="noopener">página del OMITUC de Catastro</a>. Los sellos se calculan sobre el precio o sobre el valor catastral menos un 30%, el que sea mayor.</p>
       </div>
       <div class="field">
         <span class="lbl" id="vuLbl">¿Es la única vivienda del comprador?</span>
@@ -195,8 +204,8 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       <p class="hint">Los honorarios del escribano en Tucumán suelen estar entre el 1% y el 2% más IVA. Cambialos si ya tenés el presupuesto.</p>
     </section>
 
-    <div class="col-r">
-      <section class="panel detail" aria-label="Detalle del comprador">
+    <div class="der">
+      <section class="panel" aria-label="Detalle del comprador">
         <p class="sec">Comprador</p>
         <dl class="facts" id="compra"></dl>
       </section>
