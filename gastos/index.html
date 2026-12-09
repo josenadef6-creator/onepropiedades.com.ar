@@ -191,17 +191,12 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
         </div>
         <p class="hint">La vivienda familiar, única y de ocupación permanente está exenta de sellos, presentando el Informe Nº 4 "No es titular dominial".</p>
       </div>
-      <div class="dos">
-        <div class="field">
-          <label for="esc">Escribano</label>
-          <div class="affix"><input id="esc" type="text" inputmode="decimal" autocomplete="off" value="2"><span>% + IVA</span></div>
-        </div>
-        <div class="field">
-          <label for="inm">Inmobiliaria (cada parte)</label>
-          <div class="affix"><input id="inm" type="text" inputmode="decimal" autocomplete="off" value="3"><span>%</span></div>
-        </div>
+      <div class="field">
+        <label for="esc">Honorarios del escribano</label>
+        <div class="affix"><input id="esc" type="text" inputmode="decimal" autocomplete="off" value="2"><span>% + IVA</span></div>
+        <p class="hint">En Tucumán suelen estar entre el 1% y el 2% más IVA. Cambialo si ya tenés el presupuesto.</p>
       </div>
-      <p class="hint">Los honorarios del escribano en Tucumán suelen estar entre el 1% y el 2% más IVA. Cambialos si ya tenés el presupuesto.</p>
+      <p class="hint">Honorarios de ONE Propiedades: 3% del precio para el comprador y 3% para el vendedor.</p>
     </section>
 
     <div class="der">
@@ -244,9 +239,9 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     return '<div class="fact'+(cls?' '+cls:'')+'"><dt>'+dt+(sub?'<small>'+sub+'</small>':'')+'</dt><dd>'+(v===null?'Exento':usd(v)+'<small>'+ars(v*tc)+'</small>')+'</dd></div>';
   }
   function render(){
-    var P=num($('precio').value), tc=num($('tc').value), cat=num($('catastral').value), esc=num($('esc').value)/100, inm=num($('inm').value)/100;
+    var P=num($('precio').value), tc=num($('tc').value), cat=num($('catastral').value), esc=num($('esc').value)/100, inm=0.03;
     if(!(P>0)||!(tc>0)){ $('outUsd').textContent='—'; $('outArs').textContent='Cargá el precio y el dólar'; $('compra').innerHTML=$('venta').innerHTML=''; $('outTotal').textContent=''; return; }
-    if(!(esc>=0)) esc=0; if(!(inm>=0)) inm=0;
+    if(!(esc>=0)) esc=0;
     // Base de sellos (en dólares): el mayor entre el precio y el valor catastral menos 30%.
     var baseCat=(cat>0)? cat*0.7/tc : 0, base=Math.max(P,baseCat);
     var sellosParte=vu?null:base*SELLOS/2;
@@ -257,18 +252,18 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
       fila('Escribano',String(esc*100).replace('.',',')+'% + IVA',honEsc,tc)+
       fila('Registro Inmobiliario','0,3% de inscripción',reg,tc)+
-      fila('Inmobiliaria',String(inm*100).replace('.',',')+'% del precio',honInmC,tc)+
+      fila('Honorarios ONE Propiedades','3% del precio',honInmC,tc)+
       fila('Total comprador',pct(totC,P)+' del precio',totC,tc,'total');
     $('venta').innerHTML=
       fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
-      fila('Inmobiliaria',String(inm*100).replace('.',',')+'% del precio',honInmV,tc)+
+      fila('Honorarios ONE Propiedades','3% del precio',honInmV,tc)+
       fila('Total vendedor',pct(totV,P)+' del precio',totV,tc,'total')+
       '<p class="hint" style="margin-top:10px">Además, el vendedor paga los certificados y gastos previos que liquide el escribano.</p>';
     $('outUsd').textContent=usd(totC);
     $('outArs').textContent=ars(totC*tc)+' · '+pct(totC,P)+' del precio';
     $('outTotal').textContent='Para comprar necesitás '+usd(P+totC)+' en total.';
   }
-  ['precio','tc','catastral','esc','inm'].forEach(function(id){$(id).addEventListener('input',render)});
+  ['precio','tc','catastral','esc'].forEach(function(id){$(id).addEventListener('input',render)});
   ['precio','catastral'].forEach(function(id){$(id).addEventListener('blur',function(){var n=num(this.value);if(n>0)this.value=nf.format(n)})});
   document.querySelectorAll('[data-vu]').forEach(function(b){b.addEventListener('click',function(){
     vu=this.dataset.vu==='si';
