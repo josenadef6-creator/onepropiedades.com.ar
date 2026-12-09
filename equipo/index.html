@@ -149,6 +149,13 @@
 
   <div class="lista" id="lista"></div>
 
+  <section class="valuo" id="suscriptores" hidden>
+    <h1>Informe semanal</h1>
+    <p class="sub">Mails que se suscribieron en la web y en Valuo. Descargá la lista para cargarla en el servicio de envío de mails.</p>
+    <div class="resumen" id="s-res"></div>
+    <p class="acciones"><button class="btn solido" type="button" id="s-csv">Descargar lista (CSV)</button></p>
+  </section>
+
   <section class="valuo" id="alertas" hidden>
     <h1>Alertas de búsqueda</h1>
     <p class="sub">Personas que guardaron su búsqueda en la web ("Avisame cuando entre algo así"). Cuando se publica una propiedad que coincide, aparece acá para avisarle por WhatsApp.</p>
@@ -205,6 +212,7 @@
       DATOS = d; pintar();
       api("GET", "/api/valuo").then(pintarValuo).catch(function () {});
       cargarAlertas();
+      cargarSuscriptores();
       if (d.llave_resumen) { $("llave").innerHTML = "Llave del reporte semanal automático (solo lectura, no compartir fuera de ONE): <code>" + esc(d.llave_resumen) + "</code>"; $("llave").hidden = false; }
     });
   }
@@ -289,6 +297,23 @@
     $("v-noesta").innerHTML = ne.length ? ne.map(function (x) { return "<li><span>" + esc(x.texto) + " <small>· usaron " + esc(String(x.lugar || "").split(" (")[0]) + " · " + esc(x.ultima) + "</small></span><b>" + n(x.n) + "</b></li>"; }).join("") : '<li><small>Nadie buscó un barrio que no esté. Bien.</small></li>';
     $("valuo").hidden = false;
   }
+
+  // ---------- informe semanal: suscriptores ----------
+  function cargarSuscriptores() {
+    api("GET", "/api/suscripcion").then(function (d) {
+      var web = (d.ultimos || []).filter(function (x) { return x.origen === "web"; }).length;
+      $("s-res").innerHTML = '<div class="res top1"><small>Suscriptores</small><b>' + n(d.total || 0) + '</b></div>' +
+        '<div class="res"><small>Último</small><b>' + esc((d.ultimos && d.ultimos[0] && d.ultimos[0].fecha) || "—") + '</b></div>';
+      $("suscriptores").hidden = false;
+    }).catch(function () {});
+  }
+  $("s-csv").addEventListener("click", function () {
+    fetch("/api/suscripcion?formato=csv", { cache: "no-store", headers: { "x-clave": clave } }).then(function (r) {
+      if (!r.ok) throw new Error("No se pudo descargar."); return r.blob();
+    }).then(function (b) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "suscriptores-one.csv"; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function (er) { avisar(er.message); });
+  });
 
   // ---------- alertas de búsqueda ----------
   var ALERTAS = [];

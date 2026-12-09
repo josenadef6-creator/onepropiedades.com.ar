@@ -252,6 +252,22 @@
   .mstep p{font-size:13px;color:#4d6f6b;line-height:1.5}
   .mfuentes{margin-top:14px;font-size:12px;color:#5f7f7b;line-height:1.5}
   .faqT{margin-top:24px}
+  .src.fiscal{margin-top:6px}
+  .src.fiscal a{color:var(--teal2);font-weight:600}
+  .sus-v{background:var(--ink);color:var(--cream);padding:44px 20px}
+  .sus-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+  .sus-eb{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin:0 0 6px}
+  .sus-v h2{color:var(--cream);margin:0 0 8px;font-size:clamp(20px,2.4vw,26px);line-height:1.2}
+  .sus-sub{color:#cfe3de;margin:0;font-size:14px}
+  .sus-form{display:flex;flex-wrap:wrap;gap:10px}
+  .sus-form input[type=email]{flex:1 1 200px;font:inherit;font-size:15px;border:0;border-radius:12px;padding:13px 14px;color:var(--ink)}
+  .sus-form button{border:0;border-radius:12px;padding:13px 18px;background:var(--emerald);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  .sus-form button:disabled{opacity:.6}
+  .sus-msg{flex-basis:100%;margin:0;font-size:13px;color:var(--mint);min-height:1.1em}
+  .sus-legal{flex-basis:100%;margin:0;font-size:11.5px;color:#a9c9c3}
+  .sus-trampa{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:760px){ .sus-in{grid-template-columns:1fr} }
   .faq{margin-top:10px}
   .faq details{border-bottom:1px solid #e3ebe8;padding:12px 0}
   .faq summary{cursor:pointer;font-weight:600;color:#123F3F;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px}
@@ -964,10 +980,30 @@
       <details><summary>¿Cuál es la diferencia entre valor y precio?</summary><p>El precio es lo que pide el vendedor en el aviso. El valor es lo que el mercado efectivamente paga. Las operaciones suelen cerrarse por debajo del precio publicado; por eso en ONE contrastamos los avisos con valores de cierre reales.</p></details>
       <details><summary>¿Por qué hay un margen de error?</summary><p>Porque ninguna herramienta online puede ver la propiedad. El margen refleja cuánta información cargaste y cuántos datos de mercado hay para tu zona: cuantos más datos, más chico el margen.</p></details>
       <details><summary>¿Por qué el terreno vale distinto en cada country?</summary><p>Ubicación, servicios, seguridad, amenities y demanda hacen que el m² de terreno cambie mucho entre barrios privados, incluso dentro de la misma zona. Por eso el mapa muestra el valor de cada country por separado.</p></details>
+      <details><summary>¿Es lo mismo que el valor del OMITUC?</summary><p>No. Valuo estima el valor de mercado: lo que se pide y se paga hoy por una propiedad como la tuya. El OMITUC es el Observatorio del Mercado Inmobiliario de Tucumán, que depende de la Dirección General de Catastro y fija el valor catastral de cada inmueble, que se usa para los impuestos y en la escritura. Los dos valores pueden ser distintos; si tenés que escriturar, consultanos y te ayudamos a verlo.</p></details>
       <details><summary>¿Cada cuánto se actualizan los valores?</summary><p>Los valores se revisan periódicamente con nuevos avisos y con las operaciones cerradas por ONE. La fecha de los datos figura en cada ficha y en el informe.</p></details>
     </div>
   </div>
 </section>
+
+<section class="sus-v" id="informe" aria-labelledby="sus-tit">
+  <div class="sus-in">
+    <div>
+      <p class="sus-eb">Informe semanal · gratis</p>
+      <h2 id="sus-tit">El mercado inmobiliario de Tucumán, cada semana en tu mail</h2>
+      <p class="sus-sub">Cómo se mueve el m² en cada country, las propiedades nuevas y lo que conviene saber para comprar o vender.</p>
+    </div>
+    <form class="sus-form" data-origen="valuo" novalidate>
+      <label class="sr" for="sus-mail">Tu mail</label>
+      <input id="sus-mail" name="email" type="email" autocomplete="email" placeholder="tu@mail.com" required>
+      <input class="sus-trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">Suscribirme</button>
+      <p class="sus-msg" role="status"></p>
+      <p class="sus-legal">Un mail por semana. Te das de baja cuando quieras desde el mismo mail.</p>
+    </form>
+  </div>
+</section>
+<script src="../suscripcion-form.js" defer></script>
 
 <footer>
   <div class="fb">ONE PROPIEDADES</div>
@@ -1552,7 +1588,7 @@ function renderMkt(valor,cub){
       const d=(valor/cub)/v-1;
       h+=`<div class="mrow"><span>Casas publicadas en la zona</span><b>${usd(v)}/m² construido</b></div><div class="mrow"><span>Tu estimación vs. publicadas</span><b class="${d>=0?'up':'down'}">${d>=0?'+':''}${Math.round(d*100)}%</b></div>`;
     }
-    h+=`<div class="src">Terrenos: Mercado Libre, ZonaProp y Facebook Marketplace${ULT?' · relevamiento de '+mesTxt(ULT):''}${c?' y cierres verificados por ONE':''}. Avisos: valor de oferta, no de cierre.</div>`;
+    h+=`<div class="src">Terrenos: Mercado Libre, ZonaProp y Facebook Marketplace${ULT?' · relevamiento de '+mesTxt(ULT):''}${c?' y cierres verificados por ONE':''}. Avisos: valor de oferta, no de cierre.</div><div class="src fiscal">Este es un valor de mercado. En la escritura también cuenta el valor catastral que fija Catastro (OMITUC), que puede ser distinto. <a href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20consultar%20por%20el%20valor%20catastral%20de%20mi%20propiedad" target="_blank" rel="noopener">Consultanos</a>.</div>`;
     box.innerHTML=h; return;
   }
   if(!v || z.fuente!=='avisos'){

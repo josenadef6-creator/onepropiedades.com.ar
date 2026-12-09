@@ -1,0 +1,66 @@
+<!--
+  ONE Propiedades · Informe semanal del mercado inmobiliario de Tucumán (plantilla de mail).
+  Se copia en el servicio de envío (Brevo / Mailchimp / Resend) y cada semana se completan los [CORCHETES].
+  Regla: un solo dato de mercado por semana, verificado en Valuo; 2 a 4 propiedades nuevas de ONE.
+  {{ unsubscribe }} lo reemplaza el servicio de envío por el link de baja.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe semanal · ONE Propiedades</title></head>
+<body style="margin:0;background:#F7F2E8;font-family:Arial,Helvetica,sans-serif;color:#123F3F">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F2E8"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden">
+
+  <tr><td style="background:#123F3F;padding:22px 28px">
+    <div style="font-size:12px;letter-spacing:3px;font-weight:bold;color:#F7F2E8">ONE PROPIEDADES</div>
+    <div style="font-size:11px;letter-spacing:2px;color:#79C1B8;margin-top:4px">INFORME SEMANAL · [FECHA]</div>
+  </td></tr>
+
+  <tr><td style="padding:26px 28px 6px">
+    <h1 style="margin:0 0 10px;font-size:22px;line-height:1.25">[TÍTULO DE LA SEMANA · ej.: El m² en Alto Verde se mantiene estable]</h1>
+    <p style="margin:0;font-size:15px;line-height:1.55;color:#3d5c5a">[DATO DE MERCADO · un párrafo corto con el número de Valuo: zona, USD/m² mediano, cantidad de avisos y cómo cambió contra el mes anterior.]</p>
+  </td></tr>
+
+  <tr><td style="padding:14px 28px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef5f2;border-radius:12px"><tr><td style="padding:16px 18px">
+      <div style="font-size:11px;letter-spacing:2px;font-weight:bold;color:#1A6B6B">EL NÚMERO DE LA SEMANA</div>
+      <div style="font-size:30px;font-weight:bold;margin:4px 0">[USD XX/m²]</div>
+      <div style="font-size:13px;color:#3d5c5a">[Zona · tipo de propiedad · fuente: relevamiento Valuo de MES]</div>
+    </td></tr></table>
+  </td></tr>
+
+  <tr><td style="padding:14px 28px 4px">
+    <div style="font-size:11px;letter-spacing:2px;font-weight:bold;color:#1A6B6B">NUEVAS EN ONE</div>
+  </td></tr>
+  <!-- Repetir este bloque por cada propiedad nueva (2 a 4) -->
+  <tr><td style="padding:8px 28px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9e6e2;border-radius:12px;overflow:hidden"><tr>
+      <td width="160" style="width:160px"><img src="[FOTO_URL]" width="160" alt="[TÍTULO]" style="display:block;width:160px;height:120px;object-fit:cover"></td>
+      <td style="padding:12px 14px;vertical-align:top">
+        <div style="font-size:15px;font-weight:bold">[TÍTULO]</div>
+        <div style="font-size:13px;color:#3d5c5a;margin:4px 0 8px">[ZONA] · [M²] m² · [DORMITORIOS]</div>
+        <div style="font-size:16px;font-weight:bold;color:#1A6B6B">[PRECIO]</div>
+        <a href="https://onepropiedades.com.ar/[LINK]" style="font-size:13px;color:#1A6B6B">Ver propiedad →</a>
+      </td>
+    </tr></table>
+  </td></tr>
+  <!-- fin bloque propiedad -->
+
+  <tr><td style="padding:18px 28px 6px" align="center">
+    <a href="https://onepropiedades.com.ar/valuo/" style="display:inline-block;background:#44A690;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:12px">Tasá tu propiedad gratis en Valuo</a>
+  </td></tr>
+
+  <tr><td style="padding:16px 28px 4px">
+    <p style="margin:0;font-size:12.5px;line-height:1.5;color:#5c7774">Los valores de este informe son de mercado (precio de oferta en portales y cierres verificados por ONE). Para la escritura también cuenta el valor catastral que fija Catastro a través del OMITUC, que puede ser distinto. Si vas a escriturar, consultanos y te lo explicamos.</p>
+  </td></tr>
+
+  <tr><td style="padding:20px 28px 24px;border-top:1px solid #e3ebe8">
+    <p style="margin:0 0 6px;font-size:13px;color:#123F3F"><b>José Ignacio Nadef</b> · Corredor Inmobiliario, Matr. C.I. 0432</p>
+    <p style="margin:0 0 10px;font-size:12px;color:#5c7774">ONE Propiedades · Yerba Buena, Tucumán · <a href="https://wa.me/5493816363940" style="color:#1A6B6B">381-6363940</a> · <a href="https://onepropiedades.com.ar" style="color:#1A6B6B">onepropiedades.com.ar</a></p>
+    <p style="margin:0;font-size:11px;color:#8aa29f">Recibís este mail porque te suscribiste en onepropiedades.com.ar. <a href="{{ unsubscribe }}" style="color:#8aa29f">Darme de baja</a></p>
+  </td></tr>
+
+</table>
+</td></tr></table>
+</body>
+</html>
