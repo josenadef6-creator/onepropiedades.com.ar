@@ -487,9 +487,12 @@
   .her:hover{border-color:var(--accent)}
   .her b{font-size:1.02rem;color:var(--accent)}
   .her span{font-size:.88rem;color:var(--text-soft)}
-  footer .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:16px}
-  footer .foot-links a{color:var(--cream);font-size:.85rem;text-decoration:none;opacity:.85}
-  footer .foot-links a:hover{opacity:1;text-decoration:underline}
+  footer .foot-grupos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:760px;margin:26px auto 0;padding-top:22px;border-top:1px solid rgba(247,242,232,.15);text-align:left}
+  footer .foot-grupos div{display:grid;gap:7px;align-content:start}
+  footer .foot-grupos p{margin:0 0 2px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+  footer .foot-grupos a,footer .foot-grupos span{color:var(--cream);font-size:.86rem;text-decoration:none;opacity:.85}
+  footer .foot-grupos a:hover{opacity:1;text-decoration:underline}
+  @media (max-width:560px){ footer .foot-grupos{grid-template-columns:1fr 1fr} footer .foot-grupos div:last-child{grid-column:1/-1} }
 
   /* ---------- publicá gratis ---------- */
   .publicar-banda{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px 22px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
@@ -683,6 +686,71 @@
   </div>
 </section>
 
+<section id="propiedades">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">En venta</p>
+        <h2>Propiedades seleccionadas</h2>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20ver%20propiedades" target="_blank" rel="noopener">Consultar disponibilidad</a>
+    </div>
+    <div class="catalogo-barra">
+      <p class="resultado" id="resultado" aria-live="polite"></p>
+      <div class="barra-der">
+        <button class="chip" type="button" id="ver-favs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>Favoritos <span id="n-favs">0</span></button>
+        <button class="chip chip-alerta" type="button" id="alerta-abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zm0 18a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 21z"/></svg>Avisame<span class="largo"> cuando entre algo así</span></button>
+        <button class="chip" type="button" data-vista="lista" aria-pressed="true">Lista</button>
+        <button class="chip" type="button" data-vista="mapa" aria-pressed="false">Mapa</button>
+      </div>
+    </div>
+    <div class="props" id="props">
+[[TARJETAS]]    </div>
+    <div class="sin-resultados" id="sin-resultados" hidden>
+      <p id="sin-texto">No tenemos propiedades publicadas con esa búsqueda. Dejanos tu WhatsApp y te avisamos cuando entre algo así.</p>
+      <button class="btn btn-solid" type="button" id="sin-alerta">Avisame cuando entre</button>
+      <a class="sin-wa" id="sin-wa" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20estoy%20buscando%20una%20propiedad" target="_blank" rel="noopener">o contanos por WhatsApp qué buscás</a>
+    </div>
+    <div id="mapa-caja" hidden>
+      <div class="mapa" id="mapa" role="region" aria-label="Mapa de propiedades"></div>
+      <p class="mapa-nota">Los puntos claros marcan la zona aproximada de la propiedad. La ubicación exacta te la pasamos por WhatsApp.</p>
+    </div>
+    <div class="publicar-banda">
+      <div>
+        <h3>¿Vendés o alquilás tu propiedad?</h3>
+        <p>Publicala gratis en ONE, junto a nuestras propiedades. Sin exclusividad.</p>
+      </div>
+      <a class="btn btn-solid" href="/publicar/">Publicar gratis</a>
+    </div>
+  </div>
+</section>
+
+<section class="zonas" id="zonas">
+  <div class="wrap">
+    <p class="eyebrow">Explorá por zona</p>
+    <h2 style="font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;margin-top:12px">Propiedades en tu zona</h2>
+    <div class="zonas-grid">
+[[ZONAS]]    </div>
+  </div>
+</section>
+
+
+<div class="cmp-barra" id="cmp-barra" hidden>
+  <span id="cmp-texto">Comparar</span>
+  <button class="btn btn-solid" type="button" id="cmp-ver">Ver comparación</button>
+  <button class="cerrar-x" type="button" id="cmp-limpiar" aria-label="Quitar todas de la comparación">×</button>
+</div>
+<div class="modal" id="cmp-modal" role="dialog" aria-modal="true" aria-labelledby="cmp-titulo" hidden>
+  <div class="modal-caja">
+    <div class="modal-top">
+      <h2 id="cmp-titulo">Comparar propiedades</h2>
+      <button type="button" id="cmp-cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-cuerpo" id="cmp-cuerpo"></div>
+  </div>
+</div>
+
+
 <section id="tasacion">
   <div class="wrap">
     <div class="servicios-top">
@@ -767,71 +835,6 @@
     <small>ONE Propiedades</small>
   </div>
 </section>
-
-<section id="propiedades">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">En venta</p>
-        <h2>Propiedades seleccionadas</h2>
-      </div>
-      <a class="btn btn-ghost btn-sm" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20ver%20propiedades" target="_blank" rel="noopener">Consultar disponibilidad</a>
-    </div>
-    <div class="catalogo-barra">
-      <p class="resultado" id="resultado" aria-live="polite"></p>
-      <div class="barra-der">
-        <button class="chip" type="button" id="ver-favs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>Favoritos <span id="n-favs">0</span></button>
-        <button class="chip chip-alerta" type="button" id="alerta-abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 15.4A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zm0 18a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 21z"/></svg>Avisame<span class="largo"> cuando entre algo así</span></button>
-        <button class="chip" type="button" data-vista="lista" aria-pressed="true">Lista</button>
-        <button class="chip" type="button" data-vista="mapa" aria-pressed="false">Mapa</button>
-      </div>
-    </div>
-    <div class="props" id="props">
-[[TARJETAS]]    </div>
-    <div class="sin-resultados" id="sin-resultados" hidden>
-      <p id="sin-texto">No tenemos propiedades publicadas con esa búsqueda. Dejanos tu WhatsApp y te avisamos cuando entre algo así.</p>
-      <button class="btn btn-solid" type="button" id="sin-alerta">Avisame cuando entre</button>
-      <a class="sin-wa" id="sin-wa" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20estoy%20buscando%20una%20propiedad" target="_blank" rel="noopener">o contanos por WhatsApp qué buscás</a>
-    </div>
-    <div id="mapa-caja" hidden>
-      <div class="mapa" id="mapa" role="region" aria-label="Mapa de propiedades"></div>
-      <p class="mapa-nota">Los puntos claros marcan la zona aproximada de la propiedad. La ubicación exacta te la pasamos por WhatsApp.</p>
-    </div>
-    <div class="publicar-banda">
-      <div>
-        <h3>¿Vendés o alquilás tu propiedad?</h3>
-        <p>Publicala gratis en ONE, junto a nuestras propiedades. Sin exclusividad.</p>
-      </div>
-      <a class="btn btn-solid" href="/publicar/">Publicar gratis</a>
-    </div>
-  </div>
-</section>
-
-<section class="zonas" id="zonas">
-  <div class="wrap">
-    <p class="eyebrow">Explorá por zona</p>
-    <h2 style="font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;margin-top:12px">Propiedades en tu zona</h2>
-    <div class="zonas-grid">
-[[ZONAS]]    </div>
-  </div>
-</section>
-
-
-<div class="cmp-barra" id="cmp-barra" hidden>
-  <span id="cmp-texto">Comparar</span>
-  <button class="btn btn-solid" type="button" id="cmp-ver">Ver comparación</button>
-  <button class="cerrar-x" type="button" id="cmp-limpiar" aria-label="Quitar todas de la comparación">×</button>
-</div>
-<div class="modal" id="cmp-modal" role="dialog" aria-modal="true" aria-labelledby="cmp-titulo" hidden>
-  <div class="modal-caja">
-    <div class="modal-top">
-      <h2 id="cmp-titulo">Comparar propiedades</h2>
-      <button type="button" id="cmp-cerrar" aria-label="Cerrar">×</button>
-    </div>
-    <div class="modal-cuerpo" id="cmp-cuerpo"></div>
-  </div>
-</div>
-
 
 <section class="porque" id="nosotros">
   <div class="wrap">
@@ -969,8 +972,10 @@ var PROPS = [[DATOS_JSON]];
     <img class="foot-logo" src="logo-cream.png" alt="ONE Propiedades">
     <p class="firma">José Ignacio Nadef</p>
     <p class="cred">Corredor Inmobiliario · Matr. C.I. 0432 · 381-6363940 · onepropiedades.com.ar</p>
-    <nav class="foot-links" aria-label="Más de ONE">
-      <a href="#propiedades">Propiedades</a> <a href="#tasacion">Tasación</a> <a href="#nosotros">Nosotros</a> <a href="#herramientas">Herramientas</a> <a href="#contacto">Contacto</a>
+    <nav class="foot-grupos" aria-label="Más de ONE">
+      <div><p>ONE</p><a href="#propiedades">Propiedades</a><a href="#tasacion">Tasación</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></div>
+      <div><p>Herramientas</p><a href="/valuo/">Valuo</a><a href="/publicar/">Publicá gratis</a><a href="/calculadora/">Tu cuota</a><a href="/rentabilidad/">Rentabilidad</a><a href="/alquileres/">Actualizá tu alquiler</a></div>
+      <div><p>Contacto</p><a href="https://wa.me/5493816363940" target="_blank" rel="noopener">WhatsApp 381-6363940</a><a href="#informe">Informe semanal</a><span>Yerba Buena, Tucumán</span></div>
     </nav>
     <p class="legal">ONE Propiedades · Yerba Buena, Tucumán, Argentina</p>
   </div>
