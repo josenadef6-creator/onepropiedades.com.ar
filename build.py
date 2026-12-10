@@ -398,9 +398,10 @@ def bloque_cuota(p):
                str(CUOTA_TNA).replace(".", ","), p["precio_usd"]))
 
 
-# Gastos del comprador para escriturar (mismos supuestos que /gastos/, sin exención de vivienda única):
-# sellos 1% (su mitad del 2%), escribano 2% + IVA, Registro Inmobiliario 0,3% y honorarios de ONE 3%.
-GASTOS_COMPRADOR = 0.01 + 0.02 * 1.21 + 0.003 + 0.03
+# Gastos de escritura del comprador (mismos supuestos que /gastos/, sin exención de vivienda única):
+# sellos 1% (su mitad del 2%), escribano 1,5% + IVA y Registro Inmobiliario 0,3%.
+# Los honorarios inmobiliarios no forman parte de la escritura y no se suman acá.
+GASTOS_COMPRADOR = 0.01 + 0.015 * 1.21 + 0.003
 
 
 def bloque_gastos(p):
@@ -408,9 +409,9 @@ def bloque_gastos(p):
     if not (p["precio_usd"] and p["operacion"] == "venta" and p["estado"] == "disponible"):
         return ""
     gastos = p["precio_usd"] * GASTOS_COMPRADOR
-    return ('<div class="cuota-est"><p><span>Gastos para escriturar</span><b>US$ %s</b></p>'
-            '<p class="cuota-nota">Estimación para el comprador: sellos, escribano, Registro Inmobiliario '
-            'y honorarios de ONE (%s%% del precio). <a href="/gastos/?precio=%d">Ver el detalle</a></p></div>\n'
+    return ('<div class="cuota-est"><p><span>Gastos de escritura</span><b>US$ %s</b></p>'
+            '<p class="cuota-nota">Estimación para el comprador: sellos, escribano y Registro Inmobiliario '
+            '(%s%% del precio). Los honorarios inmobiliarios van aparte. <a href="/gastos/?precio=%d">Ver el detalle</a></p></div>\n'
             % (fmt_num(int(round(gastos))), ("%.1f" % (GASTOS_COMPRADOR * 100)).replace(".", ","), p["precio_usd"]))
 
 

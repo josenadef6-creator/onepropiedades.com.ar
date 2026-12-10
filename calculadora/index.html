@@ -217,7 +217,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
           <div class="fact"><dt>Crédito<small id="limite"></small></dt><dd id="cCredit">—</dd></div>
           <div class="fact"><dt>Cuota por mes</dt><dd id="cCuota">—</dd></div>
           <div class="fact"><dt>Anticipo</dt><dd id="cDown">—</dd></div>
-          <div class="fact"><dt>Gastos de escritura<small>Vivienda única con crédito: sin sellos y con 50% menos de escribano. Incluye los honorarios de ONE. <a id="cGastosLink" href="/gastos/">Ver detalle</a></small></dt><dd id="cGastos">—</dd></div>
+          <div class="fact"><dt>Gastos de escritura<small>Sellos sobre la parte que no cubre el crédito, escribano, Registro y honorarios de ONE. Si la vivienda es categoría C o D de Catastro, no paga sellos. <a id="cGastosLink" href="/gastos/">Ver detalle</a></small></dt><dd id="cGastos">—</dd></div>
           <div class="fact"><dt>Ahorro que usás</dt><dd id="cAhorro">—</dd></div>
         </dl>
         <dl class="facts solo-cuota">
@@ -261,8 +261,10 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   var nf=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
   var nf2=new Intl.NumberFormat('es-AR',{maximumFractionDigits:2});
   var YEARS=[10,15,20,25,30], years=20, DASH='—', modo='cuota', rci=25;
-  // Gastos del comprador con vivienda única y crédito: escribano 2% con 50% de reducción + IVA, Registro 0,3%, ONE 3%; sellos exento.
-  var GASTOS=0.02*0.5*1.21+0.003+0.03;
+  // Gastos del comprador con crédito: escribano 1,5% + IVA, Registro 0,3% y honorarios de ONE 3% sobre el precio,
+  // más sellos (1% + 1%) sobre la parte que no cubre el crédito: es el caso de la vivienda única de categoría A o B
+  // (Código Tributario, art. 277 inc. 9). En categorías C y D no paga sellos: la estimación queda del lado seguro.
+  var GASTOS=0.015*1.21+0.003+0.03, SELLOS=0.02;
   function parseMoney(s){var n=parseFloat(String(s).replace(/[\s.$]/g,'').replace(',','.'));return isFinite(n)?n:NaN}
   function parseRate(s){var n=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN}
   // Sistema francés: cuota = P * i * (1+i)^n / ((1+i)^n - 1)
@@ -293,7 +295,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   }
   function maxPrecio(ing,ah,f,tna,tc,y){
     var lIng=pv(ing*rci/100/tc,tna,y);           // crédito que permite el ingreso
-    var pAh=ah/(1-f+GASTOS), pIng=(ah+lIng)/(1+GASTOS);  // límite por ahorro y por ingreso
+    var pAh=ah/((1-f)*(1+SELLOS)+GASTOS), pIng=(ah+lIng*(1+SELLOS))/(1+SELLOS+GASTOS);  // límite por ahorro y por ingreso
     var P=Math.max(0,Math.min(pAh,pIng));
     return {P:P, L:Math.min(lIng,f*P), porIngreso:pIng<pAh};
   }
@@ -308,7 +310,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       ['cCredit','cCuota','cDown','cGastos','cAhorro'].forEach(function(id){$(id).textContent=DASH}); $('limite').textContent='';
       $('rows').innerHTML=''; $('verProps').hidden=true; return;
     }
-    var r=maxPrecio(ing,ah,f,tna,tc,years), P=r.P, L=r.L, q=pmt(L,tna,years), g=P*GASTOS;
+    var r=maxPrecio(ing,ah,f,tna,tc,years), P=r.P, L=r.L, q=pmt(L,tna,years), g=P*GASTOS+SELLOS*Math.max(0,P-L);
     $('outArs').textContent=usd(P);
     $('outUsd').textContent='Crédito '+usd(L)+' · cuota '+ars(q*tc)+' por mes';
     $('cCredit').textContent=usd(L);
@@ -316,7 +318,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     $('cCuota').textContent=ars(q*tc)+' · '+usd(q);
     $('cDown').textContent=usd(P-L);
     $('cGastos').textContent=usd(g);
-    $('cGastosLink').href='/gastos/?precio='+Math.round(P)+'&vu=1&cr=1';
+    $('cGastosLink').href='/gastos/?precio='+Math.round(P)+'&vu=1&cr=1&credito='+Math.round(L);
     $('cAhorro').textContent=usd(P-L+g);
     $('rows').innerHTML=YEARS.map(function(y){var x=maxPrecio(ing,ah,f,tna,tc,y);return '<tr'+(y===years?' class="on"':'')+'><th scope="row">'+y+' años</th><td>'+usd(x.P)+'</td><td>'+usd(x.L)+'</td></tr>'}).join('');
     var tope=Math.floor(P/1000)*1000;

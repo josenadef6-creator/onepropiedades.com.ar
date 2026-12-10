@@ -162,7 +162,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 <main class="wrap">
   <div class="g2">
     <section class="result" aria-live="polite">
-      <p class="result-label">Gastos del comprador</p>
+      <p class="result-label">Gastos de escritura del comprador</p>
       <p class="result-ars" id="outUsd">—</p>
       <p class="result-usd" id="outArs">—</p>
       <p class="result-sub" id="outTotal"></p>
@@ -176,7 +176,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       <div class="field">
         <label for="tc">Dólar para pasar a pesos</label>
         <div class="affix"><span>$</span><input id="tc" type="text" inputmode="decimal" autocomplete="off" value="1.450"></div>
-        <p class="hint">Valor de ejemplo. Poné la cotización del día.</p>
+        <p class="hint" id="tcHint">Valor de ejemplo. Poné la cotización del día.</p>
       </div>
       <div class="field">
         <label for="catastral">Valor catastral (opcional)</label>
@@ -189,12 +189,16 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
           <button type="button" class="chip" data-vu="no" aria-pressed="true">No</button>
           <button type="button" class="chip" data-vu="si" aria-pressed="false">Sí, va a vivir ahí</button>
         </div>
-        <p class="hint">La vivienda familiar, única y de ocupación permanente está exenta de sellos, presentando el Informe Nº 4 "No es titular dominial".</p>
+        <p class="hint">La vivienda familiar, única y de ocupación permanente está exenta de sellos. El comprador acredita que no tiene otra vivienda con el Informe Nº 4 "No es titular dominial".</p>
       </div>
-      <div class="field">
-        <label for="esc">Honorarios del escribano</label>
-        <div class="affix"><input id="esc" type="text" inputmode="decimal" autocomplete="off" value="2"><span>% + IVA</span></div>
-        <p class="hint">Se pactan libremente con el escribano. El Colegio de Escribanos publica aranceles sugeridos y en el mercado suelen estar entre el 1% y el 2% más IVA. Cambialo si ya tenés el presupuesto.</p>
+      <div class="field" id="catField" hidden>
+        <span class="lbl" id="catLbl">Categoría de la vivienda en Catastro</span>
+        <div class="chips" role="group" aria-labelledby="catLbl">
+          <button type="button" class="chip" data-cat="cd" aria-pressed="false">C o D</button>
+          <button type="button" class="chip" data-cat="ab" aria-pressed="false">A o B</button>
+          <button type="button" class="chip" data-cat="ns" aria-pressed="true">No sé</button>
+        </div>
+        <p class="hint">En las categorías A y B, la exención solo alcanza a la parte que se paga con crédito bancario. La categoría figura en la valuación de Catastro y la confirma el escribano. Si no la sabés, calculamos como A o B.</p>
       </div>
       <div class="field">
         <span class="lbl" id="crLbl">¿Compra con crédito hipotecario?</span>
@@ -202,9 +206,17 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
           <button type="button" class="chip" data-cr="no" aria-pressed="true">No</button>
           <button type="button" class="chip" data-cr="si" aria-pressed="false">Sí, con crédito</button>
         </div>
-        <p class="hint">Si es su única vivienda y la financia con un banco, el arancel del escribano tiene una reducción del 50%. El banco suma sus propios gastos (tasación y escritura de hipoteca).</p>
+        <p class="hint">El banco suma sus propios gastos (tasación y escritura de hipoteca).</p>
       </div>
-      <p class="hint">Honorarios de ONE Propiedades: 3% del precio para el comprador y 3% para el vendedor.</p>
+      <div class="field" id="credField" hidden>
+        <label for="cred">Monto del crédito</label>
+        <div class="affix"><span>USD</span><input id="cred" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 80.000"></div>
+      </div>
+      <div class="field">
+        <label for="esc">Honorarios del escribano</label>
+        <div class="affix"><input id="esc" type="text" inputmode="decimal" autocomplete="off" value="1,5"><span>% + IVA</span></div>
+        <p class="hint">Se pactan libremente con el escribano y suelen estar entre el 1% y el 2% más IVA. El Colegio de Escribanos publica aranceles sugeridos, que cada escribanía exhibe. Cambialo si ya tenés el presupuesto.</p>
+      </div>
     </section>
 
     <div class="der">
@@ -223,7 +235,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     </div>
   </div>
   <p class="note">Estimación orientativa. El monto final lo fija el escribano en su presupuesto.</p>
-  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la vivienda familiar, única y de ocupación permanente (Ley Nº 9976 y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). El Impuesto de Sellos se reparte por mitades entre comprador y vendedor, como es costumbre; las partes pueden pactar otra cosa. Vendedor: el Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743, y desde el 1/1/2026 la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). No alcanza a empresas ni a quienes venden en forma habitual. Escribano: los honorarios se pactan libremente y el Colegio de Escribanos de Tucumán publica aranceles sugeridos, que cada escribanía debe exhibir; la compra o hipoteca de la vivienda propia y única financiada por instituciones de crédito tiene una reducción del 50%; en la compraventa de contado el escribano lo elige el comprador, y si hay saldo de precio, el vendedor (<a href="https://sitio.colesctuc.com/ley-notarial" target="_blank" rel="noopener">Ley Notarial Nº 5732</a>, arts. 19, 221, 222 y 223).</p>
+  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la adquisición de la vivienda familiar, única y de ocupación permanente, que en las categorías A y B del tipo Vivienda del Manual de Valuaciones solo procede si se compra con préstamo bancario y hasta su monto (Código Tributario, art. 277 inc. 9, según Ley Nº 9976, y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). Las partes responden en forma solidaria por el Impuesto de Sellos y, salvo prueba en contrario, lo soportan por partes iguales (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario, art. 243</a>); pueden pactar otro reparto. Vendedor: el Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743, y desde el 1/1/2026 la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). No alcanza a empresas ni a quienes venden en forma habitual. Escribano: los honorarios se pactan libremente y el Colegio de Escribanos de Tucumán publica aranceles sugeridos, que cada escribanía debe exhibir; cuando no hay acuerdo y los fija un juez, la ley prevé una reducción del 50% para la compra o hipoteca de la vivienda propia y única financiada por instituciones de crédito; en la compraventa de contado el escribano lo elige el comprador (<a href="https://sitio.colesctuc.com/ley-notarial" target="_blank" rel="noopener">Ley Notarial Nº 5732</a>, arts. 19, 221, 222 y 223). Los honorarios inmobiliarios no forman parte de la escritura: se muestran aparte.</p>
 </main>
 
 <footer>
@@ -239,7 +251,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 (function(){
   var $=function(id){return document.getElementById(id)};
   var nf=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
-  var SELLOS=0.02, REGISTRO=0.003, IVA=0.21, vu=false, cr=false;
+  var SELLOS=0.02, REGISTRO=0.003, IVA=0.21, INM=0.03, vu=false, cr=false, cat='ns', tcEditado=false;
   function num(s){var n=parseFloat(String(s||'').replace(/[\s.$]/g,'').replace(',','.'));return isFinite(n)?n:NaN}
   function usd(v){return 'US$ '+nf.format(Math.round(v))}
   function ars(v){return '$ '+nf.format(Math.round(v))}
@@ -248,35 +260,64 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     return '<div class="fact'+(cls?' '+cls:'')+'"><dt>'+dt+(sub?'<small>'+sub+'</small>':'')+'</dt><dd>'+(v===null?'Exento':usd(v)+'<small>'+ars(v*tc)+'</small>')+'</dd></div>';
   }
   function render(){
-    var P=num($('precio').value), tc=num($('tc').value), cat=num($('catastral').value), esc=num($('esc').value)/100, inm=0.03;
+    var P=num($('precio').value), tc=num($('tc').value), cat_v=num($('catastral').value), esc=num($('esc').value)/100, C=cr?num($('cred').value):0;
+    $('catField').hidden=!vu; $('credField').hidden=!cr;
     if(!(P>0)||!(tc>0)){ $('outUsd').textContent='—'; $('outArs').textContent='Cargá el precio y el dólar'; $('compra').innerHTML=$('venta').innerHTML=''; $('outTotal').textContent=''; return; }
     if(!(esc>=0)) esc=0;
-    var redEsc=vu&&cr; // Ley 5732, art. 223: 50% menos en la compra de vivienda única financiada con crédito
-    // Base de sellos (en dólares): el mayor entre el precio y el valor catastral menos 30%.
-    var baseCat=(cat>0)? cat*0.7/tc : 0, base=Math.max(P,baseCat);
-    var sellosParte=vu?null:base*SELLOS/2;
-    var honEsc=P*esc*(redEsc?0.5:1)*(1+IVA), reg=P*REGISTRO, honInmC=P*inm, honInmV=P*inm;
-    var totC=(sellosParte||0)+honEsc+reg+honInmC, totV=(sellosParte||0)+honInmV;
+    if(!(C>0)) C=0;
+    // Base de sellos (en dólares): el mayor entre el precio y el valor catastral menos 30% (Código Tributario, art. 247).
+    var baseCat=(cat_v>0)? cat_v*0.7/tc : 0, base=Math.max(P,baseCat);
+    // Vivienda única (art. 277 inc. 9): exenta. En categorías A y B, solo hasta el monto del crédito bancario.
+    var gravada=base, notaVU='';
+    if(vu){
+      if(cat==='cd'){ gravada=0; notaVU='exento por vivienda única'; }
+      else { gravada=Math.max(0,base-C); notaVU= C>0 ? 'exento hasta el monto del crédito (categoría A o B)' : 'en categoría A o B, sin crédito no hay exención'; }
+    }
+    var sellosParte= gravada>0 ? gravada*SELLOS/2 : null;
+    var honEsc=P*esc*(1+IVA), reg=P*REGISTRO, honInm=P*INM;
+    var escC=(sellosParte||0)+honEsc+reg, totV=(sellosParte||0)+honInm;
     var notaBase= baseCat>P ? 'sobre el valor catastral menos 30% ('+usd(baseCat)+')' : 'sobre el precio';
+    var subSellos;
+    if(sellosParte===null) subSellos=notaVU;
+    else if(vu&&cat!=='cd'&&C>0) subSellos='1% sobre la parte que no cubre el crédito (categoría A o B)';
+    else if(vu&&cat!=='cd') subSellos='1% '+notaBase+' · en categoría A o B, sin crédito no hay exención';
+    else subSellos='1% '+notaBase;
+    var filaSellos=fila('Impuesto de Sellos',subSellos,sellosParte,tc,sellosParte===null?'exento':'');
     $('compra').innerHTML=
-      fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
-      fila('Escribano',String(esc*100).replace('.',',')+'% + IVA'+(redEsc?' · 50% menos por vivienda única con crédito':''),honEsc,tc)+
+      filaSellos+
+      fila('Escribano',String(+(esc*100).toFixed(2)).replace('.',',')+'% + IVA',honEsc,tc)+
       fila('Registro Inmobiliario','0,3% de inscripción',reg,tc)+
-      fila('Honorarios ONE Propiedades','3% del precio',honInmC,tc)+
-      fila('Total comprador',pct(totC,P)+' del precio',totC,tc,'total')+
+      fila('Gastos de escritura',pct(escC,P)+' del precio',escC,tc,'total')+
+      fila('Honorarios inmobiliarios','3% del precio · no forman parte de la escritura',honInm,tc)+
+      fila('Total comprador',pct(escC+honInm,P)+' del precio',escC+honInm,tc,'total')+
       '<p class="hint" style="margin-top:10px">'+(cr?'Con crédito, el escribano lo suele designar el banco.':'Si pagás de contado, el escribano lo elegís vos.')+'</p>';
     $('venta').innerHTML=
-      fila('Impuesto de Sellos','1% '+notaBase+(vu?' · exento por vivienda única':''),sellosParte,tc,vu?'exento':'')+
-      fila('Honorarios ONE Propiedades','3% del precio',honInmV,tc)+
-      '<div class="fact exento"><dt>ITI y Ganancias (cedular)<small>No corresponden: ITI derogado y venta exenta para personas humanas</small></dt><dd>US$ 0</dd></div>'+
+      filaSellos+
+      '<div class="fact exento"><dt>ITI y Ganancias (cedular)<small>No corresponden a personas humanas que no venden en forma habitual</small></dt><dd>US$ 0</dd></div>'+
+      fila('Honorarios inmobiliarios','3% del precio',honInm,tc)+
       fila('Total vendedor',pct(totV,P)+' del precio',totV,tc,'total')+
       '<p class="hint" style="margin-top:10px">Además, el vendedor paga los certificados y gastos previos que liquide el escribano.</p>';
-    $('outUsd').textContent=usd(totC);
-    $('outArs').textContent=ars(totC*tc)+' · '+pct(totC,P)+' del precio';
-    $('outTotal').textContent='Para comprar necesitás '+usd(P+totC)+' en total.';
+    $('outUsd').textContent=usd(escC);
+    $('outArs').textContent=ars(escC*tc)+' · '+pct(escC,P)+' del precio';
+    $('outTotal').textContent='Con los honorarios inmobiliarios (3%), para comprar necesitás '+usd(P+escC+honInm)+' en total.';
   }
-  ['precio','tc','catastral','esc'].forEach(function(id){$(id).addEventListener('input',render)});
-  ['precio','catastral'].forEach(function(id){$(id).addEventListener('blur',function(){var n=num(this.value);if(n>0)this.value=nf.format(n)})});
+  ['precio','tc','catastral','esc','cred'].forEach(function(id){$(id).addEventListener('input',render)});
+  $('tc').addEventListener('input',function(){tcEditado=true});
+  ['precio','catastral','cred'].forEach(function(id){$(id).addEventListener('blur',function(){var n=num(this.value);if(n>0)this.value=nf.format(n)})});
+  document.querySelectorAll('[data-cat]').forEach(function(b){b.addEventListener('click',function(){
+    cat=this.dataset.cat;
+    document.querySelectorAll('[data-cat]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    render();
+  })});
+  // Dólar oficial del día (Banco Nación, venta). Si no responde, queda el valor de ejemplo.
+  try{
+    fetch('https://dolarapi.com/v1/dolares/oficial').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      var v=Number(d&&d.venta); if(!(v>0)||tcEditado) return;
+      $('tc').value=nf.format(v);
+      $('tcHint').textContent='Dólar oficial (Banco Nación, venta) de hoy. El escribano usa la cotización del día de la escritura.';
+      render();
+    }).catch(function(){});
+  }catch(e){}
   document.querySelectorAll('[data-vu]').forEach(function(b){b.addEventListener('click',function(){
     vu=this.dataset.vu==='si';
     document.querySelectorAll('[data-vu]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
@@ -290,7 +331,8 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   try{ var v=Number(new URLSearchParams(location.search).get('precio')); if(v>0) $('precio').value=nf.format(v); }catch(e){}
   try{ var q=new URLSearchParams(location.search);
     if(q.get('vu')==='1'){ var b1=document.querySelector('[data-vu="si"]'); if(b1) b1.click(); }
-    if(q.get('cr')==='1'){ var b2=document.querySelector('[data-cr="si"]'); if(b2) b2.click(); } }catch(e){}
+    if(q.get('cr')==='1'){ var b2=document.querySelector('[data-cr="si"]'); if(b2) b2.click(); }
+    var cq=Number(q.get('credito')); if(cq>0) $('cred').value=nf.format(cq); }catch(e){}
   render();
 })();
 </script>
