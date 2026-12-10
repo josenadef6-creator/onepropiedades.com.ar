@@ -140,6 +140,20 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   .g2 .der{grid-column:2;grid-row:2}
 }
 .result-sub{margin:8px 0 0;font-size:.82rem;color:rgba(247,242,232,.85)}
+
+/* ---------- fuentes oficiales ---------- */
+.fuentes-box{margin-top:20px}
+.verif{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:.84rem;font-weight:600;color:var(--accent)}
+.verif span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:.72rem}
+.flist{list-style:none;margin:0;padding:0;display:grid}
+.flist li{display:grid;gap:2px;padding-block:11px;border-top:1px solid var(--border)}
+.flist li:first-child{border-top:0;padding-top:0}
+.flist b{font-size:.9rem}
+.flist span{font-size:.82rem;color:var(--text-soft)}
+.flist a{margin-top:3px;font-size:.8rem;font-weight:600;color:var(--accent);text-decoration:none}
+.flist a:hover{text-decoration:underline}
+.flist a small{display:block;font-weight:500;color:var(--text-soft)}
+.aviso{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-soft)}
 </style>
 </head>
 <body>
@@ -234,8 +248,23 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       </section>
     </div>
   </div>
-  <p class="note">Estimación orientativa. El monto final lo fija el escribano en su presupuesto.</p>
-  <p class="fuentes">Normas usadas: Impuesto de Sellos del 2% sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13); base mínima del valor catastral reducido un 30%, salvo que el precio sea mayor (Código Tributario, art. 247, según Ley Nº 9976); exención para la adquisición de la vivienda familiar, única y de ocupación permanente, que en las categorías A y B del tipo Vivienda del Manual de Valuaciones solo procede si se compra con préstamo bancario y hasta su monto (Código Tributario, art. 277 inc. 9, según Ley Nº 9976, y <a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR 31/2026</a>); tasa del Registro Inmobiliario del 0,3% (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva, art. 25</a>). Las partes responden en forma solidaria por el Impuesto de Sellos y, salvo prueba en contrario, lo soportan por partes iguales (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario, art. 243</a>); pueden pactar otro reparto. Vendedor: el Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743, y desde el 1/1/2026 la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). No alcanza a empresas ni a quienes venden en forma habitual. Escribano: los honorarios se pactan libremente y el Colegio de Escribanos de Tucumán publica aranceles sugeridos, que cada escribanía debe exhibir; cuando no hay acuerdo y los fija un juez, la ley prevé una reducción del 50% para la compra o hipoteca de la vivienda propia y única financiada por instituciones de crédito; en la compraventa de contado el escribano lo elige el comprador (<a href="https://sitio.colesctuc.com/ley-notarial" target="_blank" rel="noopener">Ley Notarial Nº 5732</a>, arts. 19, 221, 222 y 223). Los honorarios inmobiliarios no forman parte de la escritura: se muestran aparte.</p>
+  <section class="panel fuentes-box" aria-label="Fuentes oficiales">
+    <p class="sec">Fuentes oficiales</p>
+    <p class="verif"><span aria-hidden="true">✓</span> Normativa verificada en fuentes oficiales el 10 de diciembre de 2026</p>
+    <ul class="flist">
+      <li><b>Impuesto de Sellos: 2%</b><span>Alícuota sobre los contratos de transferencia de dominio de inmuebles.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva Nº 8467, art. 13 (texto consolidado por Ley Nº 9999)<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Base imponible de sellos</b><span>Valor catastral vigente a la fecha del acto reducido en un 30%, o el precio pactado si es mayor.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 247 (según Ley Nº 9976, vigente desde el 12/05/2026)<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Reparto entre las partes</b><span>Las partes responden en forma solidaria y, salvo prueba en contrario, por partes iguales.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 243<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Exención por vivienda única</b><span>Adquisición de la vivienda familiar, única y de ocupación permanente. En categorías A y B, solo con préstamo bancario y hasta su monto.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 277 inc. 9 (según Ley Nº 9976)<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Requisitos de la exención</b><span>Informe Nº 4 “No es titular dominial” presentado ante el agente de percepción.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR Nº 31/2026 (BO 18/05/2026)<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Registro Inmobiliario: 0,3%</b><span>Tasa por la inscripción de actos que transmiten el dominio.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva Nº 8467, art. 25<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Valor catastral (OMITUC)</b><span>Valores determinados por el Observatorio del Mercado Inmobiliario de Tucumán.</span><a href="https://catastrotucuman.gov.ar/2025/12/01/omituc/" target="_blank" rel="noopener">Ley Nº 9857 y Decreto Nº 3275/3 (MEyP)<small>Dirección General de Catastro de Tucumán</small></a></li>
+      <li><b>Honorarios del escribano</b><span>Se pactan libremente; el Colegio publica aranceles sugeridos, de exhibición obligatoria.</span><a href="https://sitio.colesctuc.com/ley-notarial" target="_blank" rel="noopener">Ley Notarial Nº 5732, arts. 19, 221, 222 y 223<small>Colegio de Escribanos de Tucumán</small></a></li>
+      <li><b>ITI derogado</b><span>El Impuesto a la Transferencia de Inmuebles dejó de regir el 08/07/2024.</span><a href="https://servicioscf.afip.gob.ar/publico/sitio/contenido/novedad/ver.aspx?id=3808" target="_blank" rel="noopener">Ley Nº 27.743<small>ARCA (ex AFIP)</small></a></li>
+      <li><b>Ganancias (cedular) exento</b><span>Venta de inmuebles por personas humanas y sucesiones indivisas no habitualistas, desde el 01/01/2026.</span><a href="https://www.colegio-escribanos.org.ar/2026/03/06/ley-27-802-de-modernizacion-laboral-modificaciones-al-regimen-del-impuesto-cedular/" target="_blank" rel="noopener">Ley Nº 27.802, art. 192, y Decreto Nº 406/2026<small>Colegio de Escribanos de la Ciudad de Buenos Aires</small></a></li>
+    </ul>
+    <p class="aviso">Estimación orientativa: el monto final lo fija el escribano en su presupuesto. Los honorarios inmobiliarios no forman parte de la escritura y se muestran aparte. No reemplaza el asesoramiento del escribano interviniente.</p>
+  </section>
 </main>
 
 <footer>
