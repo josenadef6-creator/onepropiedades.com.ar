@@ -146,13 +146,14 @@ export async function onRequestPost({ request, env }) {
     if (b.incompleto) return json({ error: "El borrador tiene partes sin completar ([CORCHETES]). Revisalo antes de mandarlo." }, 409);
 
     if (d.accion === "prueba") {
+      // Sin mail: prueba al Gmail de ONE (asunto con [PRUEBA]). Con mail: se lo manda a esa persona tal cual.
       const para = String(d.email || RESPONDER_A).trim().toLowerCase();
-      if (!MAIL_OK.test(para)) return json({ error: "Revisá el mail de prueba." }, 400);
+      if (!MAIL_OK.test(para)) return json({ error: "Revisá el mail." }, 400);
       await brevo(env, "POST", "/smtp/email", {
         sender: REMITENTE,
         replyTo: { email: RESPONDER_A, name: "ONE Propiedades" },
         to: [{ email: para }],
-        subject: "[PRUEBA] " + b.asunto,
+        subject: (para === RESPONDER_A ? "[PRUEBA] " : "") + b.asunto,
         htmlContent: b.html.replace(/\{\{\s*unsubscribe\s*\}\}/g, "https://onepropiedades.com.ar/"),
         tags: ["informe-prueba"],
       });
