@@ -164,9 +164,16 @@
 
   <section class="valuo" id="suscriptores" hidden>
     <h1>Informe semanal</h1>
-    <p class="sub">Mails que se suscribieron en la web y en Valuo. Descargá la lista para cargarla en el servicio de envío de mails.</p>
+    <p class="sub">Mails que se suscribieron en la web y en Valuo. El informe sale por Brevo desde informes@onepropiedades.com.ar y las respuestas llegan al Gmail de ONE.</p>
     <div class="resumen" id="s-res"></div>
-    <p class="acciones"><button class="btn solido" type="button" id="s-csv">Descargar lista (CSV)</button></p>
+    <p class="vnota" id="s-brevo"></p>
+    <p class="acciones">
+      <a class="btn" id="s-ver" href="/informe/borrador.html" target="_blank" rel="noopener" hidden>Ver borrador de la semana</a>
+      <button class="btn" type="button" id="s-prueba" hidden>Mandarme una prueba</button>
+      <button class="btn solido" type="button" id="s-campana" hidden>Crear campaña en Brevo</button>
+      <button class="btn" type="button" id="s-sinc" hidden>Pasar suscriptores a Brevo</button>
+      <button class="btn" type="button" id="s-csv">Descargar lista (CSV)</button>
+    </p>
   </section>
 
   <section class="valuo" id="alertas" hidden>
@@ -371,8 +378,43 @@
       $("s-res").innerHTML = '<div class="res top1"><small>Suscriptores</small><b>' + n(d.total || 0) + '</b></div>' +
         '<div class="res"><small>Último</small><b>' + esc((d.ultimos && d.ultimos[0] && d.ultimos[0].fecha) || "—") + '</b></div>';
       $("suscriptores").hidden = false;
+      cargarInforme();
     }).catch(function () {});
   }
+
+  // ---------- informe semanal: Brevo ----------
+  function cargarInforme() {
+    api("GET", "/api/informe").then(function (d) {
+      var t;
+      if (!d.brevo) t = "Brevo todavía no está conectado (falta BREVO_API_KEY en Cloudflare).";
+      else if (d.brevo_error) t = "Brevo no responde: " + d.brevo_error;
+      else {
+        t = "Brevo conectado · " + (d.lista ? n(d.lista.contactos) + " contactos en la lista de Brevo" : "la lista de Brevo se crea con el primer envío") + ". ";
+        t += d.borrador ? "Borrador de la semana: “" + d.borrador.asunto + "”" + (d.borrador.fecha ? " (" + d.borrador.fecha + ")" : "") + (d.borrador.incompleto ? " · tiene partes sin completar." : ".") : "Todavía no hay borrador del informe de esta semana.";
+      }
+      $("s-brevo").textContent = t;
+      var listo = d.brevo && !d.brevo_error;
+      $("s-sinc").hidden = !listo;
+      $("s-ver").hidden = !d.borrador;
+      $("s-prueba").hidden = $("s-campana").hidden = !(listo && d.borrador && !d.borrador.incompleto);
+    }).catch(function () {});
+  }
+  function accionInforme(boton, cuerpo, ok) {
+    boton.disabled = true;
+    api("POST", "/api/informe", cuerpo).then(function (r) { avisar(ok(r)); cargarInforme(); })
+      .catch(function (er) { avisar(er.message); })
+      .then(function () { boton.disabled = false; });
+  }
+  $("s-sinc").addEventListener("click", function () {
+    accionInforme(this, { accion: "sincronizar" }, function (r) { return n(r.enviados) + " suscriptores pasados a Brevo."; });
+  });
+  $("s-prueba").addEventListener("click", function () {
+    accionInforme(this, { accion: "prueba" }, function (r) { return "Prueba enviada a " + r.para + "."; });
+  });
+  $("s-campana").addEventListener("click", function () {
+    if (!confirm("¿Crear la campaña en Brevo? Queda en borrador: no se manda hasta que la revises en Brevo y toques Enviar.")) return;
+    accionInforme(this, { accion: "campana" }, function (r) { return "Campaña creada en Brevo para " + n(r.suscriptores) + " suscriptores. Revisala en Brevo → Campañas y tocá Enviar."; });
+  });
   $("s-csv").addEventListener("click", function () {
     fetch("/api/suscripcion?formato=csv", { cache: "no-store", headers: { "x-clave": clave } }).then(function (r) {
       if (!r.ok) throw new Error("No se pudo descargar."); return r.blob();
