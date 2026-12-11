@@ -175,8 +175,8 @@
       <button class="btn" type="button" id="s-csv">Descargar lista (CSV)</button>
     </p>
     <form class="acciones" id="s-enviar-a" hidden style="align-items:center">
-      <input type="email" id="s-mail" placeholder="mail@ejemplo.com" required style="max-width:280px" aria-label="Mail para mandarle el informe">
-      <button class="btn" type="submit">Mandar el informe a este mail</button>
+      <input type="text" id="s-mail" placeholder="uno o varios mails, separados por coma" required style="max-width:420px" aria-label="Mails para mandarles el informe" autocomplete="off">
+      <button class="btn" type="submit">Mandar el informe a estos mails</button>
     </form>
   </section>
 
@@ -418,7 +418,7 @@
   $("s-enviar-a").addEventListener("submit", function (e) {
     e.preventDefault();
     var mail = $("s-mail").value.trim(), boton = this.querySelector("button");
-    if (!confirm("¿Mandarle el informe de esta semana a " + mail + "?")) return;
+    if (!confirm("¿Mandar el informe de esta semana a: " + mail + "?")) return;
     accionInforme(boton, { accion: "prueba", email: mail }, function (r) { $("s-mail").value = ""; return "Informe enviado a " + r.para + "."; });
   });
   $("s-campana").addEventListener("click", function () {
