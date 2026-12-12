@@ -296,6 +296,21 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){
   .hero-bg img.on{animation:none}.pista{animation:none}.rv{opacity:1;transform:none}.rot{transition:none}
 }
+
+/* ---------- franja de datos ---------- */
+.datos-v{padding-block:26px 0}
+.datos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:760px){.datos-grid{grid-template-columns:repeat(4,1fr)}}
+.dv{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.dv b{display:block;font-size:clamp(1.5rem,5vw,1.9rem);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dv span{font-size:.8rem;color:var(--text-soft)}
+.datos-fuente{margin:10px 0 0;font-size:.74rem;color:var(--text-soft)}
+.datos-fuente a{color:var(--accent);font-weight:600}
+/* ---------- botón fijo en el celular ---------- */
+.fijo{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;display:none}
+.fijo a{display:flex;justify-content:center;align-items:center;gap:8px;padding:15px 20px;border-radius:999px;background:var(--teal);color:var(--cream);font-weight:700;text-decoration:none;box-shadow:0 10px 28px rgba(6,40,38,.35);transform:translateY(140%);transition:transform .35s ease}
+.fijo.ver a{transform:none}
+@media (max-width:760px){.fijo{display:block}}
 </style>
 </head>
 <body>
@@ -347,7 +362,19 @@ html{scroll-behavior:smooth}
 
 <section class="tira" aria-label="Propiedades en ONE">
   <div class="wrap"><p class="tira-tit">Propiedades en ONE</p></div>
-  <div class="pista"><div class="foto"><img src="/publicar/img/tira-1.jpg" alt="Propiedad en Country Pinar I" loading="lazy" width="480" height="360"><span>Country Pinar I</span></div><div class="foto"><img src="/publicar/img/tira-2.jpg" alt="Propiedad en Alto Verde 3" loading="lazy" width="480" height="360"><span>Alto Verde 3</span></div><div class="foto"><img src="/publicar/img/tira-3.jpg" alt="Propiedad en Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-4.jpg" alt="Propiedad en Country The Point" loading="lazy" width="480" height="360"><span>Country The Point</span></div><div class="foto"><img src="/publicar/img/tira-5.jpg" alt="Propiedad en Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-6.jpg" alt="Propiedad en Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-7.jpg" alt="Propiedad en Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-8.jpg" alt="Propiedad en Los Azahares" loading="lazy" width="480" height="360"><span>Los Azahares</span></div><span aria-hidden="true" style="display:contents"><div class="foto"><img src="/publicar/img/tira-1.jpg" alt="" data-a=" Country Pinar I" loading="lazy" width="480" height="360"><span>Country Pinar I</span></div><div class="foto"><img src="/publicar/img/tira-2.jpg" alt="" data-a=" Alto Verde 3" loading="lazy" width="480" height="360"><span>Alto Verde 3</span></div><div class="foto"><img src="/publicar/img/tira-3.jpg" alt="" data-a=" Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-4.jpg" alt="" data-a=" Country The Point" loading="lazy" width="480" height="360"><span>Country The Point</span></div><div class="foto"><img src="/publicar/img/tira-5.jpg" alt="" data-a=" Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-6.jpg" alt="" data-a=" Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-7.jpg" alt="" data-a=" Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-8.jpg" alt="" data-a=" Los Azahares" loading="lazy" width="480" height="360"><span>Los Azahares</span></div></span></div>
+  <div class="pista"><div class="foto"><img src="/publicar/img/tira-1.jpg" alt="Propiedad en Alto Verde 3" loading="lazy" width="480" height="360"><span>Alto Verde 3</span></div><div class="foto"><img src="/publicar/img/tira-2.jpg" alt="Propiedad en Country The Point" loading="lazy" width="480" height="360"><span>Country The Point</span></div><div class="foto"><img src="/publicar/img/tira-3.jpg" alt="Propiedad en Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-4.jpg" alt="Propiedad en Country Pinar I" loading="lazy" width="480" height="360"><span>Country Pinar I</span></div><div class="foto"><img src="/publicar/img/tira-5.jpg" alt="Propiedad en Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-6.jpg" alt="Propiedad en Chacras de Chubut" loading="lazy" width="480" height="360"><span>Chacras de Chubut</span></div><div class="foto"><img src="/publicar/img/tira-7.jpg" alt="Propiedad en Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-8.jpg" alt="Propiedad en Chacras de Chubut" loading="lazy" width="480" height="360"><span>Chacras de Chubut</span></div><span aria-hidden="true" style="display:contents"><div class="foto"><img src="/publicar/img/tira-1.jpg" alt="" data-a=" Alto Verde 3" loading="lazy" width="480" height="360"><span>Alto Verde 3</span></div><div class="foto"><img src="/publicar/img/tira-2.jpg" alt="" data-a=" Country The Point" loading="lazy" width="480" height="360"><span>Country The Point</span></div><div class="foto"><img src="/publicar/img/tira-3.jpg" alt="" data-a=" Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-4.jpg" alt="" data-a=" Country Pinar I" loading="lazy" width="480" height="360"><span>Country Pinar I</span></div><div class="foto"><img src="/publicar/img/tira-5.jpg" alt="" data-a=" Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-6.jpg" alt="" data-a=" Chacras de Chubut" loading="lazy" width="480" height="360"><span>Chacras de Chubut</span></div><div class="foto"><img src="/publicar/img/tira-7.jpg" alt="" data-a=" Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-8.jpg" alt="" data-a=" Chacras de Chubut" loading="lazy" width="480" height="360"><span>Chacras de Chubut</span></div></span></div>
+</section>
+
+<section class="datos-v" aria-label="Datos de Valuo">
+  <div class="wrap">
+    <div class="datos-grid">
+      <div class="dv"><b data-n="1253">1.253</b><span>avisos de terrenos analizados en diciembre</span></div>
+      <div class="dv"><b data-n="75">75</b><span>barrios y countries de Tucumán</span></div>
+      <div class="dv"><b data-n="3">3</b><span>fuentes: ZonaProp, Mercado Libre y Facebook Marketplace</span></div>
+      <div class="dv"><b>0432</b><span>matrícula de corredor inmobiliario</span></div>
+    </div>
+    <p class="datos-fuente">Relevamiento de diciembre 2026 de <a href="/valuo/">Valuo</a>, el tasador de ONE. Precios publicados, no de cierre.</p>
+  </div>
 </section>
 
 <main>
@@ -535,6 +562,8 @@ html{scroll-behavior:smooth}
 
   </div>
 </main>
+
+<div class="fijo" id="fijo"><a href="#cargar">Publicar mi propiedad gratis →</a></div>
 
 <footer>
   <div class="wrap">
@@ -787,6 +816,31 @@ html{scroll-behavior:smooth}
       (function f(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(performance.now());
     });
   }
+})();
+</script>
+
+<script>
+(function () {
+  var quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Números de Valuo que suben solos al verse.
+  var nums = [].slice.call(document.querySelectorAll(".dv b[data-n]"));
+  function contar(b) {
+    var fin = +b.dataset.n, t0 = null;
+    (function f(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 1300); b.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))).toLocaleString("es-AR"); if (p < 1) requestAnimationFrame(f); })(performance.now());
+  }
+  if (!quieto && "IntersectionObserver" in window) {
+    nums.forEach(function (b) { b.textContent = "0"; });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { contar(e.target); io.unobserve(e.target); } }); }, { threshold: 0.6 });
+    nums.forEach(function (b) { io.observe(b); });
+  }
+  // Botón fijo en el celular: aparece al pasar la portada y se esconde sobre el formulario y el pie.
+  var fijo = document.getElementById("fijo"), hero = document.querySelector(".hero"), cargar = document.getElementById("cargar"), pie = document.querySelector("footer");
+  function revisar() {
+    var y = window.innerHeight, h = hero.getBoundingClientRect().bottom, c = cargar.getBoundingClientRect(), p = pie.getBoundingClientRect().top;
+    var sobreForm = c.top < y && c.bottom > 0;
+    fijo.classList.toggle("ver", h < 0 && !sobreForm && p > y);
+  }
+  window.addEventListener("scroll", revisar, { passive: true }); revisar();
 })();
 </script>
 </body>
