@@ -222,6 +222,50 @@ html{scroll-behavior:smooth}
 .detectado ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .detectado li{font-size:.8rem;font-weight:500;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
 .campo .auto{border-color:var(--emerald);background:var(--soft)}
+
+/* ---------- calidad de la publicación ---------- */
+.calidad{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:6;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;box-shadow:0 6px 18px rgba(18,80,79,.10)}
+.calidad-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.calidad-top span{font-size:.8rem;font-weight:600;letter-spacing:.04em;color:var(--text-soft)}
+.calidad-top b{font-size:1.15rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.barra{height:8px;border-radius:99px;background:var(--soft);margin:8px 0 10px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal-med),var(--emerald));transition:width .35s ease}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.items li{font-size:.74rem;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--text-soft)}
+.items li.ok{background:var(--teal);border-color:var(--teal);color:var(--cream)}
+.items li.ok::before{content:"✓ "}
+.calidad-msg{margin:8px 0 0;font-size:.78rem;color:var(--text-soft)}
+/* ---------- panel del propietario (ejemplo) ---------- */
+.panel-ej{display:grid;gap:18px;align-items:center}
+@media (min-width:820px){.panel-ej{grid-template-columns:1fr 1.1fr;gap:28px}}
+.panel-ej .txt p{margin:0 0 10px;color:var(--text-soft);font-size:.92rem}
+.panel-ej .txt ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.panel-ej .txt li{display:flex;gap:10px;font-size:.88rem}
+.panel-ej .txt li::before{content:"";flex:0 0 6px;height:6px;margin-top:8px;border-radius:50%;background:var(--emerald)}
+.mock{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(18,80,79,.14)}
+.mock-ej{position:absolute;top:14px;right:14px;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--soft);color:var(--accent);padding:4px 10px;border-radius:999px}
+.mock h4{margin:0 0 2px;font-size:.95rem}
+.mock .sub{margin:0 0 14px;font-size:.76rem;color:var(--text-soft)}
+.etapas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px}
+.etapas span{height:6px;border-radius:99px;background:var(--soft)}
+.etapas span.on{background:var(--emerald)}
+.etapa-txt{margin:-8px 0 14px;font-size:.74rem;color:var(--text-soft)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:1.25rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.kpi small{font-size:.7rem;color:var(--text-soft)}
+.origen{display:grid;gap:7px}
+.origen div{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px;font-size:.74rem;color:var(--text-soft)}
+.origen i{display:block;height:7px;border-radius:99px;background:var(--emerald)}
+.origen em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- quién está detrás ---------- */
+.quien{display:grid;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px}
+@media (min-width:720px){.quien{grid-template-columns:140px 1fr;gap:26px;padding:22px 26px}}
+.quien img{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--soft)}
+@media (min-width:720px){.quien img{width:140px;height:140px}}
+.quien h3{margin:0;font-size:1.15rem}
+.quien .cargo{margin:2px 0 10px;font-size:.82rem;font-weight:600;color:var(--emerald)}
+.quien p{margin:0;font-size:.9rem;color:var(--text-soft)}
 </style>
 </head>
 <body>
@@ -300,11 +344,50 @@ html{scroll-behavior:smooth}
       </div>
     </section>
 
+    <section class="bloque" aria-labelledby="t-panel">
+      <p class="bloque-tit">Panel del propietario</p>
+      <h2 id="t-panel">Seguí tu propiedad en tiempo real.</h2>
+      <div class="panel-ej">
+        <div class="txt">
+          <p>Cuando tu propiedad está publicada, te mandamos por WhatsApp un link privado para ver cómo avanza.</p>
+          <ul>
+            <li>Cuántas personas vieron tu propiedad y cuántas consultaron.</li>
+            <li>De dónde llegan: Instagram, Google, WhatsApp o la web.</li>
+            <li>Las visitas presenciales, las ofertas y en qué etapa está la venta.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-label="Ejemplo del panel del propietario">
+          <span class="mock-ej">Ejemplo</span>
+          <h4>Reporte de tu propiedad</h4>
+          <p class="sub">Casa en Yerba Buena · últimos 7 días</p>
+          <div class="etapas"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+          <p class="etapa-txt">Etapa 3 de 5 · Difusión</p>
+          <div class="kpis">
+            <div class="kpi"><b>312</b><small>Visitas</small></div>
+            <div class="kpi"><b>14</b><small>Consultas</small></div>
+            <div class="kpi"><b>2</b><small>Visitas presenciales</small></div>
+          </div>
+          <div class="origen">
+            <div>Instagram<i style="width:100%"></i><em>46%</em></div>
+            <div>Google<i style="width:52%"></i><em>24%</em></div>
+            <div>WhatsApp<i style="width:39%"></i><em>18%</em></div>
+            <div>Directo<i style="width:26%"></i><em>12%</em></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="bloque" id="cargar" aria-labelledby="t-cargar">
       <p class="bloque-tit">Publicá tu propiedad</p>
       <h2 id="t-cargar">Cargá los datos y te llamamos.</h2>
       <form class="form" id="pub" novalidate>
         <div class="detectado" id="detectado" aria-live="polite"><p>Completamos esto con lo que escribiste. Revisalo y sumá lo que falte:</p><ul id="detectado-lista"></ul></div>
+        <div class="calidad" id="calidad" aria-live="polite">
+          <div class="calidad-top"><span>CALIDAD DE TU PUBLICACIÓN</span><b id="cal-pct">0%</b></div>
+          <div class="barra"><i id="cal-barra"></i></div>
+          <ul class="items" id="cal-items"></ul>
+          <p class="calidad-msg" id="cal-msg">Completá los datos: las publicaciones completas reciben más consultas.</p>
+        </div>
         <div class="panel">
           <p class="sec">Para que tu propiedad reciba más consultas</p>
           <ul class="consejos">
@@ -378,6 +461,19 @@ html{scroll-behavior:smooth}
       </div>
     </section>
 
+    <section class="bloque" aria-labelledby="t-quien">
+      <p class="bloque-tit">Quién está detrás</p>
+      <h2 id="t-quien">Un corredor matriculado revisa cada propiedad.</h2>
+      <div class="quien">
+        <img src="/eq-nacho-retrato.jpg" alt="José Ignacio Nadef" loading="lazy" width="140" height="140">
+        <div>
+          <h3>José Ignacio Nadef</h3>
+          <p class="cargo">Corredor Inmobiliario · Matr. C.I. 0432 · Fundador de ONE Propiedades</p>
+          <p>ONE Propiedades es una inmobiliaria de Yerba Buena, Tucumán. Cada propiedad que se publica en ONE pasa por un corredor matriculado antes de salir al mercado.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="bloque" aria-labelledby="t-faq">
       <p class="bloque-tit">Preguntas frecuentes</p>
       <h2 id="t-faq">Lo que nos suelen preguntar.</h2>
@@ -386,6 +482,7 @@ html{scroll-behavior:smooth}
         <details><summary>¿Tengo que darle exclusividad a ONE?</summary><p>No. Podés tener tu propiedad publicada en otros portales o con otras inmobiliarias.</p></details>
         <details><summary>¿Quién atiende las consultas?</summary><p>El equipo de ONE. Te avisamos de cada consulta y coordinamos las visitas con vos.</p></details>
         <details><summary>¿Cuándo sale publicada?</summary><p>Después de que la revisamos con vos: datos, fotos y precio. Te llamamos dentro de las 48 horas.</p></details>
+        <details><summary>¿Puedo ver cómo le va a mi propiedad?</summary><p>Sí. Cuando está publicada te mandamos por WhatsApp tu link privado del panel del propietario, con visitas, consultas y de dónde llegan.</p></details>
         <details><summary>¿Puedo darla de baja?</summary><p>Sí, cuando quieras. Nos escribís por WhatsApp y la sacamos. Sin contratos ni penalidades.</p></details>
         <details><summary>¿Qué propiedades se pueden publicar?</summary><p>Casas, departamentos, terrenos y locales en venta o alquiler en Tucumán.</p></details>
       </div>
@@ -431,6 +528,7 @@ html{scroll-behavior:smooth}
     minis.innerHTML = FOTOS.map(function (b, i) {
       return '<div class="mini"><img alt="Foto ' + (i + 1) + '" src="data:image/jpeg;base64,' + b + '"><button type="button" data-quitar="' + i + '" aria-label="Quitar foto">×</button></div>';
     }).join("");
+    document.dispatchEvent(new CustomEvent("fotos-cambio", { detail: FOTOS.length }));
   }
   entrada.addEventListener("change", function () {
     var lista = Array.prototype.slice.call(entrada.files, 0, 12 - FOTOS.length);
@@ -506,7 +604,7 @@ html{scroll-behavior:smooth}
                 ["san miguel","san-miguel"],["capital","san-miguel"],["barrio norte","san-miguel"],["barrio sur","san-miguel"],["centro","san-miguel"]];
     for (var i = 0; i < locs.length; i++) if (t.indexOf(locs[i][0]) >= 0) { d.localidad = locs[i][1]; break; }
     m = crudo.match(/\b(country|barrio|b[°º]|club de campo)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ0-9][^,.;\n]{1,40}?)(?=\s*(?:,|\.|;|$|\s+con\s|\s+de\s+\d|\s+en\s))/i);
-    if (m) d.zona = (m[1] + " " + m[2]).replace(/\s+/g, " ").replace(/^b[°º]/i, "Barrio").trim(); d.zona = d.zona.charAt(0).toUpperCase() + d.zona.slice(1);
+    if (m) { d.zona = (m[1] + " " + m[2]).replace(/\s+/g, " ").replace(/^b[°º]/i, "Barrio").trim(); d.zona = d.zona.charAt(0).toUpperCase() + d.zona.slice(1); }
     else if (d.localidad === "san-miguel" && /barrio norte|barrio sur/.test(t)) d.zona = /barrio norte/.test(t) ? "Barrio Norte" : "Barrio Sur";
     m = t.match(/(\d+)\s*(dormitorios?|dorm\b|habitaciones?|cuartos?)/); if (m) d.dormitorios = m[1];
     else { m = t.match(/(\d+)\s*ambientes?/); if (m && +m[1] > 1) d.dormitorios = String(+m[1] - 1); }
@@ -551,6 +649,45 @@ html{scroll-behavior:smooth}
     document.getElementById("cargar").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   f.addEventListener("input", function (e) { if (e.target.classList) e.target.classList.remove("auto"); });
+})();
+</script>
+
+<script>
+(function () {
+  // Calidad de la publicación: sube a medida que el dueño completa lo que más consultas trae.
+  var f = document.getElementById("pub"), nFotos = 0;
+  function val(n) { return (f.elements[n].value || "").trim(); }
+  function calc() {
+    var terreno = val("tipo") === "terreno";
+    var items = [
+      { t: "Ubicación", p: 15, ok: val("zona").length >= 3 },
+      { t: "Precio", p: 25, ok: !!val("precio") },
+      { t: "m²", p: 15, ok: !!(val("m2_terreno") || val("m2_cubiertos")) },
+      { t: terreno ? "Tipo" : "Dormitorios y baños", p: 10, ok: terreno || !!(val("dormitorios") && val("banos")) },
+      { t: "8 fotos o más", p: 25, ok: nFotos >= 8, parcial: Math.min(nFotos, 8) / 8 },
+      { t: "Descripción", p: 10, ok: val("descripcion").length >= 80 }
+    ];
+    var pct = 0;
+    items.forEach(function (it) { pct += it.ok ? it.p : (it.parcial ? it.p * it.parcial : 0); });
+    pct = Math.round(pct);
+    document.getElementById("cal-pct").textContent = pct + "%";
+    document.getElementById("cal-barra").style.width = pct + "%";
+    document.getElementById("cal-items").innerHTML = items.map(function (it) {
+      return '<li class="' + (it.ok ? "ok" : "") + '">' + (it.t === "8 fotos o más" && !it.ok && nFotos ? nFotos + " de 8 fotos" : it.t) + "</li>";
+    }).join("");
+    var falta = items.filter(function (it) { return !it.ok; })[0];
+    document.getElementById("cal-msg").textContent = pct >= 100
+      ? "¡Excelente! Tu publicación está completa."
+      : falta.t === "Precio" ? "Sumá el precio: las propiedades con precio reciben consultas más serias."
+      : falta.t === "8 fotos o más" ? "Sumá fotos con luz natural de todos los ambientes."
+      : falta.t === "Descripción" ? "Contá en unas líneas lo que hace distinta a tu propiedad."
+      : falta.t === "Ubicación" ? "Sumá el barrio, country o dirección."
+      : "Completá los datos: las publicaciones completas reciben más consultas.";
+  }
+  f.addEventListener("input", calc); f.addEventListener("change", calc);
+  document.addEventListener("fotos-cambio", function (e) { nFotos = e.detail; calc(); });
+  document.getElementById("frase-form").addEventListener("submit", function () { setTimeout(calc, 0); });
+  calc();
 })();
 </script>
 </body>
