@@ -266,6 +266,36 @@ html{scroll-behavior:smooth}
 .quien h3{margin:0;font-size:1.15rem}
 .quien .cargo{margin:2px 0 10px;font-size:.82rem;font-weight:600;color:var(--emerald)}
 .quien p{margin:0;font-size:.9rem;color:var(--text-soft)}
+
+/* ---------- movimiento ---------- */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:var(--teal)}
+.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s ease;transform:scale(1.06)}
+.hero-bg img.on{opacity:1;animation:kb 9s ease-out forwards}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,52,52,.62) 0%,rgba(18,80,79,.46) 42%,rgba(18,80,79,.80) 100%)}
+.hero h1,.hero .lede,.hero .checks li,.hero-valuo{text-shadow:0 2px 14px rgba(6,30,30,.45)}
+.caja{background:rgba(12,52,52,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes kb{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.16) translate(-1.5%,-1.2%)}}
+.rot-line{display:block}
+.rot{display:inline-block;color:var(--mint);transition:transform .45s ease,opacity .45s ease}
+.rot.out{transform:translateY(-35%);opacity:0}
+.rot.in{transform:translateY(35%);opacity:0;transition:none}
+.tira{padding-block:26px 6px;overflow:hidden}
+.tira-tit{margin:0 0 12px;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald)}
+.pista{display:flex;gap:12px;width:max-content;animation:desliza 42s linear infinite}
+.tira:hover .pista{animation-play-state:paused}
+@keyframes desliza{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.foto{position:relative;flex:0 0 auto;width:220px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--soft)}
+@media (min-width:720px){.foto{width:260px}}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto span{position:absolute;left:8px;bottom:8px;font-size:.7rem;font-weight:600;color:var(--cream);background:rgba(18,80,79,.82);padding:3px 9px;border-radius:999px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.vis{opacity:1;transform:none}
+.origen i{transform-origin:left;transition:transform 1.1s ease}
+.mock.esperando .origen i{transform:scaleX(0)}
+@media (prefers-reduced-motion: reduce){
+  .hero-bg img.on{animation:none}.pista{animation:none}.rv{opacity:1;transform:none}.rot{transition:none}
+}
 </style>
 </head>
 <body>
@@ -278,9 +308,15 @@ html{scroll-behavior:smooth}
 </header>
 
 <section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <img class="on" src="/publicar/img/hero-1.jpg" alt="">
+    <img data-src="/publicar/img/hero-2.jpg" alt="">
+    <img data-src="/publicar/img/hero-3.jpg" alt="">
+    <img data-src="/publicar/img/hero-4.jpg" alt="">
+  </div>
   <div class="wrap">
     <p class="eyebrow">Publicá gratis</p>
-    <h1>Tu propiedad frente a los compradores de Tucumán.</h1>
+    <h1><span class="rot-line">Tu <span class="rot" id="rot">propiedad</span></span> frente a los compradores de Tucumán.</h1>
     <p class="lede">Contala con tus palabras, como se la contarías a un comprador. Nosotros completamos el resto.</p>
     <div class="caja" role="search">
       <div class="toggle" role="group" aria-label="Operación">
@@ -307,6 +343,11 @@ html{scroll-behavior:smooth}
     </ul>
     <p class="hero-valuo">¿No sabés cuánto pedir? <a href="/valuo/">Estimá el valor con Valuo →</a></p>
   </div>
+</section>
+
+<section class="tira" aria-label="Propiedades en ONE">
+  <div class="wrap"><p class="tira-tit">Propiedades en ONE</p></div>
+  <div class="pista"><div class="foto"><img src="/publicar/img/tira-1.jpg" alt="Propiedad en Country Pinar I" loading="lazy" width="480" height="360"><span>Country Pinar I</span></div><div class="foto"><img src="/publicar/img/tira-2.jpg" alt="Propiedad en Alto Verde 3" loading="lazy" width="480" height="360"><span>Alto Verde 3</span></div><div class="foto"><img src="/publicar/img/tira-3.jpg" alt="Propiedad en Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-4.jpg" alt="Propiedad en Country The Point" loading="lazy" width="480" height="360"><span>Country The Point</span></div><div class="foto"><img src="/publicar/img/tira-5.jpg" alt="Propiedad en Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-6.jpg" alt="Propiedad en Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-7.jpg" alt="Propiedad en Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-8.jpg" alt="Propiedad en Los Azahares" loading="lazy" width="480" height="360"><span>Los Azahares</span></div><span aria-hidden="true" style="display:contents"><div class="foto"><img src="/publicar/img/tira-1.jpg" alt="" data-a=" Country Pinar I" loading="lazy" width="480" height="360"><span>Country Pinar I</span></div><div class="foto"><img src="/publicar/img/tira-2.jpg" alt="" data-a=" Alto Verde 3" loading="lazy" width="480" height="360"><span>Alto Verde 3</span></div><div class="foto"><img src="/publicar/img/tira-3.jpg" alt="" data-a=" Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-4.jpg" alt="" data-a=" Country The Point" loading="lazy" width="480" height="360"><span>Country The Point</span></div><div class="foto"><img src="/publicar/img/tira-5.jpg" alt="" data-a=" Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-6.jpg" alt="" data-a=" Chacras del Totoral" loading="lazy" width="480" height="360"><span>Chacras del Totoral</span></div><div class="foto"><img src="/publicar/img/tira-7.jpg" alt="" data-a=" Country Viento Sur" loading="lazy" width="480" height="360"><span>Country Viento Sur</span></div><div class="foto"><img src="/publicar/img/tira-8.jpg" alt="" data-a=" Los Azahares" loading="lazy" width="480" height="360"><span>Los Azahares</span></div></span></div>
 </section>
 
 <main>
@@ -573,8 +614,17 @@ html{scroll-behavior:smooth}
                   "Ej.: Terreno de 700 m² en Country San Pablo, US$ 110.000",
                   "Ej.: Departamento de 2 dormitorios en Barrio Norte, US$ 75.000",
                   "Ej.: Local de 80 m² en San Miguel de Tucumán, en alquiler"];
-  var k = 0;
-  setInterval(function () { if (document.activeElement !== frase && !frase.value) { k = (k + 1) % ejemplos.length; frase.placeholder = ejemplos[k]; } }, 3500);
+  var k = 0, quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!quieto) (function tipear() {
+    var t = ejemplos[k], i = 0, borrar = false;
+    (function paso() {
+      if (document.activeElement === frase || frase.value) { setTimeout(paso, 800); return; }
+      if (!borrar) { i++; frase.placeholder = t.slice(0, i); if (i >= t.length) { borrar = true; return setTimeout(paso, 2200); } return setTimeout(paso, 38); }
+      i -= 3; frase.placeholder = t.slice(0, Math.max(i, 4));
+      if (i <= 4) { k = (k + 1) % ejemplos.length; return setTimeout(tipear, 250); }
+      setTimeout(paso, 14);
+    })();
+  })();
 
   document.querySelectorAll(".toggle button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -688,6 +738,55 @@ html{scroll-behavior:smooth}
   document.addEventListener("fotos-cambio", function (e) { nFotos = e.detail; calc(); });
   document.getElementById("frase-form").addEventListener("submit", function () { setTimeout(calc, 0); });
   calc();
+})();
+</script>
+
+<script>
+(function () {
+  var quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Fondo de la portada: fotos de propiedades de ONE que van cambiando.
+  var fotos = [].slice.call(document.querySelectorAll(".hero-bg img")), n = 0;
+  if (!quieto && fotos.length > 1) {
+    setTimeout(function () { fotos.forEach(function (im) { if (im.dataset.src) im.src = im.dataset.src; }); }, 1200);
+    setInterval(function () {
+      var a = fotos[n]; n = (n + 1) % fotos.length; var b = fotos[n];
+      if (!b.complete || !b.naturalWidth) { n = (n + fotos.length - 1) % fotos.length; return; }
+      b.classList.add("on"); setTimeout(function () { a.classList.remove("on"); }, 1800);
+    }, 6500);
+  }
+  // Palabra que cambia en el título.
+  var rot = document.getElementById("rot"), pal = ["casa", "terreno", "departamento", "local", "propiedad"], j = 0;
+  if (!quieto) setInterval(function () {
+    rot.classList.add("out");
+    setTimeout(function () {
+      j = (j + 1) % pal.length; rot.textContent = pal[j];
+      rot.classList.remove("out"); rot.classList.add("in");
+      void rot.offsetWidth; rot.classList.remove("in");
+    }, 450);
+  }, 2600);
+  // Aparición suave de cada bloque al bajar.
+  if (!quieto && "IntersectionObserver" in window) {
+    var mock = document.querySelector(".mock");
+    var piezas = [].slice.call(document.querySelectorAll(".bloque h2, .bloque .tarjeta, .honorarios, .panel-ej .txt, .mock, .quien, .faq details"));
+    piezas.forEach(function (el, i) { el.classList.add("rv"); el.style.transitionDelay = (el.classList.contains("tarjeta") ? (i % 4) * 90 : 0) + "ms"; });
+    if (mock) mock.classList.add("esperando");
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("vis"); io.unobserve(e.target);
+        if (e.target === mock) contar();
+      });
+    }, { threshold: 0.15 });
+    piezas.forEach(function (el) { io.observe(el); });
+  }
+  // Números del panel de ejemplo que suben solos.
+  function contar() {
+    mock.classList.remove("esperando");
+    mock.querySelectorAll(".kpi b").forEach(function (b) {
+      var fin = +b.textContent, t0 = null;
+      (function f(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(performance.now());
+    });
+  }
 })();
 </script>
 </body>
