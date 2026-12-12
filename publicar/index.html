@@ -619,7 +619,7 @@ html{scroll-behavior:smooth}
     var t = ejemplos[k], i = 0, borrar = false;
     (function paso() {
       if (document.activeElement === frase || frase.value) { setTimeout(paso, 800); return; }
-      if (!borrar) { i++; frase.placeholder = t.slice(0, i); if (i >= t.length) { borrar = true; return setTimeout(paso, 2200); } return setTimeout(paso, 38); }
+      if (!borrar) { i++; frase.placeholder = t.slice(0, i) + (i < t.length ? "|" : ""); if (i >= t.length) { borrar = true; return setTimeout(paso, 2200); } return setTimeout(paso, 38); }
       i -= 3; frase.placeholder = t.slice(0, Math.max(i, 4));
       if (i <= 4) { k = (k + 1) % ejemplos.length; return setTimeout(tipear, 250); }
       setTimeout(paso, 14);

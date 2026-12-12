@@ -176,7 +176,36 @@
     ent.hidden = false;
     aplicar();
   }
-  if (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) $("f-texto").placeholder = $("f-texto").dataset.corto;
+  // Ejemplos que se escriben solos en la caja (estilo "describí lo que buscás"); se frena al tocarla.
+  (function () {
+    var caja = $("f-texto"), movil = window.matchMedia && window.matchMedia("(max-width: 560px)").matches;
+    if (movil) caja.placeholder = caja.dataset.corto;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ej = movil
+      ? ["Casa 3 dormitorios en Yerba Buena", "Terreno en San Pablo hasta 120 mil", "Casa apta crédito en Tafí Viejo", "Casa en The Point"]
+      : ["Casa de 3 dormitorios en Yerba Buena hasta 250 mil", "Terreno en San Pablo hasta 120 mil", "Casa apta crédito en Tafí Viejo", "Casa en country The Point"];
+    var k = 0;
+    function libre() { return document.activeElement !== caja && !caja.value; }
+    function escribir() {
+      var t = ej[k], i = 0;
+      (function paso() {
+        if (!libre()) return setTimeout(paso, 900);
+        i++; caja.placeholder = t.slice(0, i) + (i < t.length ? "|" : "");
+        if (i < t.length) return setTimeout(paso, 45 + Math.random() * 40);
+        setTimeout(borrar, 2300);
+      })();
+      function borrar() {
+        (function paso() {
+          if (!libre()) return setTimeout(paso, 900);
+          i -= 2; caja.placeholder = i > 0 ? t.slice(0, i) + "|" : "";
+          if (i > 0) return setTimeout(paso, 18);
+          k = (k + 1) % ej.length; setTimeout(escribir, 350);
+        })();
+      }
+    }
+    setTimeout(escribir, 1500);
+    caja.addEventListener("blur", function () { if (!caja.value && !caja.placeholder) caja.placeholder = movil ? caja.dataset.corto : "Escribí lo que buscás"; });
+  })();
   $("f-texto").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); aplicarTexto(); irAlCatalogo(); } });
   $("f-texto").addEventListener("change", aplicarTexto);
   $("f-texto").addEventListener("search", aplicarTexto);
