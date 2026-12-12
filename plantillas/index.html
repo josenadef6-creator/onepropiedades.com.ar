@@ -640,6 +640,15 @@
   footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   footer .legal{margin-top:14px;font-size:.72rem;color:rgba(247,242,232,.55)}
 
+
+  /* ---------- movimiento (estilo de los grandes portales) ---------- */
+  .prop .foto img{transition:transform .7s ease}
+  .prop:hover .foto img{transform:scale(1.06)}
+  .rot{display:inline-block;transition:transform .45s ease,opacity .45s ease}
+  .rot.out{transform:translateY(-30%);opacity:0}
+  .rot.in{transform:translateY(30%);opacity:0;transition:none}
+  .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .rv.vis{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important}
   }
@@ -670,7 +679,7 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow" style="color:var(--mint)">Tasaciones · Venta · Inversión · Yerba Buena, Tucumán</p>
-      <h1>¿Sabés cuánto vale <em>tu propiedad</em> hoy?</h1>
+      <h1>¿Sabés cuánto vale<br> <em><span class="rot" id="rot-home">tu propiedad</span></em> hoy?</h1>
       <p class="lead">Te hacemos el análisis de tu propiedad con datos reales del mercado de Tucumán y te decimos a qué precio se vende, en cuánto tiempo y por qué.</p>
       <div class="hero-cta">
         <a class="btn btn-solid" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20tasar%20mi%20propiedad" target="_blank" rel="noopener">Pedir mi tasación</a>
@@ -1063,5 +1072,27 @@ var PROPS = [[DATOS_JSON]];
   </div>
 </footer>
 
+<script>
+(function () {
+  // Movimiento de la portada: palabra que cambia en el título y aparición suave de los bloques al bajar.
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var rot = document.getElementById("rot-home"), pal = ["tu casa", "tu terreno", "tu dúplex", "tu propiedad"], j = 3;
+  if (rot) setInterval(function () {
+    rot.classList.add("out");
+    setTimeout(function () { j = (j + 1) % pal.length; rot.textContent = pal[j]; rot.classList.remove("out"); rot.classList.add("in"); void rot.offsetWidth; rot.classList.remove("in"); }, 450);
+  }, 2800);
+  if (!("IntersectionObserver" in window)) return;
+  var piezas = [].slice.call(document.querySelectorAll("section h2, .card-tasa, .publicar-banda, .step, .paso, .valor, .miembro, .her, .frase p"));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("vis"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  piezas.forEach(function (el, i) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight) return; // lo que ya se ve al cargar no se anima
+    el.classList.add("rv"); el.style.transitionDelay = (/\b(her|step|paso|valor|miembro)\b/.test(el.className) ? (i % 4) * 80 : 0) + "ms";
+    io.observe(el);
+  });
+})();
+</script>
 </body>
 </html>
