@@ -193,6 +193,35 @@ html{scroll-behavior:smooth}
 .faq details p{margin:10px 0 0;font-size:.88rem;color:var(--text-soft)}
 .cierre{margin:40px 0 0;text-align:center;display:grid;gap:12px;justify-items:center}
 .cierre p{margin:0;color:var(--text-soft);font-size:.9rem}
+
+/* ---------- caja "contala con tus palabras" ---------- */
+.caja{margin-top:22px;background:rgba(247,242,232,.07);border:1px solid rgba(247,242,232,.18);border-radius:20px;padding:14px;max-width:680px;box-shadow:0 18px 40px rgba(6,40,38,.28)}
+.toggle{display:inline-flex;padding:4px;border-radius:999px;background:rgba(0,0,0,.18);margin-bottom:12px}
+.toggle button{font:inherit;font-size:.84rem;font-weight:600;border:0;border-radius:999px;padding:7px 18px;background:transparent;color:rgba(247,242,232,.8);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--cream);color:var(--teal-deep)}
+.escribir{display:flex;gap:10px;align-items:flex-end;background:var(--cream);border-radius:14px;padding:10px 10px 10px 14px}
+.escribir svg{flex:0 0 20px;width:20px;height:20px;margin-bottom:12px;color:var(--emerald)}
+.escribir textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.45;color:#2B3A38;padding:8px 0;min-height:52px;max-height:160px}
+.escribir textarea:focus{outline:none}
+.escribir textarea::placeholder{color:#7C8A87}
+.escribir:focus-within{box-shadow:0 0 0 3px var(--emerald)}
+.ir{flex:0 0 auto;border:0;border-radius:12px;background:var(--teal);color:var(--cream);font:inherit;font-weight:600;font-size:.9rem;padding:12px 16px;cursor:pointer;white-space:nowrap}
+.ir:hover{background:var(--teal-med)}
+@media (max-width:520px){.escribir{flex-wrap:wrap}.escribir textarea{flex-basis:calc(100% - 34px);min-height:76px}.ir{width:100%}}
+.ejemplos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ejemplos span{font-size:.76rem;color:rgba(247,242,232,.7);margin-right:2px}
+.ejemplos button{font:inherit;font-size:.8rem;border:1px solid rgba(247,242,232,.28);background:transparent;color:var(--cream);border-radius:999px;padding:6px 12px;cursor:pointer}
+.ejemplos button:hover{border-color:var(--mint);color:var(--mint)}
+.hero .checks{grid-auto-flow:row;margin-top:20px}
+@media (min-width:720px){.hero .checks{grid-auto-flow:column;justify-content:start;gap:22px}}
+.hero-valuo{margin:16px 0 0;font-size:.86rem;color:rgba(247,242,232,.8)}
+.hero-valuo a{color:var(--mint);font-weight:600}
+.detectado{display:none;margin:0 0 4px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1px solid var(--border)}
+.detectado.on{display:block}
+.detectado p{margin:0 0 8px;font-size:.84rem;font-weight:600;color:var(--accent)}
+.detectado ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.detectado li{font-size:.8rem;font-weight:500;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.campo .auto{border-color:var(--emerald);background:var(--soft)}
 </style>
 </head>
 <body>
@@ -208,16 +237,31 @@ html{scroll-behavior:smooth}
   <div class="wrap">
     <p class="eyebrow">Publicá gratis</p>
     <h1>Tu propiedad frente a los compradores de Tucumán.</h1>
-    <p class="lede">Publicala gratis en la web de ONE, junto a nuestras propiedades: casas, departamentos, terrenos y locales.</p>
+    <p class="lede">Contala con tus palabras, como se la contarías a un comprador. Nosotros completamos el resto.</p>
+    <div class="caja" role="search">
+      <div class="toggle" role="group" aria-label="Operación">
+        <button type="button" data-op="venta" aria-pressed="true">Vender</button>
+        <button type="button" data-op="alquiler" aria-pressed="false">Alquilar</button>
+      </div>
+      <form class="escribir" id="frase-form">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.8 5.4L19 9.2l-5.2 1.8L12 16.4l-1.8-5.4L5 9.2l5.2-1.8L12 2zm6.5 11l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6zM5.5 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></svg>
+        <label for="frase" class="trampa">Contá tu propiedad</label>
+        <textarea id="frase" rows="2" maxlength="600" placeholder="Ej.: Casa de 3 dormitorios en Yerba Buena, 420 m² de terreno, US$ 180.000"></textarea>
+        <button class="ir" type="submit">Publicar gratis →</button>
+      </form>
+      <div class="ejemplos">
+        <span>Probá con:</span>
+        <button type="button" data-ej="Terreno de 700 m² en Country San Pablo, US$ 110.000">Terreno en San Pablo</button>
+        <button type="button" data-ej="Departamento de 2 dormitorios en San Miguel de Tucumán, 65 m² cubiertos, US$ 75.000">Depto en San Miguel</button>
+        <button type="button" data-ej="Casa de 3 dormitorios y 2 baños en Yerba Buena con pileta, 420 m² de terreno y 200 m² cubiertos, US$ 230.000">Casa en Yerba Buena</button>
+      </div>
+    </div>
     <ul class="checks">
       <li>Sin costo de publicación</li>
       <li>Sin exclusividad ni contratos</li>
-      <li>Revisada por un corredor inmobiliario matriculado</li>
+      <li>Revisada por un corredor matriculado</li>
     </ul>
-    <div class="hero-ctas">
-      <a class="btn btn-solid" href="#cargar">Publicar mi propiedad</a>
-      <a class="btn btn-line" href="/valuo/">¿Cuánto vale? Probá Valuo</a>
-    </div>
+    <p class="hero-valuo">¿No sabés cuánto pedir? <a href="/valuo/">Estimá el valor con Valuo →</a></p>
   </div>
 </section>
 
@@ -260,6 +304,7 @@ html{scroll-behavior:smooth}
       <p class="bloque-tit">Publicá tu propiedad</p>
       <h2 id="t-cargar">Cargá los datos y te llamamos.</h2>
       <form class="form" id="pub" novalidate>
+        <div class="detectado" id="detectado" aria-live="polite"><p>Completamos esto con lo que escribiste. Revisalo y sumá lo que falte:</p><ul id="detectado-lista"></ul></div>
         <div class="panel">
           <p class="sec">Para que tu propiedad reciba más consultas</p>
           <ul class="consejos">
@@ -419,6 +464,93 @@ html{scroll-behavior:smooth}
       .catch(function (er) { msg.textContent = er.message === "Failed to fetch" ? "Sin conexión. Probá de nuevo." : er.message; })
       .then(function () { btn.disabled = false; });
   });
+})();
+</script>
+
+<script>
+(function () {
+  // "Contala con tus palabras": lee la frase del dueño y completa el formulario.
+  var f = document.getElementById("pub"), frase = document.getElementById("frase"), op = "venta";
+  var ejemplos = ["Ej.: Casa de 3 dormitorios en Yerba Buena, 420 m² de terreno, US$ 180.000",
+                  "Ej.: Terreno de 700 m² en Country San Pablo, US$ 110.000",
+                  "Ej.: Departamento de 2 dormitorios en Barrio Norte, US$ 75.000",
+                  "Ej.: Local de 80 m² en San Miguel de Tucumán, en alquiler"];
+  var k = 0;
+  setInterval(function () { if (document.activeElement !== frase && !frase.value) { k = (k + 1) % ejemplos.length; frase.placeholder = ejemplos[k]; } }, 3500);
+
+  document.querySelectorAll(".toggle button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      op = b.getAttribute("data-op");
+      document.querySelectorAll(".toggle button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  document.querySelectorAll("[data-ej]").forEach(function (b) {
+    b.addEventListener("click", function () { frase.value = b.getAttribute("data-ej"); frase.focus(); });
+  });
+  frase.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); leer(); } });
+  document.getElementById("frase-form").addEventListener("submit", function (e) { e.preventDefault(); leer(); });
+
+  function sinAcento(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function num(t) { return Number(String(t).replace(/\./g, "").replace(",", ".")); }
+
+  function leer() {
+    var crudo = frase.value.trim();
+    if (!crudo) { frase.focus(); return; }
+    var t = sinAcento(crudo), d = {}, m;
+    d.operacion = /alquil/.test(t) ? "alquiler" : /vend|venta/.test(t) ? "venta" : op;
+    if (/\b(casa|duplex|chalet|cabana)\b/.test(t)) d.tipo = "casa";
+    else if (/\b(depto|dpto|departamento|monoambiente|ph)\b/.test(t)) d.tipo = "departamento";
+    else if (/\b(terreno|lote|loteo)\b/.test(t)) d.tipo = "terreno";
+    else if (/\b(local|oficina|galpon|deposito)\b/.test(t)) d.tipo = "local";
+    var locs = [["yerba buena","yerba-buena"],["san pablo","san-pablo"],["tafi viejo","tafi-viejo"],["tafi del valle","tafi-del-valle"],["raco","raco"],
+                ["san miguel","san-miguel"],["capital","san-miguel"],["barrio norte","san-miguel"],["barrio sur","san-miguel"],["centro","san-miguel"]];
+    for (var i = 0; i < locs.length; i++) if (t.indexOf(locs[i][0]) >= 0) { d.localidad = locs[i][1]; break; }
+    m = crudo.match(/\b(country|barrio|b[°º]|club de campo)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ0-9][^,.;\n]{1,40}?)(?=\s*(?:,|\.|;|$|\s+con\s|\s+de\s+\d|\s+en\s))/i);
+    if (m) d.zona = (m[1] + " " + m[2]).replace(/\s+/g, " ").replace(/^b[°º]/i, "Barrio").trim(); d.zona = d.zona.charAt(0).toUpperCase() + d.zona.slice(1);
+    else if (d.localidad === "san-miguel" && /barrio norte|barrio sur/.test(t)) d.zona = /barrio norte/.test(t) ? "Barrio Norte" : "Barrio Sur";
+    m = t.match(/(\d+)\s*(dormitorios?|dorm\b|habitaciones?|cuartos?)/); if (m) d.dormitorios = m[1];
+    else { m = t.match(/(\d+)\s*ambientes?/); if (m && +m[1] > 1) d.dormitorios = String(+m[1] - 1); }
+    m = t.match(/(\d+)\s*banos?/); if (m) d.banos = m[1];
+    var M2 = "(\\d[\\d.]*)\\s*(?:m2|m²|mts2?|metros(?: cuadrados)?)";
+    m = t.match(new RegExp(M2 + "\\s*(?:de\\s*)?(?:terreno|lote)")) || t.match(/(?:terreno|lote)\s*de\s*(\d[\d.]*)\s*(?:m2|m²|mts2?|metros)/);
+    if (m) d.m2_terreno = String(num(m[1]));
+    m = t.match(new RegExp(M2 + "\\s*(?:cubiertos?|construidos?|propios?)"));
+    if (m) d.m2_cubiertos = String(num(m[1]));
+    if (!d.m2_terreno && !d.m2_cubiertos) {
+      m = t.match(new RegExp(M2));
+      if (m) { if (d.tipo === "terreno") d.m2_terreno = String(num(m[1])); else d.m2_cubiertos = String(num(m[1])); }
+    }
+    m = t.match(/(?:us\$|u\$s|usd|u\$d)\s*([\d.,]+)\s*(mil|k)?/) || t.match(/([\d.,]+)\s*(mil|k)?\s*(?:dolares|usd|us\$|u\$s)/);
+    if (m) { d.precio = String(Math.round(num(m[1]) * (m[2] ? 1000 : 1))); d.moneda = "USD"; }
+    else {
+      m = t.match(/\$\s*([\d.,]+)\s*(mil|k|millones?)?/) || t.match(/([\d.,]+)\s*(mil|millones?)?\s*pesos/);
+      if (m) { var mult = !m[2] ? 1 : /mill/.test(m[2]) ? 1e6 : 1000; d.precio = String(Math.round(num(m[1]) * mult)); d.moneda = /pesos/.test(t) || d.operacion === "alquiler" || +d.precio > 5e6 ? "ARS" : "USD"; }
+    }
+    d.descripcion = crudo;
+
+    var nombres = { operacion: "Operación", tipo: "Tipo", localidad: "Localidad", zona: "Zona", dormitorios: "Dormitorios", banos: "Baños", m2_terreno: "m² de terreno", m2_cubiertos: "m² cubiertos", precio: "Precio" };
+    var lista = [];
+    Object.keys(nombres).forEach(function (c) {
+      if (!d[c]) return;
+      var el = f.elements[c];
+      if (c === "descripcion") return;
+      el.value = d[c]; el.classList.add("auto");
+      var txt = el.tagName === "SELECT" ? el.options[el.selectedIndex].text : d[c];
+      if (c === "precio") txt = (d.moneda === "ARS" ? "$ " : "US$ ") + Number(d.precio).toLocaleString("es-AR");
+      if (c === "m2_terreno" || c === "m2_cubiertos") txt = d[c] + " " + nombres[c];
+      else if (c === "dormitorios" || c === "banos") txt = d[c] + " " + nombres[c].toLowerCase();
+      lista.push(txt);
+    });
+    if (d.moneda) f.elements.moneda.value = d.moneda;
+    var desc = f.elements.descripcion; if (!desc.value.trim()) { desc.value = crudo; desc.classList.add("auto"); }
+    var box = document.getElementById("detectado");
+    document.getElementById("detectado-lista").innerHTML = lista.length
+      ? lista.map(function (x) { return "<li>" + x.replace(/[<>&]/g, "") + "</li>"; }).join("")
+      : "<li>Lo pasamos a la descripción</li>";
+    box.classList.add("on");
+    document.getElementById("cargar").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  f.addEventListener("input", function (e) { if (e.target.classList) e.target.classList.remove("auto"); });
 })();
 </script>
 </body>
