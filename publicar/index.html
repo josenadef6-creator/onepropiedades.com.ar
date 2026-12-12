@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Publicá gratis tu propiedad · ONE Propiedades</title>
-<meta name="description" content="Publicá gratis tu casa, departamento o terreno en Tucumán junto a las propiedades de ONE. Sin exclusividad.">
+<meta name="description" content="Publicá gratis tu casa, departamento o terreno en Tucumán junto a las propiedades de ONE. Sin costo, sin exclusividad y revisada por un corredor matriculado.">
 <meta property="og:title" content="Publicá gratis tu propiedad · ONE Propiedades">
 <meta property="og:description" content="Publicá gratis tu propiedad en Tucumán, sin exclusividad.">
 <meta property="og:image" content="https://www.onepropiedades.com.ar/og-one.jpg">
@@ -153,6 +153,46 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
 .hint a{color:var(--accent);font-weight:600}
 .listo h2{margin:0}
 .listo p{margin:0;color:var(--text-soft)}
+
+/* ---------- landing publicá gratis ---------- */
+html{scroll-behavior:smooth}
+.hero{padding-block:34px 46px}
+.hero h1{font-size:clamp(1.8rem,6.4vw,2.9rem);max-width:18ch}
+.hero .lede{font-size:1rem}
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.checks li{display:flex;gap:10px;align-items:center;font-size:.92rem;color:rgba(247,242,232,.92)}
+.checks li::before{content:"";flex:0 0 20px;height:20px;border-radius:50%;background:var(--emerald) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23F7F2E8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn-line{background:transparent;color:var(--cream);border-color:rgba(247,242,232,.45)}
+.btn-line:hover{background:rgba(247,242,232,.08)}
+.bloque{padding-block:40px 4px}
+.bloque-tit{margin:0 0 6px;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald)}
+.bloque h2{margin:0 0 20px;font-size:clamp(1.3rem,4.6vw,1.7rem);line-height:1.2;font-weight:700;color:var(--accent);text-wrap:balance}
+.tarjetas{display:grid;gap:12px}
+@media (min-width:720px){.tarjetas{grid-template-columns:repeat(3,1fr)}.tarjetas.cuatro{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px){.tarjetas.cuatro{grid-template-columns:repeat(4,1fr)}}
+.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
+.tarjeta h3{margin:0 0 6px;font-size:1rem;font-weight:600}
+.tarjeta p{margin:0;font-size:.88rem;color:var(--text-soft)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;margin-bottom:12px;border-radius:50%;background:var(--teal);color:var(--cream);font-weight:700;font-size:.82rem}
+:root[data-theme="dark"] .num{background:var(--emerald);color:#08302B}
+.tarjeta a{color:var(--accent);font-weight:600;font-size:.86rem;text-decoration:none;display:inline-block;margin-top:10px}
+.honorarios{margin:14px 0 0;padding:12px 16px;border-left:3px solid var(--emerald);background:var(--soft);border-radius:0 10px 10px 0;font-size:.86rem}
+.consejos{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.consejos li{display:flex;gap:10px;font-size:.86rem;color:var(--text-soft)}
+.consejos li::before{content:"";flex:0 0 6px;height:6px;margin-top:8px;border-radius:50%;background:var(--emerald)}
+.consejos b{color:var(--text);font-weight:600}
+#cargar{scroll-margin-top:80px}
+.form{margin-top:0}
+.faq{display:grid;gap:10px}
+.faq details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.faq summary{cursor:pointer;font-weight:600;font-size:.94rem;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--emerald);font-weight:700;font-size:1.1rem;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:10px 0 0;font-size:.88rem;color:var(--text-soft)}
+.cierre{margin:40px 0 0;text-align:center;display:grid;gap:12px;justify-items:center}
+.cierre p{margin:0;color:var(--text-soft);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -167,85 +207,149 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
 <section class="hero">
   <div class="wrap">
     <p class="eyebrow">Publicá gratis</p>
-    <h1>Publicá tu propiedad gratis en ONE</h1>
-    <p class="lede">Tu casa, departamento o terreno en la web de ONE, junto a nuestras propiedades. Sin costo y sin exclusividad.</p>
+    <h1>Tu propiedad frente a los compradores de Tucumán.</h1>
+    <p class="lede">Publicala gratis en la web de ONE, junto a nuestras propiedades: casas, departamentos, terrenos y locales.</p>
+    <ul class="checks">
+      <li>Sin costo de publicación</li>
+      <li>Sin exclusividad ni contratos</li>
+      <li>Revisada por un corredor inmobiliario matriculado</li>
+    </ul>
+    <div class="hero-ctas">
+      <a class="btn btn-solid" href="#cargar">Publicar mi propiedad</a>
+      <a class="btn btn-line" href="/valuo/">¿Cuánto vale? Probá Valuo</a>
+    </div>
   </div>
 </section>
 
 <main>
   <div class="wrap">
-    <form class="form" id="pub" novalidate>
-      <div class="panel">
-        <p class="sec">Cómo funciona</p>
-        <ol class="pasos">
-          <li>Cargás los datos de tu propiedad en este formulario.</li>
-          <li>Te llamamos para revisar los datos, las fotos y el precio con vos.</li>
-          <li>La publicamos en la web de ONE con el sello "Publicada por el dueño".</li>
-          <li>Las consultas de los compradores llegan a ONE: te avisamos de cada una y coordinamos las visitas con vos.</li>
-        </ol>
+
+    <section class="bloque" aria-labelledby="t-como">
+      <p class="bloque-tit">Cómo funciona</p>
+      <h2 id="t-como">Tres pasos y tu propiedad está publicada.</h2>
+      <div class="tarjetas">
+        <div class="tarjeta"><span class="num">01</span><h3>Cargás tu propiedad</h3><p>Datos, precio y fotos desde el celular. Te lleva unos minutos.</p></div>
+        <div class="tarjeta"><span class="num">02</span><h3>La revisamos con vos</h3><p>Te llamamos dentro de las 48 horas para revisar datos, fotos y precio. Después la publicamos con el sello “Publicada por el dueño”.</p></div>
+        <div class="tarjeta"><span class="num">03</span><h3>Recibís las consultas</h3><p>Las consultas llegan a ONE: te avisamos de cada una y coordinamos las visitas con vos.</p></div>
       </div>
+    </section>
 
-      <div class="panel">
-        <fieldset>
-          <legend>Tu propiedad</legend>
-          <div class="dos">
-            <div class="campo"><label for="operacion">Operación</label>
-              <select id="operacion" name="operacion" required><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
-            <div class="campo"><label for="tipo">Tipo</label>
-              <select id="tipo" name="tipo" required><option value="casa">Casa</option><option value="departamento">Departamento</option><option value="terreno">Terreno</option><option value="local">Local u oficina</option><option value="otro">Otro</option></select></div>
-          </div>
-          <div class="dos">
-            <div class="campo"><label for="localidad">Localidad</label>
-              <select id="localidad" name="localidad" required><option value="yerba-buena">Yerba Buena</option><option value="san-pablo">San Pablo</option><option value="san-miguel">San Miguel de Tucumán</option><option value="tafi-viejo">Tafí Viejo</option><option value="tafi-del-valle">Tafí del Valle</option><option value="raco">Raco</option><option value="otra">Otra</option></select></div>
-            <div class="campo"><label for="zona">Barrio, country o dirección</label>
-              <input id="zona" name="zona" required maxlength="120" placeholder="Ej.: Alto Verde 3"></div>
-          </div>
-          <div class="dos">
-            <div class="campo"><label for="precio">Precio pretendido</label>
-              <input id="precio" name="precio" inputmode="numeric" placeholder="Ej.: 150000"></div>
-            <div class="campo"><label for="moneda">Moneda</label>
-              <select id="moneda" name="moneda"><option value="USD">Dólares</option><option value="ARS">Pesos</option></select></div>
-          </div>
-          <div class="tres">
-            <div class="campo"><label for="m2_terreno">m² de terreno</label><input id="m2_terreno" name="m2_terreno" inputmode="numeric"></div>
-            <div class="campo"><label for="m2_cubiertos">m² cubiertos</label><input id="m2_cubiertos" name="m2_cubiertos" inputmode="numeric"></div>
-            <div class="campo"><label for="dormitorios">Dormitorios</label><input id="dormitorios" name="dormitorios" inputmode="numeric"></div>
-            <div class="campo"><label for="banos">Baños</label><input id="banos" name="banos" inputmode="numeric"></div>
-          </div>
-          <div class="campo"><label for="descripcion">Contanos de tu propiedad (opcional)</label>
-            <textarea id="descripcion" name="descripcion" maxlength="1500" placeholder="Estado, antigüedad, lo que la hace especial…"></textarea></div>
-          <div class="campo"><span class="lbl">Fotos (hasta 12)</span>
-            <label class="subir" for="fotos-in">+ Agregar fotos</label>
-            <input id="fotos-in" type="file" accept="image/*" multiple hidden>
-            <div class="miniaturas" id="miniaturas"></div>
-            <p class="hint">Las revisamos antes de publicar. Si no las tenés a mano, te las pedimos cuando te llamamos.</p></div>
-          <p class="hint">¿No sabés cuánto pedir? <a href="/valuo/">Tasala gratis en Valuo</a>.</p>
-        </fieldset>
+    <section class="bloque" aria-labelledby="t-gratis">
+      <p class="bloque-tit">¿Por qué es gratis?</p>
+      <h2 id="t-gratis">Queremos que Tucumán tenga más y mejor información inmobiliaria.</h2>
+      <div class="tarjetas">
+        <div class="tarjeta"><h3>Sin costo de publicación</h3><p>Publicar tu propiedad en la web de ONE no tiene costo.</p></div>
+        <div class="tarjeta"><h3>Sin exclusividad</h3><p>Podés tenerla publicada en otros lados. La das de baja cuando quieras, con un WhatsApp.</p></div>
+        <div class="tarjeta"><h3>Más compradores</h3><p>Aparece en el buscador y el mapa de ONE, donde buscan los compradores de Tucumán.</p></div>
       </div>
+      <p class="honorarios">Publicar no tiene costo. Si la operación se concreta con ONE, los honorarios son del 3%.</p>
+    </section>
 
-      <div class="panel">
-        <fieldset>
-          <legend>Tus datos</legend>
-          <div class="campo"><label for="nombre">Nombre y apellido</label><input id="nombre" name="nombre" required maxlength="80" autocomplete="name"></div>
-          <div class="dos">
-            <div class="campo"><label for="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" required inputmode="tel" autocomplete="tel" placeholder="381 555 1234"></div>
-            <div class="campo"><label for="email">Mail (opcional)</label><input id="email" name="email" type="email" autocomplete="email" placeholder="tu@mail.com"></div>
-          </div>
-          <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <label class="check"><input type="checkbox" name="novedades" checked> Quiero recibir por mail las visitas y consultas de mi propiedad y el informe semanal del mercado inmobiliario de Tucumán.</label>
-          <label class="check"><input type="checkbox" name="acepta" required> Acepto que ONE Propiedades me contacte para revisar la publicación. Publicar es gratis y no implica exclusividad. Leí la <a href="/privacidad/" target="_blank" style="color:inherit">política de privacidad</a>.</label>
-        </fieldset>
+    <section class="bloque" aria-labelledby="t-suma">
+      <p class="bloque-tit">Lo que suma ONE</p>
+      <h2 id="t-suma">Herramientas para vender mejor.</h2>
+      <div class="tarjetas cuatro">
+        <div class="tarjeta"><h3>Valuo</h3><p>Estimá el valor de tu propiedad con datos reales del mercado de Tucumán.</p><a href="/valuo/">Ir a Valuo →</a></div>
+        <div class="tarjeta"><h3>ACM</h3><p>Análisis Comparativo de Mercado: tu propiedad frente a las de tu mismo barrio o country.</p><a href="#cargar">Pedilo al publicar →</a></div>
+        <div class="tarjeta"><h3>Novedades por mail</h3><p>Las consultas de tu propiedad y el informe semanal del mercado inmobiliario de Tucumán.</p></div>
+        <div class="tarjeta"><h3>Calculadoras</h3><p>Cuota del crédito, rentabilidad y gastos de escritura.</p><a href="/gastos/">Ver gastos de escritura →</a></div>
       </div>
+    </section>
 
-      <button class="btn btn-solid enviar" type="submit">Enviar mi propiedad</button>
-      <p class="msg" id="msg" role="status"></p>
-    </form>
+    <section class="bloque" id="cargar" aria-labelledby="t-cargar">
+      <p class="bloque-tit">Publicá tu propiedad</p>
+      <h2 id="t-cargar">Cargá los datos y te llamamos.</h2>
+      <form class="form" id="pub" novalidate>
+        <div class="panel">
+          <p class="sec">Para que tu propiedad reciba más consultas</p>
+          <ul class="consejos">
+            <li><span><b>Poné el precio.</b> Las propiedades con precio reciben consultas más serias.</span></li>
+            <li><span><b>Sumá entre 8 y 12 fotos</b> con luz natural, horizontales, de todos los ambientes.</span></li>
+            <li><span><b>Contá lo que la hace distinta:</b> ubicación, estado, vista, lo que más te gusta de ella.</span></li>
+          </ul>
+        </div>
 
-    <div class="panel listo" id="listo" hidden>
-      <h2>¡Recibimos tu propiedad!</h2>
-      <p>Te vamos a llamar al WhatsApp que dejaste para pedirte las fotos y revisar los datos con vos.</p>
-      <p><a class="btn btn-solid" href="/">Ver las propiedades de ONE</a></p>
-    </div>
+        <div class="panel">
+          <fieldset>
+            <legend>Tu propiedad</legend>
+            <div class="dos">
+              <div class="campo"><label for="operacion">Operación</label>
+                <select id="operacion" name="operacion" required><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
+              <div class="campo"><label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo" required><option value="casa">Casa</option><option value="departamento">Departamento</option><option value="terreno">Terreno</option><option value="local">Local u oficina</option><option value="otro">Otro</option></select></div>
+            </div>
+            <div class="dos">
+              <div class="campo"><label for="localidad">Localidad</label>
+                <select id="localidad" name="localidad" required><option value="yerba-buena">Yerba Buena</option><option value="san-pablo">San Pablo</option><option value="san-miguel">San Miguel de Tucumán</option><option value="tafi-viejo">Tafí Viejo</option><option value="tafi-del-valle">Tafí del Valle</option><option value="raco">Raco</option><option value="otra">Otra</option></select></div>
+              <div class="campo"><label for="zona">Barrio, country o dirección</label>
+                <input id="zona" name="zona" required maxlength="120" placeholder="Ej.: Alto Verde 3"></div>
+            </div>
+            <div class="dos">
+              <div class="campo"><label for="precio">Precio pretendido</label>
+                <input id="precio" name="precio" inputmode="numeric" placeholder="Ej.: 150000"></div>
+              <div class="campo"><label for="moneda">Moneda</label>
+                <select id="moneda" name="moneda"><option value="USD">Dólares</option><option value="ARS">Pesos</option></select></div>
+            </div>
+            <div class="tres">
+              <div class="campo"><label for="m2_terreno">m² de terreno</label><input id="m2_terreno" name="m2_terreno" inputmode="numeric"></div>
+              <div class="campo"><label for="m2_cubiertos">m² cubiertos</label><input id="m2_cubiertos" name="m2_cubiertos" inputmode="numeric"></div>
+              <div class="campo"><label for="dormitorios">Dormitorios</label><input id="dormitorios" name="dormitorios" inputmode="numeric"></div>
+              <div class="campo"><label for="banos">Baños</label><input id="banos" name="banos" inputmode="numeric"></div>
+            </div>
+            <div class="campo"><label for="descripcion">Contanos de tu propiedad (opcional)</label>
+              <textarea id="descripcion" name="descripcion" maxlength="1400" placeholder="Estado, antigüedad, lo que la hace especial…"></textarea></div>
+            <div class="campo"><span class="lbl">Fotos (hasta 12)</span>
+              <label class="subir" for="fotos-in">+ Agregar fotos</label>
+              <input id="fotos-in" type="file" accept="image/*" multiple hidden>
+              <div class="miniaturas" id="miniaturas"></div>
+              <p class="hint">Las revisamos antes de publicar. Si no las tenés a mano, te las pedimos cuando te llamamos.</p></div>
+            <label class="check"><input type="checkbox" name="acm"> <span>Quiero que ONE me prepare un ACM (Análisis Comparativo de Mercado) de mi propiedad.</span></label>
+            <p class="hint">¿No sabés cuánto pedir? <a href="/valuo/">Estimá el valor en Valuo</a>.</p>
+          </fieldset>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend>Tus datos</legend>
+            <div class="campo"><label for="nombre">Nombre y apellido</label><input id="nombre" name="nombre" required maxlength="80" autocomplete="name"></div>
+            <div class="dos">
+              <div class="campo"><label for="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" required inputmode="tel" autocomplete="tel" placeholder="381 555 1234"></div>
+              <div class="campo"><label for="email">Mail (opcional)</label><input id="email" name="email" type="email" autocomplete="email" placeholder="tu@mail.com"></div>
+            </div>
+            <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <label class="check"><input type="checkbox" name="novedades" checked> <span>Quiero recibir por mail las visitas y consultas de mi propiedad y el informe semanal del mercado inmobiliario de Tucumán.</span></label>
+            <label class="check"><input type="checkbox" name="acepta" required> <span>Acepto que ONE Propiedades me contacte para revisar la publicación. Publicar es gratis y no implica exclusividad. Leí la <a href="/privacidad/" target="_blank" style="color:inherit">política de privacidad</a>.</span></label>
+          </fieldset>
+        </div>
+
+        <button class="btn btn-solid enviar" type="submit">Enviar mi propiedad</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+
+      <div class="panel listo" id="listo" hidden>
+        <h2>¡Recibimos tu propiedad!</h2>
+        <p>Te vamos a llamar al WhatsApp que dejaste para revisar los datos y las fotos con vos.</p>
+        <p><a class="btn btn-solid" href="/">Ver las propiedades de ONE</a></p>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-faq">
+      <p class="bloque-tit">Preguntas frecuentes</p>
+      <h2 id="t-faq">Lo que nos suelen preguntar.</h2>
+      <div class="faq">
+        <details><summary>¿Publicar tiene algún costo?</summary><p>No. Publicar en la web de ONE es gratis. Si la operación se concreta con ONE, los honorarios son del 3%.</p></details>
+        <details><summary>¿Tengo que darle exclusividad a ONE?</summary><p>No. Podés tener tu propiedad publicada en otros portales o con otras inmobiliarias.</p></details>
+        <details><summary>¿Quién atiende las consultas?</summary><p>El equipo de ONE. Te avisamos de cada consulta y coordinamos las visitas con vos.</p></details>
+        <details><summary>¿Cuándo sale publicada?</summary><p>Después de que la revisamos con vos: datos, fotos y precio. Te llamamos dentro de las 48 horas.</p></details>
+        <details><summary>¿Puedo darla de baja?</summary><p>Sí, cuando quieras. Nos escribís por WhatsApp y la sacamos. Sin contratos ni penalidades.</p></details>
+        <details><summary>¿Qué propiedades se pueden publicar?</summary><p>Casas, departamentos, terrenos y locales en venta o alquiler en Tucumán.</p></details>
+      </div>
+      <div class="cierre">
+        <a class="btn btn-solid" href="#cargar">Publicar mi propiedad</a>
+        <p>¿Preferís hablarlo? Escribinos por <a href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20publicar%20mi%20propiedad" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">WhatsApp</a>.</p>
+      </div>
+    </section>
+
   </div>
 </main>
 
@@ -253,7 +357,7 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
   <div class="wrap">
     <img class="foot-logo" src="/logo-cream.png" alt="ONE Propiedades">
     <p class="firma">José Ignacio Nadef</p>
-    <p class="cred">Corredor Inmobiliario · Matr. C.I. 0432 · 381-6363940 · onepropiedades.com.ar</p>
+    <p class="cred">Corredor Inmobiliario · Matr. C.I. 0432 · 381-6363940 · www.onepropiedades.com.ar</p>
     <p class="cred" style="margin-top:10px"><a href="/privacidad/" style="color:inherit">Política de privacidad</a></p>
   </div>
 </footer>
@@ -303,6 +407,7 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
     ["operacion","tipo","localidad","zona","precio","moneda","m2_terreno","m2_cubiertos","dormitorios","banos","descripcion","nombre","whatsapp","email","web"]
       .forEach(function (k) { d[k] = (f.elements[k].value || "").trim(); });
     d.novedades = f.elements.novedades.checked; d.acepta = f.elements.acepta.checked;
+    if (f.elements.acm.checked) d.descripcion = "[Pide ACM] " + d.descripcion;
     d.imagenes = FOTOS.slice();
     var falta = !d.zona ? "zona" : !d.nombre ? "nombre" : !d.whatsapp ? "whatsapp" : "";
     if (falta) { msg.textContent = "Completá los datos marcados."; f.elements[falta].focus(); return; }
@@ -310,7 +415,7 @@ legend{padding:0;margin:0 0 4px;font-weight:700;font-size:1rem}
     btn.disabled = true; msg.textContent = FOTOS.length ? "Enviando la propiedad y " + FOTOS.length + " foto" + (FOTOS.length > 1 ? "s" : "") + "…" : "Enviando…";
     fetch("/api/publicar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "No se pudo enviar."); }); })
-      .then(function () { f.hidden = true; document.getElementById("listo").hidden = false; window.scrollTo(0, 0); })
+      .then(function () { f.hidden = true; var l = document.getElementById("listo"); l.hidden = false; l.scrollIntoView({ block: "center" }); })
       .catch(function (er) { msg.textContent = er.message === "Failed to fetch" ? "Sin conexión. Probá de nuevo." : er.message; })
       .then(function () { btn.disabled = false; });
   });
