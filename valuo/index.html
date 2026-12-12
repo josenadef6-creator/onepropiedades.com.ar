@@ -671,7 +671,7 @@
           <div id="baseNote" class="base-note"></div>
         </div>
       </div>
-      <div class="field">
+      <div class="field only-depto">
         <label id="ubicLbl">Ubicación dentro del barrio</label>
         <div class="seg" data-k="ubic">
           <button data-v="reg">Regular</button>
@@ -828,22 +828,29 @@
       </div>
     </div>
 
-    <div class="sec">
-      <h2><span class="num">5</span>Características excepcionales</h2>
+    <div class="sec only-casa">
+      <h2><span class="num">5</span>El terreno</h2>
       <div class="field">
-        <label>Positivas</label>
-        <div class="seg" data-k="pos">
-          <button data-v="no" class="on">Ninguna</button>
-          <button data-v="det">Detalle puntual</button>
-          <button data-v="dif">Diferencial real</button>
+        <label>Posición del lote</label>
+        <div class="seg" data-k="lote">
+          <button data-v="med" class="on">Medianero</button>
+          <button data-v="esq">Esquina</button>
+          <button data-v="plaza">Frente a plaza o espacio verde</button>
+          <button data-v="peri">Sobre perimetral</button>
         </div>
       </div>
       <div class="field">
-        <label>Negativas</label>
-        <div class="seg" data-k="neg">
-          <button data-v="no" class="on">Ninguna</button>
-          <button data-v="corr">Defecto corregible</button>
-          <button data-v="est">Problema estructural</button>
+        <label>Forma del terreno</label>
+        <div class="seg" data-k="forma">
+          <button data-v="reg" class="on">Regular</button>
+          <button data-v="irr">Irregular</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Topografía</label>
+        <div class="seg" data-k="topo">
+          <button data-v="plano" class="on">Plano</button>
+          <button data-v="desn">Con desnivel</button>
         </div>
       </div>
     </div>
@@ -1144,8 +1151,9 @@ const COEF = {
   coch:   {"0":0.97, "m":0.985, "1":1.00, "2":1.02},
   pileta: {no:1.00, si:1.02},
   amen:   {no:1.00, bas:1.01, buen:1.03, exc:1.05},
-  pos:    {no:1.00, det:1.03, dif:1.07},
-  neg:    {no:1.00, corr:0.95, est:0.80},
+  lote:   {med:1.00, esq:1.04, plaza:1.08, peri:0.92},   // posición del lote en el barrio o country
+  forma:  {reg:1.00, irr:0.95},
+  topo:   {plano:1.00, desn:0.95},
 };
 /* Costo de construcción nueva por m² en Tucumán (USD), según categoría.
    Estándar y Excepcional: relevamiento ONE con arquitectos de Tucumán (nov 2026).
@@ -1170,14 +1178,14 @@ const PESO_DESC = {"0":0.00, "1":0.05, "2":0.10, "3":0.20};
 const MARGEN_BASE = 0.05;          // margen con todos los datos completos
 const MARGEN_SIN_DATOS = 0.07;     // se suma entero sin datos y baja a medida que se completan
 const MARGEN_MANUAL = 0.03;        // extra si el valor de zona se carga a mano
-const MARGEN_EXTRA = {pos_dif:0.02, neg_est:0.03, desc_3:0.01, estado_r1:0.02};
+const MARGEN_EXTRA = {desc_3:0.01, estado_r1:0.02};
 const MUESTRA_MIN = 5;             // menos avisos que esto = muestra chica
 const MARGEN_MUESTRA_CHICA = 0.03; // extra cuando el valor de zona sale de pocos avisos
 
 const LBL = {
   ubic:"Ubicación", cat:"Categoría", estado:"Estado", doc:"Documentación", luz:"Luz",
   ruido:"Ruido", vista:"Vista", coch:"Cocheras", pileta:"Pileta", amen:"Amenities",
-  pos:"Excepcional (+)", neg:"Excepcional (−)"
+  lote:"Posición del lote", forma:"Forma del terreno", topo:"Topografía"
 };
 
 /* ================== LÓGICA ================== */
@@ -1255,8 +1263,8 @@ function fillBase(){
 }
 const TOUCHED = new Set();
 function optKeys(){
-  const base=['ubic','cat','estado','doc','luz','ruido','vista','coch','pos','neg'];
-  return S.tipo==='depto' ? base.concat(['amen','exp']) : base.concat(['pileta']);
+  const base=['cat','estado','doc','luz','ruido','vista','coch'];
+  return S.tipo==='depto' ? ['ubic'].concat(base,['amen','exp']) : base.concat(['pileta','lote','forma','topo']);
 }
 function applyTipo(){
   const depto = S.tipo==='depto';
@@ -1385,15 +1393,13 @@ function calc(){
     ln.className = bad ? 'base-note warn' : 'base-note';
   } else ln.textContent='';
   const sup = cub + semi*PESO_SEMI + libre*PESO_DESC[S.descq];
-  const keys = ['ubic','cat','estado','doc','luz','ruido','vista','coch', S.tipo==='depto'?'amen':'pileta','pos','neg'];
+  const keys = depto ? ['ubic','cat','estado','doc','luz','ruido','vista','coch','amen'] : ['cat','estado','doc','luz','ruido','vista','coch','pileta','lote','forma','topo'];
   let f=1; const rows=[];
   keys.forEach(k=>{ const c=COEF[k][S[k]]; f*=c; if(c!==1) rows.push([LBL[k],c]); });
 
   const valor = base*sup*f;
   const opt = optKeys(), hechos = opt.filter(k=>k==='exp' ? +$('exp').value>0 : TOUCHED.has(k)).length;
   let m = MARGEN_BASE + MARGEN_SIN_DATOS*(1-hechos/opt.length) + (baseManual?MARGEN_MANUAL:0);
-  if(S.pos==='dif') m+=MARGEN_EXTRA.pos_dif;
-  if(S.neg==='est') m+=MARGEN_EXTRA.neg_est;
   if(S.descq==='3') m+=MARGEN_EXTRA.desc_3;
   if(S.estado==='r1') m+=MARGEN_EXTRA.estado_r1;
   if(muestraChica) m+=MARGEN_MUESTRA_CHICA;
@@ -1468,7 +1474,8 @@ function calcCasa(base,cub,semi,desc){
   const ln=$('libreNote');
   if(desc < huella){ ln.textContent=`El terreno (${desc} m²) es menor que lo que ocupa la casa en planta baja (${Math.round(huella)} m²). Revisá los datos.`; ln.className='base-note warn'; }
   else { ln.textContent=''; }
-  const cU = COEF.ubic[S.ubic];
+  const TERR_K = ['lote','forma','topo'];
+  const cU = TERR_K.reduce((a,k)=>a*COEF[k][S[k]],1);
   const terr = desc*base*cU;
   const cubEq = cub + semi*PESO_SEMI;
   if(!COSTO_MAN) $('costo').value = COSTO_M2[S.cat];
@@ -1477,14 +1484,12 @@ function calcCasa(base,cub,semi,desc){
   if(costo<COSTO_RANGO[0]||costo>COSTO_RANGO[1]){ cn.textContent=`Ojo: ${usd(costo)} por m² está fuera de la referencia de Tucumán (${usd(COSTO_RANGO[0])} a ${usd(COSTO_RANGO[1])}).`; cn.className='base-note warn'; }
   else { cn.textContent = COSTO_MAN ? `Valor cargado a mano. Referencia en Tucumán: ${usd(COSTO_RANGO[0])} a ${usd(COSTO_RANGO[1])} por m².` : `Costo de construcción ${(document.querySelector('[data-k="cat"] .on')||{}).textContent?.trim().toLowerCase()||''} en Tucumán. Referencia: desde ${usd(COSTO_RANGO[0])} (económica) hasta ${usd(COSTO_RANGO[1])} (premium de diseño); si conocés el valor, ajustalo.`; cn.className='base-note'; }
   const cons = cubEq*costo*est;
-  const keys = ['doc','luz','ruido','vista','coch','pileta','pos','neg'];
+  const keys = ['doc','luz','ruido','vista','coch','pileta'];
   let f=1; const rows=[];
   keys.forEach(k=>{ const c=COEF[k][S[k]]; f*=c; if(c!==1) rows.push([k,c]); });
   const valor = (terr+cons)*f;
   const opt = optKeys(), hechos = opt.filter(k=>TOUCHED.has(k)).length;
   let m = MARGEN_BASE + MARGEN_SIN_DATOS*(1-hechos/opt.length) + (baseManual?MARGEN_MANUAL:0);
-  if(S.pos==='dif') m+=MARGEN_EXTRA.pos_dif;
-  if(S.neg==='est') m+=MARGEN_EXTRA.neg_est;
   if(S.estado==='r1') m+=MARGEN_EXTRA.estado_r1;
   if(muestraChica) m+=MARGEN_MUESTRA_CHICA;
   liveRes(valor, m, cub, cubEq, f, hechos, opt.length, {terr,cons});
@@ -1495,7 +1500,7 @@ function calcCasa(base,cub,semi,desc){
   const p=lugPlace(), lug=lugarTxt();
   let h=`<div class="st"><b>1</b><span>Terreno${lug?' en '+lug:''}</span><em>${usd(r1000(terr))}</em></div>`;
   h+=`<div class="sub"><span>${m2(desc)} × ${usd(base)} por m² de terreno</span><em>${usd(desc*base)}</em></div>`;
-  if(cU!==1) h+=`<div class="sub"><span>Ubicación del lote: ${optTxt('ubic')}</span><em class="${cU>1?'pos':'neg'}">${pct(cU)}</em></div>`;
+  TERR_K.forEach(k=>{ const c=COEF[k][S[k]]; if(c!==1) h+=`<div class="sub"><span>${LBL[k]}: ${optTxt(k)}</span><em class="${c>1?'pos':'neg'}">${pct(c)}</em></div>`; });
   h+=`<div class="st"><b>2</b><span>Construcción</span><em>${usd(r1000(cons))}</em></div>`;
   h+=`<div class="sub"><span>${m2(cub)} cubiertos${semi?` + ${m2(semi)} semicubiertos al ${Math.round(PESO_SEMI*100)} %`:''} = ${m2(cubEq)}</span><em>${m2(cubEq)}</em></div>`;
   h+=`<div class="sub"><span>${COSTO_MAN?'Valor de construcción cargado':'Costo de construcción '+optTxt('cat')}: ${usd(costo)} por m²</span><em>${usd(cubEq*costo)}</em></div>`;
