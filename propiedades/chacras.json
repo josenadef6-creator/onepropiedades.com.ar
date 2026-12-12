@@ -10,6 +10,7 @@
   "etiqueta": "A estrenar",
   "portada": "ch-frente.jpg",
   "portada_posicion": "",
+  "portada_completa": true,
   "fotos": [
     {
       "foto": "ch-frente.jpg",

@@ -332,6 +332,8 @@ def tarjeta(p):
             esc_attr(p["portada"]), esc_attr("%s en %s" % (p.get("titulo", ""), p["lugar"])), extra)
     else:
         foto = "<span>Próximamente</span>"
+    # "Foto completa": muestra la portada entera (sin recortar) sobre un fondo desenfocado de la misma foto.
+    completa = ' completa" style="--fondo:url(\'%s\')"' % esc_attr(p["portada"]) if (p["portada"] and p.get("portada_completa")) else '"'
     ver = "Ver propiedad" + (" · %d foto%s" % (cant, "" if cant == 1 else "s") if cant else "")
     etiqueta = (p.get("etiqueta") or "").strip()
     tags = '<span class="tag">%s</span>' % esc(etiqueta) if etiqueta else ""
@@ -350,7 +352,7 @@ def tarjeta(p):
     return (
         '      <div class="prop%s" data-link="%s" data-tipo="%s" data-op="%s" data-loc="%s" data-estado="%s" data-usd="%s">\n'
         '        <a class="prop-a" href="%s.html">\n'
-        '        <div class="foto">%s<span class="badge badge-%s">%s</span></div>\n'
+        '        <div class="foto%s>%s<span class="badge badge-%s">%s</span></div>\n'
         '        <div class="body">\n'
         '          <p class="zona">%s</p>\n'
         '          <h3>%s</h3>\n'
@@ -363,7 +365,7 @@ def tarjeta(p):
         '%s'
         '      </div>\n'
     ) % (" cerrada" if cerrada else "", esc_attr(p["link"]), p["tipo"], p["operacion"], p["localidad"],
-         p["estado"], p["precio_usd"] or "", esc_attr(p["link"]), foto, p["estado"], esc(badge),
+         p["estado"], p["precio_usd"] or "", esc_attr(p["link"]), completa, foto, p["estado"], esc(badge),
          esc(p.get("zona")), esc(p.get("titulo")), esc(p.get("datos_tarjeta")), esc(p.get("precio")),
          tags, ver, botones)
 

@@ -224,6 +224,13 @@ collections:
         required: false
         hint: "Qué parte de la foto se ve en la tarjeta. Horizontal y vertical en %. Ej: 50% 30% (más arriba) · Vacío = centrada"
 
+      - label: Mostrar la portada completa
+        name: portada_completa
+        widget: boolean
+        default: false
+        required: false
+        hint: "Marcalo si la foto de portada es vertical o queda muy recortada: en la tarjeta se ve la foto entera, con un fondo desenfocado a los costados."
+
       - label: Fotos de la galería
         name: fotos
         widget: list
