@@ -260,9 +260,9 @@ html{scroll-behavior:smooth}
 .origen em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 /* ---------- quién está detrás ---------- */
 .quien{display:grid;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px}
-@media (min-width:720px){.quien{grid-template-columns:140px 1fr;gap:26px;padding:22px 26px}}
-.quien img{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--soft)}
-@media (min-width:720px){.quien img{width:140px;height:140px}}
+@media (min-width:720px){.quien{grid-template-columns:230px 1fr;gap:28px;padding:22px 26px}}
+.quien img{width:100%;max-width:300px;height:auto;aspect-ratio:6/7;border-radius:14px;object-fit:cover;display:block;box-shadow:0 10px 26px rgba(18,80,79,.16)}
+
 .quien h3{margin:0;font-size:1.15rem}
 .quien .cargo{margin:2px 0 10px;font-size:.82rem;font-weight:600;color:var(--emerald)}
 .quien p{margin:0;font-size:.9rem;color:var(--text-soft)}
@@ -506,7 +506,7 @@ html{scroll-behavior:smooth}
       <p class="bloque-tit">Quién está detrás</p>
       <h2 id="t-quien">Un corredor matriculado revisa cada propiedad.</h2>
       <div class="quien">
-        <img src="/eq-nacho-retrato.jpg" alt="José Ignacio Nadef" loading="lazy" width="140" height="140">
+        <img src="/eq-nacho.jpg" alt="José Ignacio Nadef con su título" loading="lazy" width="600" height="700">
         <div>
           <h3>José Ignacio Nadef</h3>
           <p class="cargo">Corredor Inmobiliario · Matr. C.I. 0432 · Fundador de ONE Propiedades</p>
