@@ -746,6 +746,11 @@
         <input id="costo" type="number" min="0" step="10" placeholder="Ej: 700">
         <div id="costoNote" class="base-note">Referencia en Tucumán: desde US$ 600 (construcción económica) hasta US$ 1.800 (premium de diseño). Se completa con la categoría; si conocés el valor, ajustalo.</div>
       </div>
+      <div class="field si-casa">
+        <label for="edad">Antigüedad de la construcción <span class="hint">(años)</span></label>
+        <input id="edad" type="number" min="0" max="100" step="1" placeholder="Ej: 10">
+        <div id="edadNote" class="base-note">Opcional. Con la antigüedad, la construcción se deprecia por el método de Ross (vida útil de 60 años), combinado con el estado de conservación (Heidecke).</div>
+      </div>
       <div class="field">
         <label>Estado</label>
         <div class="seg" data-k="estado">
@@ -1169,6 +1174,18 @@ const COSTO_M2 = {reg:600, std:700, mb:950, exc:1200};
    en línea con la categoría "Muy buena" a estrenar (USD 950). */
 const ESTADO_CONS = {r1:0.35, r2:0.55, r3:0.72, ok:0.85, new:1.00};
 const ESTADO_TXT = {r1:'a reciclar completo', r2:'reciclar parcial', r3:'para refrescar', ok:'buen estado', new:'a estrenar / refaccionado'};
+/* Depreciación Ross-Heidecke (se usa solo si se carga la antigüedad) */
+const VIDA_UTIL = 60;
+const HEIDECKE = {new:0, ok:0.0252, r3:0.0809, r2:0.181, r1:0.526};
+function rossH(){
+  const el=document.getElementById('edad'); if(!el || el.value==='') return null;
+  const edad=Math.max(0,+el.value), r=Math.min(edad,VIDA_UTIL)/VIDA_UTIL, dr=0.5*(r+r*r), h=HEIDECKE[S.estado]||0;
+  return {edad, dr, h, k:(1-dr)*(1-h)};
+}
+function estDesc(){
+  const R=rossH(); if(!R) return ESTADO_TXT[S.estado];
+  return `${R.edad} año${R.edad===1?'':'s'} · ${ESTADO_TXT[S.estado]} · Ross-Heidecke`;
+}
 const POCOS_AVISOS_TERRENO = 3;   // menos avisos de terrenos en el country = margen extra
 /* Ponderación de superficies */
 const PESO_SEMI = 0.50;
@@ -1455,7 +1472,7 @@ function porQueVale(terr,cons,f,base,desc,cubEq,costo,est){
     <div class="why-row"><span><em style="background:#e0b354"></em>Terreno · ${pt} %</span><b>${usd(r1000(terr))}</b></div>
     <div class="why-src">${m2(desc)} × ${usd(base)} por m² · ${fT}</div>
     <div class="why-row"><span><em style="background:#9be0cf"></em>Construcción · ${100-pt} %</span><b>${usd(r1000(cons))}</b></div>
-    <div class="why-src">${m2(cubEq)} × ${usd(costo)} por m²${est<1?' · '+ESTADO_TXT[S.estado]+' (−'+Math.round((1-est)*100)+' %)':''} · costo relevado con arquitectos de Tucumán</div>`;
+    <div class="why-src">${m2(cubEq)} × ${usd(costo)} por m²${est<1?' · '+estDesc()+' (−'+Math.round((1-est)*100)+' %)':''} · costo relevado con arquitectos de Tucumán</div>`;
   if(f!==1) h+=`<div class="why-row"><span>Ajustes por características</span><b>${f>1?'+':'−'}${Math.abs(Math.round((f-1)*1000)/10).toLocaleString('es-AR')} %</b></div>`;
   if(p && p.av && p.av.length){
     const A=p.av.slice().sort((a,b)=>Math.abs(a[0]-desc)-Math.abs(b[0]-desc)).slice(0,3);
@@ -1469,6 +1486,7 @@ function porQueVale(terr,cons,f,base,desc,cubEq,costo,est){
 /* ---- Casas: terreno + construcción ---- */
 let COSTO_MAN = false;
 $('costo').addEventListener('input',()=>{ COSTO_MAN = true; calc(); });
+$('edad').addEventListener('input',()=>calc());
 $('costo').addEventListener('blur',()=>{ if(!$('costo').value){ COSTO_MAN = false; calc(); } });
 function calcCasa(base,cub,semi,desc){
   const plantas = +S.plantas || 1, huella = cub/plantas + semi;
@@ -1480,7 +1498,7 @@ function calcCasa(base,cub,semi,desc){
   const terr = desc*base*cU;
   const cubEq = cub + semi*PESO_SEMI;
   if(!COSTO_MAN) $('costo').value = COSTO_M2[S.cat];
-  const costo = +$('costo').value || COSTO_M2[S.cat], est = ESTADO_CONS[S.estado];
+  const RH = rossH(), costo = +$('costo').value || COSTO_M2[S.cat], est = RH ? RH.k : ESTADO_CONS[S.estado];
   const cn=$('costoNote');
   if(costo<COSTO_RANGO[0]||costo>COSTO_RANGO[1]){ cn.textContent=`Ojo: ${usd(costo)} por m² está fuera de la referencia de Tucumán (${usd(COSTO_RANGO[0])} a ${usd(COSTO_RANGO[1])}).`; cn.className='base-note warn'; }
   else { cn.textContent = COSTO_MAN ? `Valor cargado a mano. Referencia en Tucumán: ${usd(COSTO_RANGO[0])} a ${usd(COSTO_RANGO[1])} por m².` : `Costo de construcción ${(document.querySelector('[data-k="cat"] .on')||{}).textContent?.trim().toLowerCase()||''} en Tucumán. Referencia: desde ${usd(COSTO_RANGO[0])} (económica) hasta ${usd(COSTO_RANGO[1])} (premium de diseño); si conocés el valor, ajustalo.`; cn.className='base-note'; }
@@ -1505,7 +1523,10 @@ function calcCasa(base,cub,semi,desc){
   h+=`<div class="st"><b>2</b><span>Construcción</span><em>${usd(r1000(cons))}</em></div>`;
   h+=`<div class="sub"><span>${m2(cub)} cubiertos${semi?` + ${m2(semi)} semicubiertos al ${Math.round(PESO_SEMI*100)} %`:''} = ${m2(cubEq)}</span><em>${m2(cubEq)}</em></div>`;
   h+=`<div class="sub"><span>${COSTO_MAN?'Valor de construcción cargado':'Costo de construcción '+optTxt('cat')}: ${usd(costo)} por m²</span><em>${usd(cubEq*costo)}</em></div>`;
-  h+=`<div class="sub"><span>Estado: ${ESTADO_TXT[S.estado]}</span><em class="${est<1?'neg':''}">${est<1?'−'+Math.round((1-est)*100)+'%':'a nuevo'}</em></div>`;
+  if(RH){
+    h+=`<div class="sub"><span>Antigüedad: ${RH.edad} año${RH.edad===1?'':'s'} · método Ross (vida útil ${VIDA_UTIL} años)</span><em class="${RH.dr>0?'neg':''}">${RH.dr>0?'−'+(RH.dr*100).toLocaleString('es-AR',{maximumFractionDigits:1})+'%':'a nuevo'}</em></div>`;
+    h+=`<div class="sub"><span>Estado: ${ESTADO_TXT[S.estado]} · Heidecke</span><em class="${RH.h>0?'neg':''}">${RH.h>0?'−'+(RH.h*100).toLocaleString('es-AR',{maximumFractionDigits:1})+'%':'sin descuento'}</em></div>`;
+  } else h+=`<div class="sub"><span>Estado: ${ESTADO_TXT[S.estado]}</span><em class="${est<1?'neg':''}">${est<1?'−'+Math.round((1-est)*100)+'%':'a nuevo'}</em></div>`;
   h+=`<div class="st"><b>3</b><span>Ajustes por características</span><em class="${f>=1?'pos':'neg'}">${rows.length?pct(f):'sin ajustes'}</em></div>`;
   rows.forEach(([k,c])=>{ h+=`<div class="sub"><span>${LBL[k]}: ${optTxt(k)}</span><em class="${c>1?'pos':'neg'}">${pct(c)}</em></div>`; });
   h+=`<div class="st tot"><b>=</b><span>(${usd(r1000(terr))} + ${usd(r1000(cons))})${rows.length?' '+pct(f):''}</span><em>${usd(r1000(valor))}</em></div>`;
@@ -1537,7 +1558,7 @@ function renderFund(){
   if(L.metodo==='suma'){
     p1=`<div class="ft">Terreno + construcción</div>
       <div class="fd">Terreno: ${m2(L.desc)} × ${usd(L.base)}/m² en ${L.lugar} = <em>${usd(r1000(L.terr))}</em><br>
-      Construcción: ${m2(cubEq)} × ${usd(L.costo)}/m² (${ESTADO_TXT[S.estado]}) = <em>${usd(r1000(L.cons))}</em><br>
+      Construcción: ${m2(cubEq)} × ${usd(L.costo)}/m² (${estDesc()}) = <em>${usd(r1000(L.cons))}</em><br>
       <span style="opacity:.8">El terreno se valoriza por el precio del m² de terreno de su country o barrio; la construcción, por su costo y estado.</span></div>`;
   }
   const terr=(!depto && L.desc>0 && z.lote) ? L.desc*z.lote : 0;
@@ -2681,7 +2702,7 @@ async function generarInforme(){
     const vz=z[S.tipo];
     ref(`Mediana de la zona (${TIPO_TXT[S.tipo]})`, vz?usd(vz)+' por m² construido':'Sin datos suficientes');
     if(z.lote) ref('Mediana de terrenos en la zona', usd(z.lote)+' por m² de terreno'+(z.lrg?` (rango ${usd(z.lrg[0])} a ${usd(z.lrg[1])})`:''));
-    if(LAST.metodo==='suma'){ ref(`Valor del m² de terreno en ${LAST.lugar}`, usd(LAST.base)+' por m² de terreno'); ref('Construcción valorizada', `${Math.round(LAST.sup)} m² × ${usd(LAST.costo)}/m² · ${ESTADO_TXT[S.estado]}`); }
+    if(LAST.metodo==='suma'){ ref(`Valor del m² de terreno en ${LAST.lugar}`, usd(LAST.base)+' por m² de terreno'); ref('Construcción valorizada', `${Math.round(LAST.sup)} m² × ${usd(LAST.costo)}/m² · ${estDesc()}`); }
     else ref('Valor base usado en este cálculo', usd(LAST.base)+' por m²');
     if(LAST.repo && LAST.metodo!=='suma') ref('Costo de construir hoy una casa así (sin terreno)', usd(r1000(LAST.repo))+` · ${usd(LAST.costo)}/m²`);
     ref('Fuentes del análisis','Avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) y referencias de ONE Propiedades');
