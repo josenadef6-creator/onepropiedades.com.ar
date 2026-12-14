@@ -1468,7 +1468,8 @@ function porQueVale(terr,cons,f,base,desc,cubEq,costo,est){
 }
 /* ---- Casas: terreno + construcción ---- */
 let COSTO_MAN = false;
-$('costo').addEventListener('input',()=>{ COSTO_MAN = !!$('costo').value && +$('costo').value!==COSTO_M2[S.cat]; calc(); });
+$('costo').addEventListener('input',()=>{ COSTO_MAN = true; calc(); });
+$('costo').addEventListener('blur',()=>{ if(!$('costo').value){ COSTO_MAN = false; calc(); } });
 function calcCasa(base,cub,semi,desc){
   const plantas = +S.plantas || 1, huella = cub/plantas + semi;
   const ln=$('libreNote');
