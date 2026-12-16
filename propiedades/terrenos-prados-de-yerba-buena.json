@@ -1,0 +1,67 @@
+{
+  "titulo": "Terrenos en venta",
+  "link": "terrenos-prados-de-yerba-buena",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "yerba-buena",
+  "zona": "Yerba Buena · Country Prados de Yerba Buena",
+  "lugar": "Country Prados de Yerba Buena",
+  "precio": "Desde US$ 30.175",
+  "precio_usd": 30175,
+  "m2_terreno": 355,
+  "resumen": "Terrenos de 355 a 440 m² · US$ 85 por m² · con escritura",
+  "datos_tarjeta": "De 355 a 440 m² · US$ 85/m²",
+  "etiqueta": "Con escritura",
+  "portada": "fotos/prados-vista-cerro.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/prados-vista-cerro.jpg",
+      "epigrafe": "Terrenos con vista al cerro"
+    },
+    {
+      "foto": "fotos/prados-terrenos.jpg",
+      "epigrafe": "Terrenos sobre calle interna"
+    },
+    {
+      "foto": "fotos/prados-arboleda.jpg",
+      "epigrafe": "Arboleda"
+    },
+    {
+      "foto": "fotos/prados-calle.jpg",
+      "epigrafe": "Calle interna"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Country Prados de Yerba Buena, La Rinconada"
+    },
+    {
+      "dato": "Superficies",
+      "valor": "De 355 a 440 m²"
+    },
+    {
+      "dato": "Valor por m²",
+      "valor": "US$ 85"
+    },
+    {
+      "dato": "Servicios",
+      "valor": "Agua, luz, gas, fibra óptica y pozo propio"
+    },
+    {
+      "dato": "Seguridad",
+      "valor": "24 horas"
+    },
+    {
+      "dato": "Documentación",
+      "valor": "Con escritura · apto crédito"
+    }
+  ],
+  "ubicacion": "{\"type\": \"Point\", \"coordinates\": [-65.32128, -26.83534]}",
+  "descripcion": "",
+  "orden": 64,
+  "fecha_alta": "2026-12-16"
+}

@@ -1,0 +1,63 @@
+{
+  "titulo": "Terrenos en venta",
+  "link": "terrenos-las-canas",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "yerba-buena",
+  "zona": "Yerba Buena · Las Cañas",
+  "lugar": "Las Cañas, Yerba Buena",
+  "precio": "Desde US$ 31.500",
+  "precio_usd": 31500,
+  "m2_terreno": 420,
+  "resumen": "Terrenos de 420 a 600 m² · US$ 75 por m² · anticipo del 50% y hasta 12 cuotas",
+  "datos_tarjeta": "De 420 a 600 m² · US$ 75/m²",
+  "etiqueta": "Hasta 12 cuotas",
+  "portada": "fotos/las-canas-calle.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/las-canas-calle.jpg",
+      "epigrafe": "Calle interna con vista al cerro"
+    },
+    {
+      "foto": "fotos/las-canas-aerea.jpg",
+      "epigrafe": "Vista aérea"
+    },
+    {
+      "foto": "fotos/las-canas-terrenos.jpg",
+      "epigrafe": "Terrenos y casas construidas"
+    },
+    {
+      "foto": "fotos/las-canas-terrenos-2.jpg",
+      "epigrafe": "Terrenos sobre calle interna"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Las Cañas, Yerba Buena"
+    },
+    {
+      "dato": "Superficies",
+      "valor": "De 420 a 600 m²"
+    },
+    {
+      "dato": "Valor por m²",
+      "valor": "US$ 75"
+    },
+    {
+      "dato": "Forma de pago",
+      "valor": "Anticipo del 50% y hasta 12 cuotas"
+    },
+    {
+      "dato": "Documentación",
+      "valor": "Boleto de compraventa"
+    }
+  ],
+  "ubicacion": "{\"type\": \"Point\", \"coordinates\": [-65.29534, -26.83971]}",
+  "descripcion": "",
+  "orden": 63,
+  "fecha_alta": "2026-12-16"
+}

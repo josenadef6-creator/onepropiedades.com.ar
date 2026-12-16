@@ -1,0 +1,59 @@
+{
+  "titulo": "Terreno en venta",
+  "link": "terreno-country-del-pilar",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "yerba-buena",
+  "zona": "Yerba Buena · Country del Pilar",
+  "lugar": "Country del Pilar",
+  "precio": "US$ 63.000",
+  "precio_usd": 63000,
+  "m2_terreno": 785,
+  "resumen": "785 m² · con escritura · Solano Vera 2800",
+  "datos_tarjeta": "785 m² · Con escritura",
+  "etiqueta": "Con escritura",
+  "portada": "fotos/country-del-pilar-terreno.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/country-del-pilar-terreno.jpg",
+      "epigrafe": "El terreno"
+    },
+    {
+      "foto": "fotos/country-del-pilar-ingreso.jpg",
+      "epigrafe": "Ingreso al country"
+    },
+    {
+      "foto": "fotos/country-del-pilar-vista-cerro.jpg",
+      "epigrafe": "Vista al cerro"
+    },
+    {
+      "foto": "fotos/country-del-pilar-terreno-2.jpg",
+      "epigrafe": "Vista del terreno"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Country del Pilar, Solano Vera 2800"
+    },
+    {
+      "dato": "Superficie",
+      "valor": "785 m²"
+    },
+    {
+      "dato": "Valor por m²",
+      "valor": "US$ 80"
+    },
+    {
+      "dato": "Documentación",
+      "valor": "Con escritura"
+    }
+  ],
+  "ubicacion": "{\"type\": \"Point\", \"coordinates\": [-65.30257, -26.83804]}",
+  "descripcion": "",
+  "orden": 62,
+  "fecha_alta": "2026-12-16"
+}

@@ -1,0 +1,50 @@
+{
+  "titulo": "Terreno en venta",
+  "link": "terreno-ituzaingo-700",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "yerba-buena",
+  "zona": "Yerba Buena · Ituzaingó 700",
+  "lugar": "Ituzaingó 700, Yerba Buena",
+  "precio": "US$ 120.000",
+  "precio_usd": 120000,
+  "m2_terreno": 480,
+  "resumen": "480 m² · con escritura · con pileta",
+  "datos_tarjeta": "480 m² · Con pileta",
+  "etiqueta": "Con escritura",
+  "portada": "fotos/ituzaingo-pileta.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/ituzaingo-pileta.jpg",
+      "epigrafe": "Pileta y jardín"
+    },
+    {
+      "foto": "fotos/ituzaingo-jardin.jpg",
+      "epigrafe": "Vista del terreno"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Ituzaingó 700, Yerba Buena"
+    },
+    {
+      "dato": "Superficie",
+      "valor": "480 m²"
+    },
+    {
+      "dato": "Mejoras",
+      "valor": "Pileta"
+    },
+    {
+      "dato": "Documentación",
+      "valor": "Con escritura"
+    }
+  ],
+  "descripcion": "",
+  "orden": 61,
+  "fecha_alta": "2026-12-16"
+}
