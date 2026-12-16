@@ -14,24 +14,16 @@
   "resumen": "785 m² · con escritura · Solano Vera 2800",
   "datos_tarjeta": "785 m² · Con escritura",
   "etiqueta": "Con escritura",
-  "portada": "fotos/country-del-pilar-terreno.jpg",
+  "portada": "fotos/country-del-pilar-soleado.jpg",
   "portada_posicion": "",
   "fotos": [
     {
-      "foto": "fotos/country-del-pilar-terreno.jpg",
+      "foto": "fotos/country-del-pilar-soleado.jpg",
       "epigrafe": "El terreno"
     },
     {
       "foto": "fotos/country-del-pilar-ingreso.jpg",
       "epigrafe": "Ingreso al country"
-    },
-    {
-      "foto": "fotos/country-del-pilar-vista-cerro.jpg",
-      "epigrafe": "Vista al cerro"
-    },
-    {
-      "foto": "fotos/country-del-pilar-terreno-2.jpg",
-      "epigrafe": "Vista del terreno"
     }
   ],
   "ficha": [
