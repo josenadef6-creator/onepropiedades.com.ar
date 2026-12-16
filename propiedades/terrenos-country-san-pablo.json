@@ -1,0 +1,67 @@
+{
+  "titulo": "Terrenos en venta",
+  "link": "terrenos-country-san-pablo",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "san-pablo",
+  "zona": "San Pablo · Country San Pablo",
+  "lugar": "Country San Pablo",
+  "precio": "Desde US$ 99.000",
+  "precio_usd": 99000,
+  "m2_terreno": 680,
+  "resumen": "5 terrenos de 680 a 770 m² · sectores Golf, Family Plaza, Family Street y Family",
+  "datos_tarjeta": "5 terrenos · de 680 a 770 m²",
+  "etiqueta": "5 disponibles",
+  "portada": "fotos/country-san-pablo-acceso.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/country-san-pablo-acceso.jpg",
+      "epigrafe": "Boulevard de acceso"
+    },
+    {
+      "foto": "fotos/country-san-pablo-dron.jpg",
+      "epigrafe": "Vista aérea"
+    },
+    {
+      "foto": "fotos/country-san-pablo-calle.jpg",
+      "epigrafe": "Calle interna"
+    },
+    {
+      "foto": "fotos/country-san-pablo-sierras.jpg",
+      "epigrafe": "Vista a las sierras"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Country San Pablo, San Pablo"
+    },
+    {
+      "dato": "Golf · 740 m²",
+      "valor": "US$ 154.000"
+    },
+    {
+      "dato": "Family Plaza, frente a plaza · 683 m²",
+      "valor": "US$ 128.000"
+    },
+    {
+      "dato": "Family Street, calle interna · 770 m²",
+      "valor": "US$ 128.000"
+    },
+    {
+      "dato": "Family Street, calle interna · 760 m²",
+      "valor": "US$ 127.000"
+    },
+    {
+      "dato": "Family, perimetral · 680 m²",
+      "valor": "US$ 99.000"
+    }
+  ],
+  "ubicacion": "{\"type\": \"Point\", \"coordinates\": [-65.31979, -26.85192]}",
+  "descripcion": "",
+  "orden": 7,
+  "fecha_alta": "2026-12-16"
+}
