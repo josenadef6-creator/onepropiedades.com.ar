@@ -8,6 +8,10 @@
   "lugar": "",
   "fotos": [
     {
+      "foto": "fotos/the-point-frente.jpg",
+      "epigrafe": "Frente"
+    },
+    {
       "foto": "tp-entrada.jpg",
       "epigrafe": "Entrada"
     },
@@ -51,7 +55,7 @@
   "titulo": "Casa en country",
   "link": "the-point",
   "portada_posicion": "",
-  "portada": "tp-portada.jpg",
+  "portada": "fotos/the-point-frente.jpg",
   "operacion": "venta",
   "estado": "disponible",
   "localidad": "san-pablo",
