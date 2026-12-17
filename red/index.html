@@ -45,7 +45,8 @@ a{color:var(--teal)}
 ol.pasos,ol.reglas{list-style:none;padding:0;margin:20px 0 0;counter-reset:n}
 ol.pasos li,ol.reglas li{counter-increment:n;display:grid;grid-template-columns:38px 1fr;padding:15px 0;border-top:1px solid var(--line)}
 ol.pasos li::before,ol.reglas li::before{content:counter(n);font-weight:600;color:var(--em);font-size:19px}
-ol b{font-weight:600}
+ol b,ul.tuyo b{font-weight:600}
+ul.tuyo{list-style:none;margin:20px 0 0;padding:6px 20px;background:#fff;border:1px solid var(--line);border-radius:18px}ul.tuyo li{position:relative;padding:15px 0 15px 34px}ul.tuyo li+li{border-top:1px solid var(--line)}ul.tuyo li::before{content:"";position:absolute;left:3px;top:20px;width:15px;height:8px;border:solid var(--em);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
 footer{margin-top:52px;background:var(--deep);color:var(--cream);padding:30px 0 40px;font-size:14px}
 footer b{font-weight:600;font-size:16px;display:block}footer span{color:#A9D3CB}footer a{color:#D7EAE5}
 /* formularios */
@@ -118,6 +119,12 @@ const REGLAS = [
   ["Sin datos personales de clientes.", "Ni nombres ni teléfonos en las cargas."],
   ["Quien no cumple recibe un aviso.", "Si se repite, se suspende la cuenta."],
 ];
+const TUYO = [
+  ["No se publican en la web de ONE.", "Ni en la de otra inmobiliaria: quedan dentro de la red."],
+  ["Las ven solo los corredores aprobados.", "Con tu nombre, tu matrícula y tu WhatsApp."],
+  ["Un colega puede pasarle los datos a su cliente.", "La visita y la operación se coordinan con vos."],
+  ["Las cambiás o las sacás cuando quieras.", "También podés darte de baja y se borra todo."],
+];
 let S = { yo: null, mias: [], red: [] }, tab = "cargar";
 
 async function api(cuerpo, ruta = "") {
@@ -175,6 +182,7 @@ function portada() {
   inicio('<header class="hero"><div class="w">' + MARCA + '<h1>Lo que buscás, un colega lo tiene.</h1><p>La red abierta de Tucumán: búsquedas y propiedades entre corredores inmobiliarios. Para todos los matriculados, con o sin exclusividad y sin costo.</p><div class="acc"><button class="btn s" data-a="registro">Sumar mi inmobiliaria</button><button class="btn" data-a="ingreso">Ya tengo cuenta</button></div></div></header>'
     + '<section class="sec"><div class="w"><h2>Escribilo como en el grupo</h2><p>Se ordena solo y te muestra quién lo tiene. Tocá el mensaje y probá con el tuyo.</p><div class="demo"><label for="pr">Tu mensaje</label><textarea id="pr" spellcheck="false"></textarea><div id="prr"></div><div id="hal" class="halla of"></div></div></div></section>'
     + '<section class="sec"><div class="w"><h2>Cómo funciona</h2><ol class="pasos"><li><div><b>Pegás tu mensaje.</b> La red separa zona, tipo, dormitorios y precio.</div></li><li><div><b>Se cruza con lo que cargaron los colegas.</b> Ves solo lo que va con tu cliente.</div></li><li><div><b>Te llega un aviso por mail.</b> Cuando aparece una coincidencia, le escribís al colega por WhatsApp.</div></li><li><div><b>Cierran entre los dos.</b> Cada uno representa a su cliente y le cobra sus honorarios.</div></li></ol></div></section>'
+    + '<section class="sec"><div class="w"><h2>Tus propiedades siguen siendo tuyas</h2><ul class="tuyo">' + TUYO.map(([a, b]) => "<li><b>" + a + "</b> " + b + "</li>").join("") + '</ul><p class="pq">RedTuc la creó y la administra José Ignacio Nadef, de ONE Propiedades. ONE participa con las mismas reglas que todos.</p></div></section>'
     + '<section class="sec"><div class="w"><h2>Reglas de la red</h2><ol class="reglas">' + REGLAS.map(([a, b]) => "<li><div><b>" + a + "</b> " + b + "</div></li>").join("") + "</ol></div></section>" + PIE);
   demo();
   $('[data-a=registro]').onclick = registro; $('[data-a=ingreso]').onclick = () => ingreso();
@@ -183,7 +191,7 @@ function portada() {
 // ---------- cuentas ----------
 const marco = (h) => '<header class="top"><div class="w">' + MARCA + '<button class="lnk" data-a="volver">Volver</button></div></header><main class="app"><div class="w">' + h + "</div></main>";
 function registro() {
-  inicio(marco('<h1>Sumá tu inmobiliaria</h1><p class="baj">Revisamos cada cuenta antes de activarla.</p><form class="f" novalidate>'
+  inicio(marco('<h1>Sumá tu inmobiliaria</h1><p class="baj">Revisamos cada cuenta antes de activarla. Lo que cargues no se publica en la web de ONE.</p><form class="f" novalidate>'
     + '<div><label for="n">Nombre y apellido</label><input id="n" name="nombre" autocomplete="name"></div><div><label for="i">Inmobiliaria</label><input id="i" name="inmobiliaria" autocomplete="organization"></div>'
     + '<div class="f2"><div><label for="m">Matrícula</label><input id="m" name="matricula" autocomplete="off"></div><div><label for="t">WhatsApp</label><input id="t" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="381 555 1234"></div></div>'
     + '<div><label for="e">Mail</label><input id="e" name="email" type="email" inputmode="email" autocomplete="email"></div><input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">'
