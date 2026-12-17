@@ -8,6 +8,7 @@ export const TIPOS = {
   casa: "Casa", duplex: "Dúplex", departamento: "Departamento", terreno: "Terreno", local: "Local",
   oficina: "Oficina", galpon: "Galpón", campo: "Campo / finca", cochera: "Cochera", edificio: "Edificio",
 };
+export const VINCULOS = { exclusiva: "Con exclusividad", autorizada: "Con autorización" };
 export const ZONAS = {
   "yerba-buena": "Yerba Buena", "san-pablo": "San Pablo", "tafi-viejo": "Tafí Viejo", "san-miguel": "San Miguel de Tucumán",
   "barrio-norte": "Barrio Norte", "barrio-sur": "Barrio Sur", centro: "Centro", "cevil-redondo": "Cevil Redondo",
@@ -83,7 +84,7 @@ function leerPrecio(p, operacion) {
 export function leer(texto) {
   const t = String(texto || "").trim();
   const p = plano(t);
-  const r = { clase: null, operacion: null, tipo: null, zonas: [], barrio: "", dormitorios: null, precio: null, moneda: "USD", m2: null, credito: false, urgente: false, texto: t };
+  const r = { clase: null, operacion: null, tipo: null, zonas: [], barrio: "", dormitorios: null, precio: null, moneda: "USD", m2: null, credito: false, urgente: false, vinculo: "", texto: t };
 
   const iBusco = p.search(/\b(busco|buscamos|busca|necesito|necesitamos|compro|cliente (que )?(busca|compra)|pedido|alguien (que )?(tiene|tenga|con)|quien tiene|alguno tiene|tienen|tenes|tendran?)\b/);
   const iTengo = p.search(/\b(tengo|tenemos|ofrezco|ofrecemos|vendo|vendemos|alquilo|dispongo|disponible|en venta|en alquiler|ingreso|nuevo ingreso)\b/);
@@ -121,6 +122,8 @@ export function leer(texto) {
   else { const x = p.match(/\b(\d{1,3})\s*x\s*(\d{1,3})\b/); if (x) r.m2 = x[1] * x[2]; }
   r.credito = /\bcredito\b/.test(p) && !/\b(no|sin)\b[^.,]{0,12}credito/.test(p);
   r.urgente = /\burgente\b/.test(p);
+  const ex = /\b(exclusividad|en exclusiva|autorizacion exclusiva|venta exclusiva)\b/.test(p);
+  if (ex) r.vinculo = /\b(sin|no)\b[^.,]{0,14}exclusiv/.test(p) ? "autorizada" : "exclusiva";
   if (!r.clase && r.tipo && r.precio && !/\?/.test(p)) r.clase = "tengo"; // "Terreno en Alto Verde, US$ 95 mil"
   return r;
 }

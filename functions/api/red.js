@@ -7,15 +7,20 @@
 //
 // GET                → sesión, mis cargas y lo que está activo en la red.
 // GET  ?admin=1      → cuentas y números de la red (solo administrador).
-// POST { accion }    → registro | codigo | entrar | salir | cargar | precio | renovar | reservar | cerrar | borrar | baja
-//                      aprobar | suspender | traer_one (solo administrador)
+// POST { accion }    → registro | codigo | entrar | salir | cargar | precio | vinculo | consultar | renovar | reservar | cerrar | borrar | baja
+//                      aprobar | advertir | suspender | traer_one (solo administrador)
+//
+// Plazo de 48 horas: un colega puede preguntar si una propiedad sigue disponible. Si el dueño de la carga
+// no responde (renovar, cambiar precio, reservar o cerrar) en ese plazo, deja de mostrarse hasta que lo haga.
 
-import { leer, cruzar, resumen, importe, OPERACIONES, TIPOS, ZONAS } from "../../red/lector.js";
+import { leer, cruzar, resumen, importe, OPERACIONES, TIPOS, VINCULOS, ZONAS } from "../../red/lector.js";
 
 const ADMIN = "onepropiedadesok@gmail.com";
 const REMITENTE = { name: "RedTuc", email: "informes@onepropiedades.com.ar" };
 const SITIO = "https://www.onepropiedades.com.ar/red/";
 const DIA = 86400000, VIGENCIA = 30 * DIA, SESION = 60 * DIA, CODIGO = 10 * 60000;
+const PLAZO = 2 * DIA;              // para responder si algo sigue disponible
+const MAX_CONSULTAS = 10;          // consultas de disponibilidad por cuenta y por día
 const MAX_CARGAS = 300;            // cargas activas por cuenta
 const MAX_AVISOS_CUENTA = 8;       // avisos de coincidencia por cuenta y por día
 const MAX_MAILS_DIA = 180;         // tope diario de la red (el plan gratis de Brevo tiene 300 y lo comparte con el informe)
@@ -32,9 +37,12 @@ async function crearTablas(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS red_cargas (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, renovado INTEGER NOT NULL, usuario INTEGER NOT NULL, clase TEXT NOT NULL, operacion TEXT NOT NULL, tipo TEXT NOT NULL, zonas TEXT NOT NULL, barrio TEXT NOT NULL DEFAULT '', dormitorios INTEGER, precio INTEGER, moneda TEXT NOT NULL DEFAULT 'USD', m2 INTEGER, credito INTEGER NOT NULL DEFAULT 0, urgente INTEGER NOT NULL DEFAULT 0, detalle TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', origen TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT 'activa')"),
     db.prepare("CREATE INDEX IF NOT EXISTS red_cargas_activas ON red_cargas (estado, clase, operacion, renovado)"),
     db.prepare("CREATE TABLE IF NOT EXISTS red_mails (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, usuario INTEGER NOT NULL DEFAULT 0, tipo TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS red_consultas (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, carga INTEGER NOT NULL, usuario INTEGER NOT NULL, dueno INTEGER NOT NULL, respondida INTEGER NOT NULL DEFAULT 0)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS red_consultas_carga ON red_consultas (carga, respondida)"),
   ]);
-  // Columnas agregadas después (precio anterior y fecha del cambio): si ya existen, el ALTER falla y se ignora.
-  for (const sql of ["ALTER TABLE red_cargas ADD COLUMN antes INTEGER", "ALTER TABLE red_cargas ADD COLUMN cambio INTEGER"]) {
+  // Columnas agregadas después: precio anterior y fecha del cambio, exclusividad y avisos por incumplimiento. Si ya existen, el ALTER falla y se ignora.
+  for (const sql of ["ALTER TABLE red_cargas ADD COLUMN antes INTEGER", "ALTER TABLE red_cargas ADD COLUMN cambio INTEGER",
+    "ALTER TABLE red_cargas ADD COLUMN vinculo TEXT NOT NULL DEFAULT ''", "ALTER TABLE red_usuarios ADD COLUMN avisos INTEGER NOT NULL DEFAULT 0"]) {
     try { await db.prepare(sql).run(); } catch (e) { /* ya existe */ }
   }
   tablasListas = true;
@@ -134,7 +142,7 @@ async function pedirCodigo(request, env, email) {
 }
 
 // ---------- cargas ----------
-const COLUMNAS = "c.id, c.ts, c.renovado, c.usuario, c.clase, c.operacion, c.tipo, c.zonas, c.barrio, c.dormitorios, c.precio, c.moneda, c.m2, c.credito, c.urgente, c.detalle, c.link, c.estado, c.antes, c.cambio";
+const COLUMNAS = "c.id, c.ts, c.renovado, c.usuario, c.clase, c.operacion, c.tipo, c.zonas, c.barrio, c.dormitorios, c.precio, c.moneda, c.m2, c.credito, c.urgente, c.detalle, c.link, c.estado, c.antes, c.cambio, c.vinculo, (SELECT MAX(q.ts) FROM red_consultas q WHERE q.carga = c.id AND q.respondida = 0) AS consulta";
 const armar = (c) => ({ ...c, zonas: c.zonas ? c.zonas.split(",") : [], credito: !!c.credito, urgente: !!c.urgente });
 function entero(v, min, max) {
   if (v === null || v === undefined || v === "") return null;
@@ -149,7 +157,7 @@ function validar(d) {
     tipo: Object.hasOwn(TIPOS, d.tipo || "") ? d.tipo : "",
     zonas, barrio: limpio(d.barrio, 60), dormitorios: entero(d.dormitorios, 0, 12), precio: entero(d.precio, 1, 1e11),
     moneda: d.moneda === "ARS" ? "ARS" : "USD", m2: entero(d.m2, 1, 1e8), credito: d.credito ? 1 : 0, urgente: d.urgente ? 1 : 0,
-    detalle: String(d.detalle || "").trim().slice(0, 600), link: /^https?:\/\/[^\s"'<>]{4,300}$/i.test(d.link || "") ? d.link : "",
+    detalle: String(d.detalle || "").trim().slice(0, 600), vinculo: d.clase === "tengo" && Object.hasOwn(VINCULOS, d.vinculo || "") ? d.vinculo : "", link: /^https?:\/\/[^\s"'<>]{4,300}$/i.test(d.link || "") ? d.link : "",
   };
   if (!c.clase) return { error: "Marcá si buscás o si tenés." };
   if (!c.operacion) return { error: "Elegí la operación: venta, alquiler o temporario." };
@@ -160,14 +168,16 @@ function validar(d) {
 }
 async function guardar(db, usuario, c, origen = "") {
   const t = Date.now();
-  const r = await db.prepare("INSERT INTO red_cargas (ts, renovado, usuario, clase, operacion, tipo, zonas, barrio, dormitorios, precio, moneda, m2, credito, urgente, detalle, link, origen) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(t, t, usuario, c.clase, c.operacion, c.tipo, c.zonas.join(","), c.barrio, c.dormitorios, c.precio, c.moneda, c.m2, c.credito, c.urgente, c.detalle, c.link, origen).run();
+  const r = await db.prepare("INSERT INTO red_cargas (ts, renovado, usuario, clase, operacion, tipo, zonas, barrio, dormitorios, precio, moneda, m2, credito, urgente, detalle, link, origen, vinculo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(t, t, usuario, c.clase, c.operacion, c.tipo, c.zonas.join(","), c.barrio, c.dormitorios, c.precio, c.moneda, c.m2, c.credito, c.urgente, c.detalle, c.link, origen, c.vinculo).run();
   return r.meta.last_row_id;
 }
 async function activas(db) {
   const r = await db.prepare("SELECT " + COLUMNAS + ", u.nombre, u.inmobiliaria, u.matricula, u.whatsapp FROM red_cargas c JOIN red_usuarios u ON u.id = c.usuario WHERE c.estado = 'activa' AND c.renovado > ? AND u.estado = 'aprobada' ORDER BY c.renovado DESC LIMIT 1500").bind(Date.now() - VIGENCIA).all();
-  return (r.results || []).map(armar);
+  // Lo que un colega consultó y nadie respondió en 48 horas no se muestra.
+  return (r.results || []).map(armar).filter((x) => !x.consulta || x.consulta > Date.now() - PLAZO);
 }
+const responder = (db, carga, ahora) => db.prepare("UPDATE red_consultas SET respondida = ? WHERE carga = ? AND respondida = 0").bind(ahora, carga).run();
 // Le avisa por mail al colega del otro lado cuando aparece una coincidencia completa.
 async function avisar(env, quien, carga, bajo = false) {
   const db = env.DB;
@@ -183,7 +193,7 @@ async function avisar(env, quien, carga, bajo = false) {
     const u = await db.prepare("SELECT email FROM red_usuarios WHERE id = ?").bind(id).first();
     const tengo = carga.clase === "tengo";
     const titulo = tengo ? (bajo ? "Bajó de precio una propiedad para tu cliente" : "Hay una propiedad para tu cliente") : "Hay un cliente para tu propiedad";
-    const cuerpo = "<b>" + esc(resumen(carga)) + "</b><br>" + (carga.precio ? (tengo ? "" : "Hasta ") + esc(importe(carga.precio, carga.moneda)) + "<br>" : "")
+    const cuerpo = "<b>" + esc(resumen(carga)) + "</b><br>" + (carga.precio ? (tengo ? "" : "Hasta ") + esc(importe(carga.precio, carga.moneda)) + "<br>" : "") + (tengo && carga.vinculo ? VINCULOS[carga.vinculo] + "<br>" : "")
       + esc(quien.nombre) + ", " + esc(quien.inmobiliaria) + " (Matr. " + esc(quien.matricula) + ')<br><br><span style="color:#5A6B68">' + (tengo ? "Coincide con tu búsqueda: " : "Coincide con tu propiedad: ") + esc(resumen(suya)) + "</span>";
     const txt = "Hola " + quien.nombre.split(" ")[0] + ", te escribo por RedTuc: " + resumen(carga) + ".";
     await mandar(env, id, "aviso", u.email, titulo + ": " + resumen(carga), mail(titulo, cuerpo, { texto: "Escribirle por WhatsApp", url: "https://wa.me/" + quien.whatsapp + "?text=" + encodeURIComponent(txt) }));
@@ -202,14 +212,14 @@ export async function onRequestGet({ request, env }) {
   if (new URL(request.url).searchParams.get("admin")) {
     if (!esAdmin(u)) return json({ error: "Solo el administrador." }, 403);
     const [cuentas, n] = await db.batch([
-      db.prepare("SELECT u.id, u.ts, u.nombre, u.inmobiliaria, u.matricula, u.whatsapp, u.email, u.estado, (SELECT COUNT(*) FROM red_cargas c WHERE c.usuario = u.id AND c.estado = 'activa') AS cargas FROM red_usuarios u WHERE u.verificado = 1 ORDER BY CASE u.estado WHEN 'pendiente' THEN 0 WHEN 'aprobada' THEN 1 ELSE 2 END, u.ts DESC LIMIT 500"),
+      db.prepare("SELECT u.id, u.ts, u.nombre, u.inmobiliaria, u.matricula, u.whatsapp, u.email, u.estado, u.avisos, (SELECT COUNT(*) FROM red_cargas c WHERE c.usuario = u.id AND c.estado = 'activa') AS cargas, (SELECT COUNT(*) FROM red_consultas q WHERE q.dueno = u.id AND CASE q.respondida WHEN 0 THEN ? ELSE q.respondida END - q.ts > ?) AS vencidas FROM red_usuarios u WHERE u.verificado = 1 ORDER BY CASE u.estado WHEN 'pendiente' THEN 0 WHEN 'aprobada' THEN 1 ELSE 2 END, u.ts DESC LIMIT 500").bind(Date.now(), PLAZO),
       db.prepare("SELECT (SELECT COUNT(*) FROM red_usuarios WHERE estado = 'aprobada') AS cuentas, (SELECT COUNT(*) FROM red_cargas WHERE estado = 'activa' AND clase = 'busco') AS busquedas, (SELECT COUNT(*) FROM red_cargas WHERE estado = 'activa' AND clase = 'tengo') AS propiedades, (SELECT COUNT(*) FROM red_mails WHERE tipo = 'aviso') AS avisos, (SELECT COUNT(*) FROM red_cargas WHERE estado = 'cerrada_red') AS cierres"),
     ]);
     return json({ cuentas: cuentas.results, numeros: n.results[0] });
   }
   if (u.estado !== "aprobada") return json({ yo: yo(u) });
   const mias = await db.prepare("SELECT " + COLUMNAS + " FROM red_cargas c WHERE c.usuario = ? AND c.estado IN ('activa', 'reservada') ORDER BY c.renovado DESC LIMIT 400").bind(u.id).all();
-  return json({ yo: yo(u), mias: (mias.results || []).map(armar), red: (await activas(db)).filter((x) => x.usuario !== u.id), vigencia: VIGENCIA });
+  return json({ yo: yo(u), mias: (mias.results || []).map(armar), red: (await activas(db)).filter((x) => x.usuario !== u.id), vigencia: VIGENCIA, plazo: PLAZO });
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -274,7 +284,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   if (d.accion === "baja") {
     if (esAdmin(u)) return json({ error: "La cuenta administradora no se puede dar de baja." }, 400);
-    await db.batch(["red_cargas", "red_sesiones", "red_mails"].map((t) => db.prepare("DELETE FROM " + t + " WHERE usuario = ?").bind(u.id)).concat(db.prepare("DELETE FROM red_codigos WHERE email = ?").bind(u.email), db.prepare("DELETE FROM red_usuarios WHERE id = ?").bind(u.id)));
+    await db.batch(["red_cargas", "red_sesiones", "red_mails"].map((t) => db.prepare("DELETE FROM " + t + " WHERE usuario = ?").bind(u.id)).concat(db.prepare("DELETE FROM red_consultas WHERE usuario = ? OR dueno = ?").bind(u.id, u.id), db.prepare("DELETE FROM red_codigos WHERE email = ?").bind(u.email), db.prepare("DELETE FROM red_usuarios WHERE id = ?").bind(u.id)));
     return json({ ok: true }, 200, { "set-cookie": galleta("", 0) });
   }
   if (u.estado !== "aprobada") return json({ error: "Tu cuenta todavía está en revisión." }, 403);
@@ -282,6 +292,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (d.accion === "cargar") {
     const { c, error } = validar(d);
     if (error) return json({ error }, 400);
+    if (c.clase === "tengo" && !c.vinculo) return json({ error: "Marcá si la tenés con exclusividad o con autorización del propietario." }, 400);
     const n = await db.prepare("SELECT COUNT(*) AS n FROM red_cargas WHERE usuario = ? AND estado = 'activa'").bind(u.id).first();
     if (n.n >= MAX_CARGAS) return json({ error: "Llegaste al máximo de cargas activas. Cerrá las que ya no van." }, 429);
     const id = await guardar(db, u.id, c);
@@ -295,7 +306,33 @@ export async function onRequestPost({ request, env, waitUntil }) {
       : d.accion === "cerrar" ? "UPDATE red_cargas SET renovado = ?, estado = '" + (d.por_red ? "cerrada_red" : "cerrada") + "' WHERE id = ? AND usuario = ? AND estado IN ('activa', 'reservada')"
       : "DELETE FROM red_cargas WHERE ? > 0 AND id = ? AND usuario = ?";
     const r = await db.prepare(sql).bind(ahora, id, u.id).run();
+    if (!r.meta.changes) return json({ error: "Esa carga no existe o no es tuya." }, 404);
+    await responder(db, id, ahora);
+    return json({ ok: true });
+  }
+  if (d.accion === "vinculo") {
+    if (!Object.hasOwn(VINCULOS, d.vinculo || "")) return json({ error: "Elegí exclusividad o autorización." }, 400);
+    const r = await db.prepare("UPDATE red_cargas SET vinculo = ? WHERE id = ? AND usuario = ? AND clase = 'tengo' AND estado IN ('activa', 'reservada')").bind(d.vinculo, id, u.id).run();
     return r.meta.changes ? json({ ok: true }) : json({ error: "Esa carga no existe o no es tuya." }, 404);
+  }
+  // Un colega pregunta si algo sigue disponible. Al dueño de la carga no se le dice quién preguntó.
+  if (d.accion === "consultar") {
+    const c = (await activas(db)).find((x) => x.id === id);
+    if (!c || c.usuario === u.id || c.clase !== "tengo") return json({ error: "Esa propiedad ya no está en la red." }, 404);
+    if (c.consulta) return json({ ok: true, ya: true });
+    const [hoy, cerca] = await db.batch([
+      db.prepare("SELECT COUNT(*) AS n FROM red_consultas WHERE usuario = ? AND ts > ?").bind(u.id, ahora - DIA),
+      db.prepare("SELECT COUNT(*) AS n FROM red_consultas WHERE carga = ? AND respondida > ?").bind(id, ahora - 7 * DIA),
+    ]);
+    if (cerca.results[0].n) return json({ error: "El colega confirmó hace poco que sigue disponible." }, 429);
+    if (hoy.results[0].n >= MAX_CONSULTAS) return json({ error: "Llegaste al máximo de consultas por hoy." }, 429);
+    const x = await db.prepare("SELECT email FROM red_usuarios WHERE id = ?").bind(c.usuario).first();
+    // El plazo corre solo si el mail salió: nadie pierde visibilidad sin haber sido avisado.
+    const ok = await mandar(env, c.usuario, "consulta", x.email, "¿Sigue disponible? " + resumen(c), mail("¿Sigue disponible?", "<b>" + esc(resumen(c)) + "</b><br>" + esc(importe(c.precio, c.moneda))
+      + "<br><br>Un colega de la red quiere saber si sigue disponible. Confirmalo en las próximas 48 horas. Si no hay respuesta, se oculta hasta que la actualices.", { texto: "Responder", url: SITIO + "#mias" }));
+    if (!ok) return json({ error: "No pudimos avisarle al colega. Escribile por WhatsApp." }, 502);
+    await db.prepare("INSERT INTO red_consultas (ts, carga, usuario, dueno) VALUES (?, ?, ?, ?)").bind(ahora, id, u.id, c.usuario).run();
+    return json({ ok: true });
   }
 
   if (d.accion === "precio") {
@@ -303,7 +340,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!precio) return json({ error: "Escribí el precio nuevo." }, 400);
     const c = await db.prepare("SELECT " + COLUMNAS + " FROM red_cargas c WHERE c.id = ? AND c.usuario = ? AND c.estado = 'activa'").bind(id, u.id).first();
     if (!c) return json({ error: "Esa carga no existe o no es tuya." }, 404);
-    if (precio === c.precio) return json({ ok: true });
+    if (precio === c.precio) { await responder(db, id, ahora); return json({ ok: true }); }
     // El mensaje original también queda con el precio nuevo ("210.000", "210 mil" o "210k").
     const n = (v) => Math.round(v).toLocaleString("es-AR");
     let detalle = c.detalle;
@@ -312,6 +349,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       if (c.precio % 1000 === 0) detalle = detalle.replace(new RegExp("\\b" + c.precio / 1000 + "\\s?(mil|k)\\b", "gi"), n(precio));
     }
     await db.prepare("UPDATE red_cargas SET precio = ?, antes = ?, cambio = ?, renovado = ?, detalle = ? WHERE id = ?").bind(precio, c.precio, ahora, ahora, detalle, id).run();
+    await responder(db, id, ahora);
     // Se vuelve a avisar solo si el cambio abre oportunidades: baja el precio o sube el presupuesto.
     const abre = c.precio && (c.clase === "tengo" ? precio < c.precio : precio > c.precio);
     if (abre) waitUntil(avisar(env, u, { ...armar(c), precio }, c.clase === "tengo"));
@@ -326,6 +364,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await db.prepare("UPDATE red_usuarios SET estado = ? WHERE id = ?").bind(d.accion === "aprobar" ? "aprobada" : "suspendida", id).run();
     if (d.accion === "suspender") await db.prepare("DELETE FROM red_sesiones WHERE usuario = ?").bind(id).run();
     else if (x.estado !== "aprobada") waitUntil(mandar(env, id, "aprobada", x.email, "Tu cuenta en RedTuc está activa", mail("Ya podés usar la red", esc(x.nombre.split(" ")[0]) + ", tu cuenta está activa. Empezá cargando una búsqueda: pegá el mismo mensaje que mandás al grupo.", { texto: "Entrar a la red", url: SITIO })));
+    return json({ ok: true });
+  }
+  if (d.accion === "advertir") {
+    const x = await db.prepare("SELECT * FROM red_usuarios WHERE id = ? AND estado = 'aprobada'").bind(id).first();
+    const motivo = limpio(d.motivo, 300);
+    if (!x || x.id === u.id) return json({ error: "No existe esa cuenta." }, 404);
+    if (motivo.length < 8) return json({ error: "Escribí el motivo del aviso." }, 400);
+    const ok = await mandar(env, id, "advertencia", x.email, "Aviso sobre tu cuenta en RedTuc", mail("Un aviso sobre tu cuenta", esc(x.nombre.split(" ")[0]) + ", hay algo para corregir:<br><br><b>" + esc(motivo)
+      + "</b><br><br>Las reglas son las mismas para todos. Si se repite, la cuenta se suspende. Si creés que es un error, respondé este mail.", { texto: "Revisar mis cargas", url: SITIO + "#mias" }));
+    if (!ok) return json({ error: "No salió el mail, así que el aviso no se registró. Probá de nuevo." }, 502);
+    await db.prepare("UPDATE red_usuarios SET avisos = avisos + 1 WHERE id = ?").bind(id).run();
     return json({ ok: true });
   }
   if (d.accion === "traer_one") {
