@@ -6,10 +6,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Valor catastral y OMITUC en Tucumán · ONE Propiedades</title>
-<meta name="description" content="Qué es el OMITUC, cómo se consulta el valor catastral de un inmueble en Tucumán y cómo influye en el Impuesto de Sellos al escriturar.">
-<meta property="og:title" content="Valor catastral y OMITUC en Tucumán · ONE Propiedades">
-<meta property="og:description" content="Lo que tenés que saber del valor catastral antes de comprar o vender en Tucumán.">
+<title>OMITUC y gastos de escritura en Tucumán · ONE Propiedades</title>
+<meta name="description" content="Qué es el OMITUC y qué gastos hay al comprar o vender en Tucumán: Impuesto de Sellos, boleto, Registro Inmobiliario y escribano.">
+<meta property="og:title" content="OMITUC y gastos de escritura en Tucumán · ONE Propiedades">
+<meta property="og:description" content="Qué es el OMITUC y qué se paga al comprar o vender en Tucumán.">
 <meta property="og:image" content="https://www.onepropiedades.com.ar/og-one.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -128,7 +128,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 .guia .panel p:last-child{margin-bottom:0}
 .guia .panel ul{margin:0;padding-left:18px;line-height:1.6}
 .guia .panel li{margin-bottom:6px}
-.guia a{color:var(--accent);font-weight:600}
+.guia a:not(.btn){color:var(--accent);font-weight:600}
 .dato{display:flex;gap:12px;align-items:baseline;padding:12px 14px;border-radius:12px;background:var(--soft);margin-top:10px}
 .dato b{font-size:1.4rem;color:var(--accent);white-space:nowrap}
 .acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
@@ -159,9 +159,9 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
 
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow">Valor catastral · OMITUC</p>
-    <h1>El valor catastral antes de escriturar</h1>
-    <p class="lede">Qué es el OMITUC, cómo se consulta el valor catastral de un inmueble y cómo influye en lo que se paga al comprar o vender en Tucumán.</p>
+    <p class="eyebrow">Comprar y vender en Tucumán</p>
+    <h1>OMITUC y gastos de escritura</h1>
+    <p class="lede">Qué es el OMITUC y qué se paga al comprar o vender una propiedad, explicado en simple.</p>
   </div>
 </section>
 
@@ -169,25 +169,43 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
   <div class="guia">
     <section class="panel">
       <h2>Qué es el OMITUC</h2>
-      <p>El Observatorio del Mercado Inmobiliario de Tucumán (OMITUC) es una unidad técnica de la Dirección General de Catastro, creada por la Ley Nº 9857 y reglamentada por el Decreto Nº 3275/3 (MEyP). Su función es determinar los valores catastrales de los inmuebles de la provincia con métodos de valuación masiva y criterios de mercado.</p>
-      <p>Catastro aprueba y actualiza esos valores periódicamente mediante resoluciones.</p>
+      <p>Es el Observatorio del Mercado Inmobiliario de Tucumán, un área de la Dirección General de Catastro. Calcula el <strong>valor catastral</strong> de los inmuebles de la provincia: el valor del suelo más el de lo construido.</p>
     </section>
 
     <section class="panel">
-      <h2>Por qué importa al comprar o vender</h2>
-      <p>El valor catastral es la base mínima del Impuesto de Sellos en la transmisión de inmuebles. Desde el 12 de mayo de 2026, con la Ley Nº 9976, el impuesto se liquida sobre el valor catastral vigente a la fecha del acto reducido en un 30%, salvo que el precio pactado sea mayor (Código Tributario de Tucumán, art. 247).</p>
-      <div class="dato"><b>2%</b><span>es la alícuota del Impuesto de Sellos sobre la transferencia de dominio de inmuebles (Ley Impositiva Nº 8467, art. 13). Salvo prueba en contrario, comprador y vendedor lo soportan por partes iguales (Código Tributario, art. 243).</span></div>
-      <p style="margin-top:12px">Por eso, en una propiedad cuyo valor catastral reducido supera el precio de venta, los sellos se calculan sobre el valor catastral y no sobre el precio.</p>
+      <h2>Por qué importa antes de firmar</h2>
+      <p>El Impuesto de Sellos de la escritura se calcula sobre el número más alto entre estos dos:</p>
+      <ul>
+        <li>el precio de venta;</li>
+        <li>el valor catastral con un 30% de descuento.</li>
+      </ul>
+      <p style="margin-top:10px"><strong>Ejemplo.</strong> Una propiedad se vende en US$ 100.000 y su valor catastral equivale a US$ 160.000. Con el 30% de descuento queda en US$ 112.000. Como es mayor que el precio, los sellos se calculan sobre US$ 112.000.</p>
+    </section>
+
+    <section class="panel" id="gastos">
+      <h2>Qué se paga al escriturar</h2>
+      <div class="dato"><b>2%</b><span><strong>Impuesto de Sellos.</strong> Salvo que se pruebe otro acuerdo, la mitad cada parte: 1% el comprador y 1% el vendedor.</span></div>
+      <div class="dato"><b>0,3%</b><span><strong>Registro Inmobiliario.</strong> Tasa por inscribir la propiedad a nombre del comprador.</span></div>
+      <div class="dato" style="flex-wrap:wrap;row-gap:2px"><b style="flex:0 0 100%">A convenir</b><span><strong>Escribano.</strong> Los honorarios se pactan libremente. Cada escribanía exhibe los aranceles sugeridos por el Colegio de Escribanos: pedí el presupuesto antes de firmar, con los certificados incluidos.</span></div>
+      <p style="margin-top:12px"><strong>Ejemplo.</strong> En una venta de US$ 100.000 calculada sobre el precio: US$ 2.000 de sellos, US$ 1.000 cada parte, y US$ 300 de Registro. Se suman los honorarios del escribano.</p>
+      <p>Los honorarios inmobiliarios van aparte.</p>
     </section>
 
     <section class="panel">
-      <h2>El vendedor ya no paga ITI ni Ganancias</h2>
-      <p>El Impuesto a la Transferencia de Inmuebles (ITI) fue derogado por la Ley Nº 27.743. Desde el 1 de enero de 2026, la venta de inmuebles por personas humanas y sucesiones indivisas que no actúan como habitualistas también está exenta del impuesto cedular de Ganancias (Ley Nº 27.802, art. 192, reglamentada por el Decreto Nº 406/2026). En la escritura, el vendedor paga su parte del Impuesto de Sellos y los gastos previos que liquide el escribano.</p>
+      <h2>Si la operación es con boleto</h2>
+      <p>El boleto de compraventa también paga el Impuesto de Sellos completo. El plazo es de 15 días corridos desde la firma.</p>
+      <p>No se paga dos veces: al escriturar se presenta el boleto original con el comprobante. Solo se paga una diferencia si el valor catastral subió desde la firma del boleto.</p>
     </section>
 
     <section class="panel">
       <h2>Vivienda única: exenta de sellos</h2>
-      <p>La adquisición de la vivienda familiar, única y de ocupación permanente está exenta del Impuesto de Sellos (Código Tributario, art. 277 inc. 9, según Ley Nº 9976). Para acceder, el comprador presenta el Informe Nº 4 "No es titular dominial", que acredita que no tiene otra vivienda en la provincia (<a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR Nº 31/2026</a>). En las viviendas de categorías A y B del Manual de Valuaciones de Catastro, la exención solo procede si la compra se financia con un préstamo bancario, y hasta el monto de ese préstamo.</p>
+      <p>La compra de la vivienda familiar, única y de ocupación permanente no paga sellos, ni en el boleto ni en la escritura. El comprador lo acredita con el Informe Nº 4 "No es titular dominial".</p>
+      <p>En las viviendas de categorías A y B de Catastro, la exención vale solo si se compra con préstamo bancario, y hasta el monto de ese préstamo.</p>
+    </section>
+
+    <section class="panel">
+      <h2>El vendedor ya no paga ITI ni Ganancias</h2>
+      <p>El ITI fue derogado en 2024. Desde el 1 de enero de 2026, tampoco pagan Ganancias por la venta de un inmueble las personas humanas y sucesiones indivisas que no se dedican a eso en forma habitual.</p>
     </section>
 
     <section class="panel">
@@ -205,20 +223,21 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
     </section>
 
     <section class="cta">
-      <p><strong>Antes de firmar, consultanos.</strong><br>En ONE revisamos el valor catastral de la propiedad, calculamos los gastos de la operación y te acompañamos hasta la escritura.</p>
+      <p><strong>Antes de firmar, consultanos.</strong><br>En ONE revisamos el valor catastral de la propiedad, te explicamos los gastos de la operación y te acompañamos hasta la escritura.</p>
       <div class="acciones">
         <a class="btn btn-solid" href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20consultar%20por%20el%20valor%20catastral%20de%20una%20propiedad" target="_blank" rel="noopener">Consultar por WhatsApp</a>
-        <a class="btn btn-ghost" href="/gastos/">Calcular gastos de escritura</a>
       </div>
     </section>
   </div>
   <section class="panel fuentes-box" aria-label="Fuentes oficiales">
     <p class="sec">Fuentes oficiales</p>
-    <p class="verif"><span aria-hidden="true">✓</span> Normativa verificada en fuentes oficiales el 10 de diciembre de 2026</p>
+    <p class="verif">Normas de Tucumán consultadas el 17 de diciembre de 2026. Normas nacionales, el 10 de diciembre de 2026.</p>
     <ul class="flist">
       <li><b>Impuesto de Sellos: 2%</b><span>Alícuota sobre los contratos de transferencia de dominio de inmuebles.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva Nº 8467, art. 13 (texto consolidado por Ley Nº 9999)<small>Dirección General de Rentas de Tucumán</small></a></li>
       <li><b>Base imponible de sellos</b><span>Valor catastral vigente a la fecha del acto reducido en un 30%, o el precio pactado si es mayor.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 247 (según Ley Nº 9976, vigente desde el 12/05/2026)<small>Dirección General de Rentas de Tucumán</small></a></li>
       <li><b>Reparto entre las partes</b><span>Las partes responden en forma solidaria y, salvo prueba en contrario, por partes iguales.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 243<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Sellos en el boleto</b><span>Paga el 100% del impuesto. Al escriturar se presenta el original y solo tributa la diferencia si subió el valor catastral.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 248<small>Dirección General de Rentas de Tucumán</small></a></li>
+      <li><b>Plazo de pago</b><span>15 días corridos desde el otorgamiento del acto.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 278<small>Dirección General de Rentas de Tucumán</small></a></li>
       <li><b>Exención por vivienda única</b><span>Adquisición de la vivienda familiar, única y de ocupación permanente. En categorías A y B, solo con préstamo bancario y hasta su monto.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/ctp.pdf" target="_blank" rel="noopener">Código Tributario de Tucumán, art. 277 inc. 9 (según Ley Nº 9976)<small>Dirección General de Rentas de Tucumán</small></a></li>
       <li><b>Requisitos de la exención</b><span>Informe Nº 4 “No es titular dominial” presentado ante el agente de percepción.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/rg/RG31_26.pdf" target="_blank" rel="noopener">Resolución General DGR Nº 31/2026 (BO 18/05/2026)<small>Dirección General de Rentas de Tucumán</small></a></li>
       <li><b>Registro Inmobiliario: 0,3%</b><span>Tasa por la inscripción de actos que transmiten el dominio.</span><a href="https://www.rentastucuman.gob.ar/nomina/rentastuc2/nwx1ut2pa3lo/leyimpositiva.pdf" target="_blank" rel="noopener">Ley Impositiva Nº 8467, art. 25<small>Dirección General de Rentas de Tucumán</small></a></li>
@@ -227,7 +246,7 @@ footer .cred{margin-top:6px;font-size:.8rem;color:var(--mint)}
       <li><b>ITI derogado</b><span>El Impuesto a la Transferencia de Inmuebles dejó de regir el 08/07/2024.</span><a href="https://servicioscf.afip.gob.ar/publico/sitio/contenido/novedad/ver.aspx?id=3808" target="_blank" rel="noopener">Ley Nº 27.743<small>ARCA (ex AFIP)</small></a></li>
       <li><b>Ganancias (cedular) exento</b><span>Venta de inmuebles por personas humanas y sucesiones indivisas no habitualistas, desde el 01/01/2026.</span><a href="https://www.colegio-escribanos.org.ar/2026/03/06/ley-27-802-de-modernizacion-laboral-modificaciones-al-regimen-del-impuesto-cedular/" target="_blank" rel="noopener">Ley Nº 27.802, art. 192, y Decreto Nº 406/2026<small>Colegio de Escribanos de la Ciudad de Buenos Aires</small></a></li>
     </ul>
-    <p class="aviso">Información general sobre la normativa vigente en Tucumán. No reemplaza el asesoramiento del escribano interviniente en cada operación.</p>
+    <p class="aviso">Información general y aproximada. El monto final lo define el escribano en su presupuesto. No reemplaza el asesoramiento del escribano interviniente en cada operación.</p>
   </section>
 </main>
 

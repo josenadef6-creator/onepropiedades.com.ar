@@ -310,7 +310,7 @@ def pagina_propiedad(p, plantilla, plantilla_galeria):
         "[[TITULO]]": esc(titulo),
         "[[PRECIO]]": esc(precio),
         "[[HISTORIAL]]": bloque_historial(p),
-        "[[CUOTA]]": bloque_cuota(p) + bloque_gastos(p),
+        "[[CUOTA]]": bloque_cuota(p) + bloque_escriturar(p),
         "[[RESUMEN]]": esc(p.get("resumen")),
         "[[FICHA]]": ficha,
         "[[SCRIPT_FOTOS]]": script_fotos,
@@ -400,21 +400,11 @@ def bloque_cuota(p):
                str(CUOTA_TNA).replace(".", ","), p["precio_usd"]))
 
 
-# Gastos de escritura del comprador (mismos supuestos que /gastos/, sin exención de vivienda única):
-# sellos 1% (su mitad del 2%), escribano 1,5% + IVA y Registro Inmobiliario 0,3%.
-# Los honorarios inmobiliarios no forman parte de la escritura y no se suman acá.
-GASTOS_COMPRADOR = 0.01 + 0.015 * 1.21 + 0.003
-
-
-def bloque_gastos(p):
-    """Gastos estimados para escriturar, en propiedades en venta disponibles con precio."""
-    if not (p["precio_usd"] and p["operacion"] == "venta" and p["estado"] == "disponible"):
+def bloque_escriturar(p):
+    """Link a la explicación de gastos de escritura y OMITUC (sin montos: los define el escribano)."""
+    if not (p["operacion"] == "venta" and p["estado"] == "disponible"):
         return ""
-    gastos = p["precio_usd"] * GASTOS_COMPRADOR
-    return ('<div class="cuota-est"><p><span>Gastos de escritura</span><b>US$ %s</b></p>'
-            '<p class="cuota-nota">Estimación para el comprador: sellos, escribano y Registro Inmobiliario '
-            '(%s%% del precio). Los honorarios inmobiliarios van aparte. <a href="/gastos/?precio=%d">Ver el detalle</a></p></div>\n'
-            % (fmt_num(int(round(gastos))), ("%.1f" % (GASTOS_COMPRADOR * 100)).replace(".", ","), p["precio_usd"]))
+    return ('<p class="cuota-nota"><a href="/omituc/#gastos">Qué gastos hay al escriturar y qué es el OMITUC</a></p>\n')
 
 
 def bloque_zonas(props):
@@ -492,7 +482,7 @@ def versionar_red():
 
 
 # Páginas fijas que van al sitemap (las propiedades se suman solas).
-PAGINAS_SITEMAP = ["", "valuo/", "publicar/", "calculadora/", "alquileres/", "rentabilidad/", "gastos/", "omituc/", "privacidad/"]
+PAGINAS_SITEMAP = ["", "valuo/", "publicar/", "calculadora/", "alquileres/", "rentabilidad/", "omituc/", "privacidad/"]
 
 
 def escribir_sitemap(props):
