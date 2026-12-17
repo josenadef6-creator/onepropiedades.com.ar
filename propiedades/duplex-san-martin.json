@@ -1,0 +1,98 @@
+{
+  "titulo": "Dúplex a estrenar",
+  "link": "duplex-san-martin",
+  "tipo": "casa",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "san-miguel",
+  "zona": "San Miguel de Tucumán · San Martín 4000",
+  "lugar": "San Martín y Belisario Roldán, San Miguel de Tucumán",
+  "precio": "US$ 150.000",
+  "precio_usd": 150000,
+  "dormitorios": 3,
+  "banos": 2,
+  "m2_cubiertos": 120,
+  "m2_terreno": 90,
+  "resumen": "3 dormitorios, uno en suite · 120 m² construidos aprox. · cochera para dos autos · patio con asador",
+  "datos_tarjeta": "3 dorm. · 2 baños + toilette · 120 m² constr.",
+  "etiqueta": "A estrenar",
+  "portada": "fotos/duplex-san-martin-complejo.jpg",
+  "portada_posicion": "center top",
+  "ubicacion": "{\"type\": \"Point\", \"coordinates\": [-65.25691, -26.81783]}",
+  "fotos": [
+    {
+      "foto": "fotos/duplex-san-martin-complejo.jpg",
+      "epigrafe": "Frente desde la calle"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-ingreso.jpg",
+      "epigrafe": "Ingreso"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-living.jpg",
+      "epigrafe": "Living comedor con salida al patio"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-cocina.jpg",
+      "epigrafe": "Cocina equipada"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-dormitorio.jpg",
+      "epigrafe": "Dormitorio con placard"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-dormitorio-2.jpg",
+      "epigrafe": "Dormitorio al frente"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-bano.jpg",
+      "epigrafe": "Baño"
+    },
+    {
+      "foto": "fotos/duplex-san-martin-escalera.jpg",
+      "epigrafe": "Escalera"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "San Martín y Belisario Roldán, frente al Colegio Loyola"
+    },
+    {
+      "dato": "Superficie construida",
+      "valor": "120 m² aprox., en dos plantas"
+    },
+    {
+      "dato": "Terreno",
+      "valor": "90 m² (6 x 15 m)"
+    },
+    {
+      "dato": "Dormitorios",
+      "valor": "3, con placares; el principal en suite"
+    },
+    {
+      "dato": "Baños",
+      "valor": "2 baños y toilette"
+    },
+    {
+      "dato": "Cochera",
+      "valor": "Para dos autos, con rejas corredizas"
+    },
+    {
+      "dato": "Cocina",
+      "valor": "Equipada con muebles y termotanque"
+    },
+    {
+      "dato": "Exterior",
+      "valor": "Patio con asador"
+    },
+    {
+      "dato": "Complejo",
+      "valor": "6 unidades, en etapa final"
+    }
+  ],
+  "orden": 55,
+  "descripcion": "",
+  "fecha_alta": "2026-12-17"
+}
