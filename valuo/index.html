@@ -1747,7 +1747,8 @@ const HIST = Object.fromEntries(MESES_AV.map(m=>[m,Object.fromEntries(PLACES.fil
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 /* tendencia mes contra mes de cada country (como el "market trend" de Redfin) */
 const MES_ANT = MESES_AV.length>1 ? MESES_AV[MESES_AV.length-2] : null;
-function tendDe(p){ if(!MES_ANT||!p||p.sd) return null; const a=HIST[MES_ANT]&&HIST[MES_ANT][p.id], b=HIST[ULT]&&HIST[ULT][p.id]; return a&&b ? b/a-1 : null; }
+function tendDe(p){ if(!MES_ANT||!p||p.sd) return null; const a=HIST[MES_ANT]&&HIST[MES_ANT][p.id], b=HIST[ULT]&&HIST[ULT][p.id]; /* con un solo aviso en alguno de los dos meses no se muestra variación: sería comparar dos terrenos distintos */
+  const c=m=>((AV[m].places[p.n]||{}).c||0); return a&&b&&c(MES_ANT)>1&&c(ULT)>1 ? b/a-1 : null; }
 function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
 const red500 = n => Math.round(n/500)*500;
