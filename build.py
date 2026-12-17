@@ -490,7 +490,7 @@ def escribir_sitemap(props):
              '<?xml version="1.0" encoding="UTF-8"?>\n'
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + filas + "</urlset>\n")
     escribir(os.path.join(SALIDA, "robots.txt"),
-             "User-agent: *\nDisallow: /admin/\nDisallow: /equipo/\nDisallow: /reporte/\n\nSitemap: %ssitemap.xml\n" % DOMINIO)
+             "User-agent: *\nDisallow: /admin/\nDisallow: /equipo/\nDisallow: /reporte/\nDisallow: /red/\n\nSitemap: %ssitemap.xml\n" % DOMINIO)
 
 
 def main():
