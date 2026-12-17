@@ -74,7 +74,7 @@ collections:
         options:
           - { label: Disponible, value: disponible }
           - { label: Reservada, value: reservada }
-          - { label: Vendida, value: vendida }
+          - { label: Vendido, value: vendida }
           - { label: Alquilada, value: alquilada }
 
       - label: Vendedor a cargo

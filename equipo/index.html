@@ -279,7 +279,7 @@
       return '<article class="prop" data-link="' + esc(p.link) + '">' +
         '<div class="prop-top">' +
           (p.foto ? '<img class="mini" src="/' + esc(p.foto) + '" alt="">' : '<div class="mini"></div>') +
-          "<div><h2>" + esc(p.titulo) + (cerrada(p) ? '<span class="chip vendida">' + esc(p.estado) + "</span>" : "") + "</h2>" +
+          "<div><h2>" + esc(p.titulo) + (cerrada(p) ? '<span class="chip vendida">' + esc(p.estado === "vendida" ? "vendido" : p.estado) + "</span>" : "") + "</h2>" +
           '<p class="meta">' + esc(p.zona) + " · " + esc(p.precio || "Consultar") + " · " + esc(p.vendedor) + "</p>" +
           '<p class="meta">' + (d.ultimo_registro ? "Último registro: " + esc(d.ultimo_registro) + " · " + d.registros + " en total" : "Sin registros de visitas u ofertas") + "</p></div>" +
           '<div class="etapa"><label for="et-' + esc(p.link) + '">Etapa</label><select id="et-' + esc(p.link) + '" data-etapa="' + esc(p.link) + '">' + opciones + "</select></div>" +

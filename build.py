@@ -49,7 +49,7 @@ LOCALIDADES = {
     "otra": {"nombre": "Otras zonas", "centro": None},
 }
 OPERACIONES = {"venta": "En venta", "alquiler": "En alquiler"}
-ESTADOS = {"disponible": "", "reservada": "Reservada", "vendida": "Vendida", "alquilada": "Alquilada"}
+ESTADOS = {"disponible": "", "reservada": "Reservada", "vendida": "Vendido", "alquilada": "Alquilada"}
 
 # Archivos y carpetas del repo que NO se publican.
 NO_PUBLICAR = {
