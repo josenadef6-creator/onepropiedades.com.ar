@@ -1,4 +1,4 @@
-// Red Tuc MLS · red de búsquedas y propiedades entre corredores matriculados de Tucumán.
+// La Red MLS · red de búsquedas y propiedades entre corredores matriculados de Tucumán.
 // Página: onepropiedades.com.ar/red. Usa la base D1 (binding "DB"), CLAVE_SECRETA y BREVO_API_KEY.
 //
 // Cómo se entra: sin contraseña. Se pide un código de 6 números que llega por mail.
@@ -7,13 +7,13 @@
 //
 // GET                → sesión, mis cargas y lo que está activo en la red.
 // GET  ?admin=1      → cuentas y números de la red (solo administrador).
-// POST { accion }    → registro | codigo | entrar | salir | cargar | renovar | cerrar | borrar | baja
+// POST { accion }    → registro | codigo | entrar | salir | cargar | renovar | reservar | cerrar | borrar | baja
 //                      aprobar | suspender | traer_one (solo administrador)
 
 import { leer, cruzar, resumen, importe, OPERACIONES, TIPOS, ZONAS } from "../../red/lector.js";
 
 const ADMIN = "onepropiedadesok@gmail.com";
-const REMITENTE = { name: "Red Tuc MLS", email: "informes@onepropiedades.com.ar" };
+const REMITENTE = { name: "La Red MLS", email: "informes@onepropiedades.com.ar" };
 const SITIO = "https://www.onepropiedades.com.ar/red/";
 const DIA = 86400000, VIGENCIA = 30 * DIA, SESION = 60 * DIA, CODIGO = 10 * 60000;
 const MAX_CARGAS = 300;            // cargas activas por cuenta
@@ -74,7 +74,7 @@ function mail(titulo, cuerpo, boton) {
   return '<!doctype html><html lang="es"><body style="margin:0;background:#F7F2E8;font-family:Poppins,Segoe UI,Arial,sans-serif;color:#2B3A38">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 14px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-top:5px solid #1A6B6B">'
-    + '<tr><td style="padding:26px 28px 6px;font-size:15px;font-weight:600;color:#1A6B6B">Red Tuc MLS</td></tr>'
+    + '<tr><td style="padding:26px 28px 6px;font-size:15px;font-weight:600;color:#1A6B6B">La Red MLS</td></tr>'
     + '<tr><td style="padding:6px 28px 0;font-size:22px;line-height:1.3;font-weight:600;color:#12504F">' + titulo + "</td></tr>"
     + '<tr><td style="padding:14px 28px 8px;font-size:16px;line-height:1.55">' + cuerpo + "</td></tr>"
     + (boton ? '<tr><td style="padding:8px 28px 10px"><a href="' + esc(boton.url) + '" style="display:inline-block;background:#1A6B6B;color:#F7F2E8;text-decoration:none;font-weight:600;font-size:16px;padding:13px 22px;border-radius:10px">' + esc(boton.texto) + "</a></td></tr>" : "")
@@ -89,7 +89,7 @@ async function mandar(env, usuario, tipo, para, asunto, html) {
   const r = await fetch((env.BREVO_URL || "https://api.brevo.com/v3") + "/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, accept: "application/json", "content-type": "application/json" },
-    body: JSON.stringify({ sender: REMITENTE, replyTo: { email: ADMIN, name: "Red Tuc MLS" }, to: [{ email: para }], subject: asunto, htmlContent: html, tags: ["red-" + tipo] }),
+    body: JSON.stringify({ sender: REMITENTE, replyTo: { email: ADMIN, name: "La Red MLS" }, to: [{ email: para }], subject: asunto, htmlContent: html, tags: ["red-" + tipo] }),
   });
   if (!r.ok) return false;
   await env.DB.prepare("INSERT INTO red_mails (ts, usuario, tipo) VALUES (?, ?, ?)").bind(Date.now(), usuario, tipo).run();
@@ -181,7 +181,7 @@ async function avisar(env, quien, carga) {
     const titulo = tengo ? "Hay una propiedad para tu cliente" : "Hay un cliente para tu propiedad";
     const cuerpo = "<b>" + esc(resumen(carga)) + "</b><br>" + (carga.precio ? (tengo ? "" : "Hasta ") + esc(importe(carga.precio, carga.moneda)) + "<br>" : "")
       + esc(quien.nombre) + ", " + esc(quien.inmobiliaria) + " (Matr. " + esc(quien.matricula) + ')<br><br><span style="color:#5A6B68">' + (tengo ? "Coincide con tu búsqueda: " : "Coincide con tu propiedad: ") + esc(resumen(suya)) + "</span>";
-    const txt = "Hola " + quien.nombre.split(" ")[0] + ", te escribo por la Red Tuc MLS: " + resumen(carga) + ".";
+    const txt = "Hola " + quien.nombre.split(" ")[0] + ", te escribo por La Red MLS: " + resumen(carga) + ".";
     await mandar(env, id, "aviso", u.email, titulo + ": " + resumen(carga), mail(titulo, cuerpo, { texto: "Escribirle por WhatsApp", url: "https://wa.me/" + quien.whatsapp + "?text=" + encodeURIComponent(txt) }));
   }
   return porColega.size;
@@ -204,7 +204,7 @@ export async function onRequestGet({ request, env }) {
     return json({ cuentas: cuentas.results, numeros: n.results[0] });
   }
   if (u.estado !== "aprobada") return json({ yo: yo(u) });
-  const mias = await db.prepare("SELECT " + COLUMNAS + " FROM red_cargas c WHERE c.usuario = ? AND c.estado = 'activa' ORDER BY c.renovado DESC LIMIT 400").bind(u.id).all();
+  const mias = await db.prepare("SELECT " + COLUMNAS + " FROM red_cargas c WHERE c.usuario = ? AND c.estado IN ('activa', 'reservada') ORDER BY c.renovado DESC LIMIT 400").bind(u.id).all();
   return json({ yo: yo(u), mias: (mias.results || []).map(armar), red: (await activas(db)).filter((x) => x.usuario !== u.id), vigencia: VIGENCIA });
 }
 
@@ -285,9 +285,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json({ ok: true, id });
   }
   const id = entero(d.id, 1, 1e12);
-  if (d.accion === "renovar" || d.accion === "cerrar" || d.accion === "borrar") {
-    const sql = d.accion === "renovar" ? "UPDATE red_cargas SET renovado = ? WHERE id = ? AND usuario = ? AND estado = 'activa'"
-      : d.accion === "cerrar" ? "UPDATE red_cargas SET renovado = ?, estado = '" + (d.por_red ? "cerrada_red" : "cerrada") + "' WHERE id = ? AND usuario = ? AND estado = 'activa'"
+  if (["renovar", "reservar", "cerrar", "borrar"].includes(d.accion)) {
+    const sql = d.accion === "renovar" ? "UPDATE red_cargas SET renovado = ?, estado = 'activa' WHERE id = ? AND usuario = ? AND estado IN ('activa', 'reservada')"
+      : d.accion === "reservar" ? "UPDATE red_cargas SET renovado = ?, estado = 'reservada' WHERE id = ? AND usuario = ? AND estado = 'activa'"
+      : d.accion === "cerrar" ? "UPDATE red_cargas SET renovado = ?, estado = '" + (d.por_red ? "cerrada_red" : "cerrada") + "' WHERE id = ? AND usuario = ? AND estado IN ('activa', 'reservada')"
       : "DELETE FROM red_cargas WHERE ? > 0 AND id = ? AND usuario = ?";
     const r = await db.prepare(sql).bind(ahora, id, u.id).run();
     return r.meta.changes ? json({ ok: true }) : json({ error: "Esa carga no existe o no es tuya." }, 404);
@@ -300,7 +301,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!x || x.id === u.id) return json({ error: "No existe esa cuenta." }, 404);
     await db.prepare("UPDATE red_usuarios SET estado = ? WHERE id = ?").bind(d.accion === "aprobar" ? "aprobada" : "suspendida", id).run();
     if (d.accion === "suspender") await db.prepare("DELETE FROM red_sesiones WHERE usuario = ?").bind(id).run();
-    else if (x.estado !== "aprobada") waitUntil(mandar(env, id, "aprobada", x.email, "Tu cuenta en la Red Tuc MLS está activa", mail("Ya podés usar la red", esc(x.nombre.split(" ")[0]) + ", tu cuenta está activa. Empezá cargando una búsqueda: pegá el mismo mensaje que mandás al grupo.", { texto: "Entrar a la red", url: SITIO })));
+    else if (x.estado !== "aprobada") waitUntil(mandar(env, id, "aprobada", x.email, "Tu cuenta en La Red MLS está activa", mail("Ya podés usar la red", esc(x.nombre.split(" ")[0]) + ", tu cuenta está activa. Empezá cargando una búsqueda: pegá el mismo mensaje que mandás al grupo.", { texto: "Entrar a la red", url: SITIO })));
     return json({ ok: true });
   }
   if (d.accion === "traer_one") {
@@ -308,7 +309,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const base = new URL(request.url).origin;
     const r = await (env.ASSETS ? env.ASSETS.fetch(new Request(base + "/datos/propiedades.json")) : fetch(base + "/datos/propiedades.json"));
     if (!r.ok) return json({ error: "No pude leer las propiedades de la web." }, 502);
-    const ya = new Set(((await db.prepare("SELECT origen FROM red_cargas WHERE usuario = ? AND estado = 'activa' AND origen != ''").bind(u.id).all()).results || []).map((x) => x.origen));
+    const ya = new Set(((await db.prepare("SELECT origen FROM red_cargas WHERE usuario = ? AND estado IN ('activa', 'reservada') AND origen != ''").bind(u.id).all()).results || []).map((x) => x.origen));
     let n = 0;
     for (const p of await r.json()) {
       if (p.estado !== "disponible" || p.dueno || !p.usd || ya.has("one:" + p.link)) continue;

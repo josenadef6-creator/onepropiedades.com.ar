@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Red Tuc MLS · Corredores inmobiliarios de Tucumán</title>
+<title>La Red MLS · Corredores inmobiliarios de Tucumán</title>
 <meta name="description" content="Red de búsquedas y propiedades entre corredores inmobiliarios matriculados de Tucumán.">
 <meta name="theme-color" content="#12504F">
+<link rel="manifest" href="/red/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/red/icono-192.png">
+<meta name="apple-mobile-web-app-title" content="La Red MLS">
+<meta property="og:title" content="La Red MLS">
+<meta property="og:description" content="Búsquedas y propiedades entre corredores inmobiliarios matriculados de Tucumán.">
+<meta property="og:image" content="https://www.onepropiedades.com.ar/red/og-red.jpg">
+<meta property="og:url" content="https://www.onepropiedades.com.ar/red/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231A6B6B'/%3E%3Cg fill='none' stroke-width='3'%3E%3Ccircle cx='16' cy='20' r='8' stroke='%23F7F2E8'/%3E%3Ccircle cx='24' cy='20' r='8' stroke='%2379C1B8'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
@@ -89,7 +96,7 @@ import { leer, separar, cruzar, resumen, importe, OPERACIONES, TIPOS, ZONAS } fr
 const raiz = document.getElementById("raiz");
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s, e = raiz) => e.querySelector(s), $$ = (s, e = raiz) => [...e.querySelectorAll(s)];
-const MARCA = '<div class="marca"><svg viewBox="0 0 34 24" fill="none" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><circle cx="22" cy="12" r="9.5" stroke="#79C1B8"/></svg>Red Tuc MLS</div>';
+const MARCA = '<div class="marca"><svg viewBox="0 0 34 24" fill="none" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><circle cx="22" cy="12" r="9.5" stroke="#79C1B8"/></svg>La Red MLS</div>';
 const PIE = '<footer><div class="w"><b>José Ignacio Nadef</b><span>Corredor Inmobiliario · Matr. C.I. 0432</span><p style="margin-top:14px"><a href="/privacidad/">Política de privacidad</a></p></div></footer>';
 const REGLAS = [
   ["Solo corredores con matrícula vigente.", "Cada cuenta se revisa antes de activarla."],
@@ -168,7 +175,7 @@ const IC = {
   mias: '<path d="M5 6h14M5 12h14M5 18h9"/>', cuentas: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.400 2 7 6"/>',
 };
 function cruces() {
-  return S.mias.map((m) => ({ m, l: S.red.filter((x) => x.clase !== m.clase).map((x) => ({ x, r: m.clase === "busco" ? cruzar(m, x) : cruzar(x, m) })).filter((y) => y.r).sort((a, b) => (a.r.nivel === "coincide" ? 0 : 1) - (b.r.nivel === "coincide" ? 0 : 1) || a.r.ver.length - b.r.ver.length) })).filter((g) => g.l.length);
+  return S.mias.filter((m) => m.estado === "activa").map((m) => ({ m, l: S.red.filter((x) => x.clase !== m.clase).map((x) => ({ x, r: m.clase === "busco" ? cruzar(m, x) : cruzar(x, m) })).filter((y) => y.r).sort((a, b) => (a.r.nivel === "coincide" ? 0 : 1) - (b.r.nivel === "coincide" ? 0 : 1) || a.r.ver.length - b.r.ver.length) })).filter((g) => g.l.length);
 }
 function entrar() {
   if (!S.yo) return portada();
@@ -187,14 +194,24 @@ function ir(t) {
   VISTAS[t]($("#v")); scrollTo(0, 0);
 }
 const dias = (ts) => Math.max(0, Math.floor((Date.now() - ts) / 864e5));
+// Compartir: abre el menú del celular; si no hay, copia el texto.
+async function compartir(b, texto) {
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text: texto }); } catch (e) {} return; }
+  const n = b.textContent; try { await navigator.clipboard.writeText(texto); b.textContent = "Texto copiado"; } catch (e) { prompt("Copiá el texto:", texto); } setTimeout(() => (b.textContent = n), 2200);
+}
+const datos = (x) => resumen(x) + "\n" + OPERACIONES[x.operacion] + (x.precio ? ": " + (x.clase === "busco" ? "hasta " : "") + importe(x.precio, x.moneda) : "") + (x.credito ? "\nApta crédito" : "");
+// Para el grupo: la carga con el link de la red. Para el cliente: los datos, sin nombrar al colega.
+const paraGrupo = (x) => (x.clase === "busco" ? "BUSCO" : "TENGO") + (x.urgente ? " (urgente)" : "") + "\n" + datos(x) + "\n\n" + S.yo.nombre + ", " + S.yo.inmobiliaria + "\nCargada en La Red MLS: www.onepropiedades.com.ar/red";
+const paraCliente = (x) => "Te paso una propiedad que va con lo que buscás:\n\n" + datos(x) + "\n\n¿Querés que coordinemos una visita?\n" + S.yo.nombre + ", " + S.yo.inmobiliaria + " (Matr. " + S.yo.matricula + ")";
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; const x = [...S.mias, ...S.red].find((y) => y.id === +b.dataset.id); if (x) compartir(b, b.dataset.s === "cliente" ? paraCliente(x) : paraGrupo(x)); });
 const hace = (ts) => (dias(ts) === 0 ? "Hoy" : dias(ts) === 1 ? "Ayer" : "Hace " + dias(ts) + " días");
 function tarjeta(x, { r, pie = "", contacto = true } = {}) {
-  const txt = "Hola " + (x.nombre || "").split(" ")[0] + ", te escribo por la Red Tuc MLS por tu " + (x.clase === "busco" ? "búsqueda" : "propiedad") + ": " + resumen(x) + (x.precio ? ", " + importe(x.precio, x.moneda) : "") + ".";
+  const txt = "Hola " + (x.nombre || "").split(" ")[0] + ", te escribo por La Red MLS por tu " + (x.clase === "busco" ? "búsqueda" : "propiedad") + ": " + resumen(x) + (x.precio ? ", " + importe(x.precio, x.moneda) : "") + ".";
   return '<article class="it"><div class="et1"><span>' + (x.clase === "busco" ? "Busca" : "Tiene") + " · " + OPERACIONES[x.operacion] + (x.urgente ? ' · <span class="u">Urgente</span>' : "") + "</span><span>" + hace(x.renovado) + "</span></div><h3>" + esc(resumen(x)) + "</h3>"
     + (x.precio ? '<div class="pr">' + (x.clase === "busco" ? "Hasta " : "") + importe(x.precio, x.moneda) + "</div>" : "") + (x.credito ? '<p class="pq" style="margin-top:3px">Apta crédito</p>' : "")
     + (x.detalle ? '<p class="de">' + esc(x.detalle) + "</p>" : "")
     + (r ? '<p style="margin-top:11px"><span class="ok ' + (r.nivel === "coincide" ? "" : "p") + '">' + (r.nivel === "coincide" ? "Coincide" : "Posible") + '</span></p><p class="pq">' + esc((r.ver.length ? r.ver : r.ok).join(" · ")) + "</p>" : "")
-    + (contacto ? '<p class="qu"><b style="font-weight:600">' + esc(x.nombre) + "</b>, " + esc(x.inmobiliaria) + '<br><span style="color:var(--soft)">Matr. ' + esc(x.matricula) + '</span></p><div class="acc2"><a class="btn s ch" target="_blank" rel="noopener" href="https://wa.me/' + esc(x.whatsapp) + "?text=" + encodeURIComponent(txt) + '">Escribir por WhatsApp</a>' + (x.link ? '<a class="btn ch" target="_blank" rel="noopener nofollow" href="' + esc(x.link) + '">Ver ficha</a>' : "") + "</div>" : "") + pie + "</article>";
+    + (contacto ? '<p class="qu"><b style="font-weight:600">' + esc(x.nombre) + "</b>, " + esc(x.inmobiliaria) + '<br><span style="color:var(--soft)">Matr. ' + esc(x.matricula) + '</span></p><div class="acc2"><a class="btn s ch" target="_blank" rel="noopener" href="https://wa.me/' + esc(x.whatsapp) + "?text=" + encodeURIComponent(txt) + '">Escribir por WhatsApp</a>' + (x.link ? '<a class="btn ch" target="_blank" rel="noopener nofollow" href="' + esc(x.link) + '">Ver ficha</a>' : "") + (x.clase === "tengo" ? '<button class="btn ch" data-s="cliente" data-id="' + x.id + '">Pasar a mi cliente</button>' : "") + "</div>" : "") + pie + "</article>";
 }
 
 let F = null;
@@ -210,19 +227,19 @@ const VISTAS = {
     const b = $("[data-a=c]", v); if (b) b.onclick = () => ir("cargar");
   },
   red(v) {
-    const f = (F = F || { clase: "tengo", operacion: "", tipo: "", zona: "" });
+    const f = (F = F || { clase: "tengo", operacion: "", tipo: "", zona: "", dias: "" });
     const op = (o, s, t) => '<option value="">' + t + "</option>" + Object.entries(o).map(([k, n]) => '<option value="' + k + '"' + (k === s ? " selected" : "") + ">" + n + "</option>").join("");
-    v.innerHTML = '<h1>La red</h1><div class="f"><div class="seg" role="group" aria-label="Ver"><button data-c="tengo" aria-pressed="' + (f.clase === "tengo") + '">Propiedades</button><button data-c="busco" aria-pressed="' + (f.clase === "busco") + '">Búsquedas</button></div><div class="f2"><select data-f="tipo" aria-label="Tipo">' + op(TIPOS, f.tipo, "Tipo") + '</select><select data-f="operacion" aria-label="Operación">' + op(OPERACIONES, f.operacion, "Operación") + '</select></div><select data-f="zona" aria-label="Zona">' + op(ZONAS, f.zona, "Todas las zonas") + '</select></div><div id="li"></div>';
-    const pinta = () => { const l = S.red.filter((x) => x.clase === f.clase && (!f.tipo || x.tipo === f.tipo) && (!f.operacion || x.operacion === f.operacion) && (!f.zona || x.zonas.includes(f.zona)));
+    v.innerHTML = '<h1>La red</h1><div class="f"><div class="seg" role="group" aria-label="Ver"><button data-c="tengo" aria-pressed="' + (f.clase === "tengo") + '">Propiedades</button><button data-c="busco" aria-pressed="' + (f.clase === "busco") + '">Búsquedas</button></div><div class="f2"><select data-f="tipo" aria-label="Tipo">' + op(TIPOS, f.tipo, "Tipo") + '</select><select data-f="operacion" aria-label="Operación">' + op(OPERACIONES, f.operacion, "Operación") + '</select></div><div class="f2"><select data-f="zona" aria-label="Zona">' + op(ZONAS, f.zona, "Zona") + '</select><select data-f="dias" aria-label="Cargadas">' + op({ 1: "Hoy", 7: "Esta semana" }, f.dias, "Cargadas") + '</select></div></div><div id="li"></div>';
+    const pinta = () => { const l = S.red.filter((x) => x.clase === f.clase && (!f.tipo || x.tipo === f.tipo) && (!f.operacion || x.operacion === f.operacion) && (!f.zona || x.zonas.includes(f.zona)) && (!f.dias || dias(x.ts) < +f.dias));
       $("#li").innerHTML = '<p class="baj" style="margin-top:18px">' + l.length + (f.clase === "tengo" ? (l.length === 1 ? " propiedad" : " propiedades") : l.length === 1 ? " búsqueda" : " búsquedas") + " de colegas</p>" + l.slice(0, 120).map((x) => tarjeta(x)).join(""); };
     $$("[data-c]", v).forEach((b) => (b.onclick = () => { f.clase = b.dataset.c; $$("[data-c]", v).forEach((y) => y.setAttribute("aria-pressed", y === b)); pinta(); }));
     $$("[data-f]", v).forEach((s) => (s.onchange = () => { f[s.dataset.f] = s.value; pinta(); })); pinta();
   },
   mias(v) {
     v.innerHTML = "<h1>Mis cargas</h1>" + (S.mias.length ? S.mias.map((m) => { const q = 30 - dias(m.renovado);
-      return tarjeta(m, { contacto: false, pie: '<p class="pq">' + (q > 0 ? "Visible " + q + (q === 1 ? " día más" : " días más") : "Oculta para los colegas: renovala para que vuelva a verse") + '</p><div class="acc2" data-id="' + m.id + '"><button class="btn ch" data-m="renovar">Renovar</button><button class="btn ch" data-m="red">Cerrada por la red</button><button class="btn ch" data-m="fuera">Ya no va</button></div>' }); }).join("")
+      return tarjeta(m, { contacto: false, pie: '<p class="pq">' + (m.estado === "reservada" ? "Reservada: los colegas no la ven" : q > 0 ? "Visible " + q + (q === 1 ? " día más" : " días más") : "Oculta para los colegas: renovala para que vuelva a verse") + '</p><div class="acc2" data-id="' + m.id + '"><button class="btn ch" data-s="grupo" data-id="' + m.id + '">Compartir en el grupo</button><button class="btn ch" data-m="renovar">' + (m.estado === "reservada" ? "Volver a activar" : "Renovar") + "</button>" + (m.estado === "reservada" ? "" : '<button class="btn ch" data-m="reservar">Reservada</button>') + '<button class="btn ch" data-m="red">Cerrada por la red</button><button class="btn ch" data-m="fuera">Ya no va</button></div>' }); }).join("")
       : '<div class="vac"><b>Todavía no cargaste nada</b>Empezá por la búsqueda más urgente que tengas.</div>') + '<p style="margin-top:34px"><button class="lnk" data-a="baja">Darme de baja de la red</button></p>';
-    $$("[data-m]", v).forEach((b) => (b.onclick = () => ocupado(b, async () => { const id = +b.parentNode.dataset.id, k = b.dataset.m; const r = await api(k === "renovar" ? { accion: "renovar", id } : { accion: "cerrar", id, por_red: k === "red" }); if (r.error) return alert(r.error); await traer(); if (S.yo) ir("mias"); })));
+    $$("[data-m]", v).forEach((b) => (b.onclick = () => ocupado(b, async () => { const id = +b.parentNode.dataset.id, k = b.dataset.m; const r = await api(k === "renovar" || k === "reservar" ? { accion: k, id } : { accion: "cerrar", id, por_red: k === "red" }); if (r.error) return alert(r.error); await traer(); if (S.yo) ir("mias"); })));
     $("[data-a=baja]", v).onclick = async () => { if (!confirm("Se borran tu cuenta y todas tus cargas. No se puede deshacer. ¿Seguimos?")) return; const r = await api({ accion: "baja" }); if (r.error) return alert(r.error); S = { yo: null, mias: [], red: [] }; portada(); };
   },
   async cuentas(v) {
@@ -244,7 +261,7 @@ function lectura(t) {
 // Muchos mensajes del grupo pegados juntos: se ordenan solo en esta pantalla, no se guardan ni se publican.
 function grupo(m) {
   const l = m.map((x) => ({ ...leer(x.texto), autor: x.autor })).filter((x) => x.clase && x.tipo);
-  const propio = (x) => S.mias.some((y) => y.clase !== x.clase && (x.clase === "busco" ? cruzar(x, y) : cruzar(y, x)));
+  const propio = (x) => S.mias.some((y) => y.estado === "activa" && y.clase !== x.clase && (x.clase === "busco" ? cruzar(x, y) : cruzar(y, x)));
   l.forEach((x) => (x.va = propio(x))); l.sort((a, b) => b.va - a.va);
   const nb = l.filter((x) => x.clase === "busco").length, nv = l.filter((x) => x.va).length;
   $("#lec").innerHTML = '<div class="hecho ap"><h2>' + m.length + " mensajes ordenados</h2><p>" + nb + (nb === 1 ? " búsqueda" : " búsquedas") + " y " + (l.length - nb) + (l.length - nb === 1 ? " propiedad" : " propiedades") + ". " + (nv ? nv + (nv === 1 ? " va" : " van") + " con algo tuyo." : "Ninguno va con tus cargas.") + '</p></div><p class="pq">Esto lo ves solo vos: no se guarda ni se publica.</p>'
@@ -269,7 +286,7 @@ function formulario(r) {
     const d = { accion: "cargar", clase: x.clase, operacion: $("#fo").value, tipo: $("#ft").value, zonas: $$("[data-z][aria-pressed=true]", c).map((b) => b.dataset.z), barrio: $("#fb").value, precio: num("#fp"), moneda: $("#fm").value, dormitorios: num("#fd"), m2: num("#fs"), credito: $("#fc").checked, urgente: $("#fu").checked, detalle: r.texto, link: x.link };
     const q = await api(d); if (q.error) { const e = $(".err", c); if (e) e.textContent = q.error; return; }
     await traer(); if (!S.yo) return; const g = cruces().find((y) => y.m.id === q.id), n = g ? g.l.length : 0; ir("cargar");
-    $("#lec").innerHTML = '<div class="hecho ap" role="status"><h2>' + (n ? (n === 1 ? "Ya hay una coincidencia" : "Ya hay " + n + " coincidencias") : "Quedó cargada") + "</h2><p>" + (n ? "Mirá quién la tiene y escribile." : "Te avisamos por mail cuando un colega cargue algo que vaya.") + '</p><button class="btn" data-a="v">' + (n ? "Ver coincidencias" : "Ver mis cargas") + "</button></div>";
+    $("#lec").innerHTML = '<div class="hecho ap" role="status"><h2>' + (n ? (n === 1 ? "Ya hay una coincidencia" : "Ya hay " + n + " coincidencias") : "Quedó cargada") + "</h2><p>" + (n ? "Mirá quién la tiene y escribile." : "Te avisamos por mail cuando un colega cargue algo que vaya.") + '</p><button class="btn" data-a="v">' + (n ? "Ver coincidencias" : "Ver mis cargas") + '</button> <button class="btn" data-s="grupo" data-id="' + q.id + '">Compartir en el grupo</button></div>';
     $("[data-a=v]").onclick = () => ir(n ? "cruces" : "mias"); }); };
 }
 

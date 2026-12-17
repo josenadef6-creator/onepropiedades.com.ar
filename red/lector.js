@@ -1,4 +1,4 @@
-// Red Tuc MLS · lector de mensajes y cruce de búsquedas con propiedades.
+// La Red MLS · lector de mensajes y cruce de búsquedas con propiedades.
 // Lo usan la página (onepropiedades.com.ar/red) y el servidor (functions/api/red.js).
 // Trabaja por reglas, sin servicios externos: lee el mensaje tal como se escribe en el grupo
 // ("Busco casa en Yerba Buena, 3 dorm, hasta 220 mil dólares") y lo pasa a campos.
