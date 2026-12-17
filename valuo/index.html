@@ -416,6 +416,8 @@
   .mlist .li>b{flex:0 0 auto;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13.5px}
   .mlist .li.sd>b{color:#9fb5b0;font-weight:600}
   .bone{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8a6a1f;background:#f6ead0;border-radius:4px;padding:1px 4px;vertical-align:1px}
+  .mlist .li.dest{background:#eaf6f2;border:1.5px solid var(--emerald);padding:11px 10px}
+  .bdest{display:block;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.07em;color:var(--teal);margin-bottom:2px}
   .lempty{font-size:12.5px;color:#5f7f7b;background:#fff;border-radius:12px;padding:14px;line-height:1.5}
   .caporte{display:block;margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--teal2);background:#fff;border:1.5px dashed var(--mint);border-radius:12px;padding:10px;text-decoration:none}
   .caporte:hover{border-color:var(--emerald);background:#fbfdfc}
@@ -955,7 +957,7 @@
     </div>
     <div class="mapgrid">
       <div class="mapcol">
-        <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
+        <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-z="Boulevard 9 de Julio">★ Bv. 9 de Julio</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
         <div class="mapwrap" id="mapwrap">
           <svg id="map" viewBox="0 0 600 721" preserveAspectRatio="none" role="group" aria-label="Mapa de precios por country y por zona en Tucumán"><g id="mTiles"></g><g id="mBase"></g><g id="mOver"></g><path id="mDrawP" d="" fill="rgba(26,107,107,.10)" stroke="#123F3F" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/></svg>
           <div class="mfondo" id="mFondo" role="group" aria-label="Fondo del mapa"><button data-f="calles" class="on">Mapa</button><button data-f="sat">Satélite</button><button data-f="simple">Simple</button></div>
@@ -1143,7 +1145,7 @@ const ZONAS = [
   {g:"Otras zonas",           n:"El Manantial",                 casa:null, depto:null, duplex:null, lote:115, ml:3, lrg:[108,116]},
   {g:"Otras zonas",           n:"Otra zona",                    casa:null, depto:null, duplex:null},
   /* Va al final para no correr el índice de las demás zonas. est: estimación de ONE (no es mediana de avisos); ml = avisos vigentes sobre la calle. */
-  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, est:"estimación de ONE, dic 2026", alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio", lote:275, ml:1, lrg:[250,300], lnota:"Aviso de referencia sobre el Boulevard: al 900, 600 m² a US$ 250.000 (US$ 417 por m²), valor de oferta. La estimación toma ese aviso y los terrenos más caros de los barrios abiertos de Yerba Buena. Se ajusta cuando haya más avisos o un valor de cierre."},
+  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, est:"estimación de ONE, dic 2026", dest:true, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio", lote:275, ml:1, lrg:[250,300], lnota:"Aviso de referencia sobre el Boulevard: al 900, 600 m² a US$ 250.000 (US$ 417 por m²), valor de oferta. La estimación toma ese aviso y los terrenos más caros de los barrios abiertos de Yerba Buena. Se ajusta cuando haya más avisos o un valor de cierre."},
 ];
 
 /* Coeficientes de ajuste (1 = neutro). A calibrar con operaciones reales. */
@@ -1910,7 +1912,7 @@ function drawMap(){
     if(lote && zz.n==="Otros barrios de la capital") p=[-26.8250,-65.2080,"Capital (todas las zonas)"];
     const v=mval(zz), [x,y]=PROJ(p[0],p[1]);
     if(lote && MAP.area && !enArea(x,y)) return;
-    items.push({k:'z',i,x,y,v,lab:p[2],pri:(selZ===i?100:0)+(lote?60:30-(CAPZ.includes(zz.n)?10:0)),sel:selZ===i});
+    items.push({k:'z',i,x,y,v,lab:p[2],pri:(selZ===i?100:0)+(lote&&zz.dest?500:0)+(lote?60:30-(CAPZ.includes(zz.n)?10:0)),sel:selZ===i,dest:!!(lote&&zz.dest)});
   });
   if(lote) PLACES.forEach(p=>{
     if(!pasaFiltro(p)) return;
@@ -1940,8 +1942,8 @@ function drawMap(){
   const boxes=[];
   const hit=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
   items.forEach(t=>{
-    t.txt = t.k==='z' ? `${t.lab} · ${t.v?usd(t.v):'s/d'}` : t.sd ? 's/d' : t.cost ? usdK(t.cost) : usd(t.v);
-    const fs=t.k==='z'?11:12, h=t.k==='z'?24:25, w=t.txt.length*fs*.6+(t.k==='z'?18:16)+(t.k==='c'?h-4:0);
+    t.txt = t.k==='z' ? `${t.dest?'★ ':''}${t.lab} · ${t.v?usd(t.v):'s/d'}` : t.sd ? 's/d' : t.cost ? usdK(t.cost) : usd(t.v);
+    const fs=t.dest?12.5:t.k==='z'?11:12, h=t.dest?29:t.k==='z'?24:25, w=t.txt.length*fs*(t.dest?.52:.6)+(t.k==='z'?18:16)+(t.k==='c'?h-4:0);
     t.w=w*u; t.h=h*u; t.fs=fs*u;
     const b=t.k==='c'?[t.x-t.w/2-2*u,t.y-t.h/2-2*u,t.x+t.w/2+2*u,t.y+t.h/2+2*u]:[t.x-t.w/2-2*u,t.y-t.h-6*u,t.x+t.w/2+2*u,t.y];
     if(t.sel||t.hov||!hit(b)){ t.pill=true; boxes.push(b); } else t.pill=false;
@@ -1969,15 +1971,15 @@ function drawMap(){
     const on=t.sel||t.hov, k=on?1.14:1;
     if(on){ t.w*=k; t.h*=k; t.fs*=k; }
     const x0=t.x-t.w/2, y0=t.y-t.h-5*u;
-    const fill = on ? '#fff' : t.sd ? '#f1f5f4' : colorDe(t.v);
-    const tc = on ? '#123F3F' : t.sd ? '#7a9894' : txtDe(t.v);
-    const stroke = on ? (t.one?'#E0B354':'#123F3F') : t.one ? '#E0B354' : t.k==='z' ? '#123F3F' : '#fff';
+    const fill = on ? '#fff' : t.dest ? '#123F3F' : t.sd ? '#f1f5f4' : colorDe(t.v);
+    const tc = on ? '#123F3F' : t.dest ? '#F7F2E8' : t.sd ? '#7a9894' : txtDe(t.v);
+    const stroke = on ? (t.one?'#E0B354':'#123F3F') : t.one ? '#E0B354' : t.dest ? '#5FB7A1' : t.k==='z' ? '#123F3F' : '#fff';
     if(t.sel) g+=`<circle cx="${t.x}" cy="${t.y}" r="${9*u}" fill="rgba(68,166,144,.25)"/><circle cx="${t.x}" cy="${t.y}" r="${3.6*u}" fill="#123F3F" stroke="#fff" stroke-width="${1.5*u}"/>`;
     const attrs = t.k==='z' ? `class="pin zpin" data-i="${t.i}"` : `class="pin" data-id="${t.id}"`;
     g+=`<g ${attrs} tabindex="0" role="button" aria-label="${t.lab}: ${t.v?usd(t.v)+' por m²':'sin datos'}">
       <rect x="${x0}" y="${y0+(on?3:1.6)*u}" width="${t.w}" height="${t.h}" rx="${t.h/2}" fill="rgba(18,63,63,${on?.32:.20})"/>
       <path d="M${t.x-4.5*u} ${y0+t.h-1*u} L${t.x} ${y0+t.h+5*u} L${t.x+4.5*u} ${y0+t.h-1*u}Z" fill="${fill}" stroke="${stroke}" stroke-width="${1*u}"/>
-      <rect x="${x0}" y="${y0}" width="${t.w}" height="${t.h}" rx="${t.h/2}" fill="${fill}" stroke="${stroke}" stroke-width="${(on?2.4:t.one?2.4:t.k==='z'?1.3:1.2)*u}"${t.k==='z'&&!on?` stroke-dasharray="${3*u} ${2*u}"`:''}/>
+      <rect x="${x0}" y="${y0}" width="${t.w}" height="${t.h}" rx="${t.h/2}" fill="${fill}" stroke="${stroke}" stroke-width="${(on?2.4:t.one||t.dest?2.4:t.k==='z'?1.3:1.2)*u}"${t.k==='z'&&!on&&!t.dest?` stroke-dasharray="${3*u} ${2*u}"`:''}/>
       <text x="${t.x}" y="${y0+t.h/2+t.fs*.36}" text-anchor="middle" font-size="${t.fs}" font-weight="700" fill="${tc}">${t.txt}</text></g>`;
   });
   // nombres de los countries: con zoom, o el seleccionado / señalado
@@ -1996,7 +1998,7 @@ function drawMap(){
   g+=`<g class="scl" style="font-size:${9*u}px"><line x1="${sx}" y1="${sy}" x2="${sx+km}" y2="${sy}" stroke="#5f7f7b" stroke-width="${2*u}"/><line x1="${sx}" y1="${sy-4*u}" x2="${sx}" y2="${sy}" stroke="#5f7f7b" stroke-width="${2*u}"/><line x1="${sx+km}" y1="${sy-4*u}" x2="${sx+km}" y2="${sy}" stroke="#5f7f7b" stroke-width="${2*u}"/><text x="${sx+km/2}" y="${sy-6*u}" text-anchor="middle">1 km</text></g>`;
   $('mOver').innerHTML=g;
   contador();
-  document.querySelectorAll('#vistas button').forEach(b=>b.classList.toggle('on',b.dataset.v===MAP.vista));
+  document.querySelectorAll('#vistas button').forEach(b=>b.classList.toggle('on',b.dataset.z ? (selZ>=0 && ZONAS[selZ].n===b.dataset.z) : b.dataset.v===MAP.vista));
 }
 /* ---------- Mapa de calor (interpolación de precios del m² de terreno) ---------- */
 let CALOR=null;
@@ -2062,6 +2064,21 @@ function renderPanel(){
   }
   renderLista();
 }
+/* Zonas destacadas (dest:true en ZONAS): van fijas arriba de la lista y con su precio siempre visible en el mapa */
+function destacadas(){
+  if(MAP.pres) return [];
+  const q=norm(MAP.q||''), [mn,mx]=PRECIOS[MAP.precio];
+  return ZONAS.map((z,i)=>({z,i})).filter(({z})=>{
+    if(!z.dest || !z.lote || z.lote<mn || z.lote>mx) return false;
+    if(q) return norm(z.n+' '+(z.alias||'')).includes(q);
+    const p=ZPOS[z.n]; return MAP.area ? enArea(...PROJ(p[0],p[1])) : enVista({ll:p});
+  });
+}
+function verZona(i,mapa){
+  MAP.sel=i; MAP.selP=null; MAP.hovP=null; MAP.view='detail'; MAP.vista='';
+  const p=ZPOS[ZONAS[i].n], [x,y]=PROJ(p[0],p[1]), w=Math.min(MAP.vb[2],GEO.W*.3), h=w*ASP;
+  MAP.vb=clampVB([x-w/2,y-h/2,w,h]); renderMap(); if(!mapa) verFicha();
+}
 function renderLista(){
   const lote=MAP.capa==='lote', box=$('ficha');
   if(!lote){
@@ -2097,17 +2114,19 @@ function renderLista(){
       <div class="lord"><label for="mOrden">Ordenar</label><select id="mOrden">
         <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div></div>
     <div class="mlist" id="mlist">`+
+    destacadas().map(({z,i})=>`<button class="li dest" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln"><i class="bdest">★ ZONA DESTACADA</i>${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · Estimación de ONE</small></span><b>${usd(z.lote)}</b></button>`).join('')+
     (L.length? L.map(p=>{const v=pval(p), c=cierreDe(p), cost=pres?costoDe(p):0;
       const sub = p.sd ? 'Sin datos todavía · aportá un precio'
         : pres ? `terreno de ${m2De(p).toLocaleString('es-AR')} m² ≈ ${usd(red500(cost))} · ${usd(v)}/m²`
         : c ? `${p.tag?p.tag+' · ':''}Valor de cierre verificado` : `${rango(p.mn,p.mx)} · ${p.c} aviso${p.c===1?'':'s'}${p.c<3?' · pocos datos':''}`;
       return `<button class="li${p.sd?' sd':''}" data-id="${p.id}"><span class="sw${c?' one':''}" style="background:${p.sd?'#e4ebe9':colorDe(v)}"></span><span class="ln">${p.n}${c?' <i class="bone">CIERRE</i>':''}${pres||c?'':tendHTML(tendDe(p))}<small>${PLACE_GRUPO[p.g]} · ${sub}</small></span><b>${!v?'s/d':pres?usdK(cost):usd(v)}</b></button>`;}).join('')
-     : `<div class="lempty">${vacio}</div>`)+`</div>`+
+     : destacadas().length ? '' : `<div class="lempty">${vacio}</div>`)+`</div>`+
     (pres && L.length ? `<a class="clead" href="${WA+encodeURIComponent(`Hola José Ignacio, usé Valuo. Tengo un presupuesto de ${usd(MAP.pres)} para ${tam}. Me interesan: ${L.slice(0,5).map(p=>p.n).join(', ')}. ¿Me avisás si aparece algo?`)}" target="_blank" rel="noopener">Quiero que me avisen de terrenos en estos countries</a>` : '')+
     `<a class="caporte" href="${waAporte('un barrio privado o country')}" target="_blank" rel="noopener">¿Falta un country o tenés un precio de cierre? Sumalo a la base</a>`;
   $('mOrden').value=MAP.orden;
   $('mOrden').addEventListener('change',e=>{MAP.orden=e.target.value; renderLista();});
-  box.querySelectorAll('.li').forEach(b=>{
+  box.querySelectorAll('.li[data-z]').forEach(b=>b.addEventListener('click',()=>verZona(+b.dataset.z)));
+  box.querySelectorAll('.li[data-id]').forEach(b=>{
     const id=+b.dataset.id;
     b.addEventListener('click',()=>selPlace(id,true));
     b.addEventListener('mouseenter',()=>{MAP.hovP=id; drawMap();});
@@ -2219,7 +2238,7 @@ function renderZona(i){
   const fuentes = lote ? 'Mercado Libre y ZonaProp' : fuentesDe(z,MAP.capa);
   const expl = lote ? 'Precio del terreno dividido por sus m². Es el valor de la tierra sola, sin construcción.'
     : 'Precio total del aviso dividido por los m² construidos. Incluye el valor del terreno, así que no es el costo de construir.';
-  let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">Zona</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
+  let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">${z.dest?'★ Zona destacada':'Zona'}</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
   if(!v){
     h+=`<div class="fv">s/d</div><div class="fx">Todavía no hay avisos relevados para esta zona${lote?' en terrenos':' y tipo de propiedad'}.</div>`;
   } else if(lote && z.est){
@@ -2365,9 +2384,9 @@ function clickPin(pin,kb){
 }
 function pickZona(b){ MAP.sel=+b.dataset.i; MAP.selP=null; MAP.view='detail'; renderMap(); }
 $('capa').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||b.dataset.c===MAP.capa) return; capaClick(b.dataset.c);});
-$('vistas').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) irVista(b.dataset.v);});
+$('vistas').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; if(b.dataset.z){ if(MAP.capa!=='lote') setCapa('lote'); verZona(ZONAS.findIndex(z=>z.n===b.dataset.z),true); } else irVista(b.dataset.v);});
 $('mBuscar').addEventListener('input',e=>{ MAP.q=e.target.value.trim(); MAP.view='list'; MAP.selP=null; renderMap(); });
-$('mBuscar').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const p=PLACES.find(p=>pasaFiltro(p)); if(p){ e.target.blur(); selPlace(p.id,true,'map'); } });
+$('mBuscar').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const d=destacadas()[0]; if(d){ e.target.blur(); verZona(d.i,true); return; } const p=PLACES.find(p=>pasaFiltro(p)); if(p){ e.target.blur(); selPlace(p.id,true,'map'); } });
 $('mPrecio').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; MAP.precio=b.dataset.p; $('mPrecio').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); MAP.view='list'; MAP.selP=null; renderMap();});
 $('mCalor').addEventListener('change',e=>{ MAP.calor=e.target.checked; $('lgCalor').hidden=!MAP.calor; drawMap(); });
 $('mPoi').addEventListener('change',e=>{ MAP.poi=e.target.checked; $('lgPoi').hidden=!MAP.poi; if(MAP.poi && pxu()>1/1.15) irVista('yb'); else drawMap(); });
@@ -2494,8 +2513,9 @@ function acRender(){
   } else if(!q){
     const rec=recientes().map(lugarDeClave).filter(Boolean);
     if(rec.length) secs.push(['Búsquedas recientes', rec]);
+    secs.push(['★ Zona destacada', LUGARES.filter(l=>l.k==='z' && ZONAS[l.i].dest)]);
     secs.push(['Más buscados', MAS_BUSCADOS.map(n=>LUGARES.find(l=>l.k==='p'&&l.n===n)).filter(l=>l && !rec.includes(l))]);
-    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z').sort((a,b)=>zRank(a)-zRank(b))]);
+    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z' && !ZONAS[l.i].dest).sort((a,b)=>zRank(a)-zRank(b))]);
   } else {
     const pl=LUGARES.filter(l=>l.k==='p' && l.s.includes(q)).sort((a,b)=>{ const ix=l=>{ const k=sinTilde(l.n.replace(/^Country /,'')).indexOf(q); return k<0?50:k; }; return (ix(a)-ix(b)) || (a.n.length-b.n.length) || a.n.localeCompare(b.n,'es'); }).slice(0,10);
     const zs=LUGARES.filter(l=>l.k==='z' && l.s.includes(q)).sort((a,b)=>zRank(a)-zRank(b));
