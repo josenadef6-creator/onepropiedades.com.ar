@@ -1,0 +1,74 @@
+{
+  "titulo": "Terreno en venta",
+  "link": "terreno-costa-1-tafi-3550",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "tafi-del-valle",
+  "zona": "Tafí del Valle · Costa 1",
+  "lugar": "Costa 1, Tafí del Valle",
+  "precio": "US$ 134.900",
+  "precio_usd": 134900,
+  "m2_terreno": 3550,
+  "resumen": "3.550 m² · nivelado y parquizado · con escritura · a 300 m de Ruta 307",
+  "datos_tarjeta": "3.550 m² · Parquizado",
+  "etiqueta": "Con escritura",
+  "portada": "fotos/costa-1-tafi-3550-hamaca.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/costa-1-tafi-3550-hamaca.jpg",
+      "epigrafe": "Parque con vista a los cerros"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-3550-jardin.jpg",
+      "epigrafe": "Jardín y rosales"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-3550-vista-cerro.jpg",
+      "epigrafe": "Vista a los cerros"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-3550-arboleda.jpg",
+      "epigrafe": "Arboleda"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-3550-parque.jpg",
+      "epigrafe": "Vista general del terreno"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Costa 1, Tafí del Valle, a 300 m de Ruta Provincial 307"
+    },
+    {
+      "dato": "Superficie",
+      "valor": "3.550 m²"
+    },
+    {
+      "dato": "Valor por m²",
+      "valor": "US$ 38"
+    },
+    {
+      "dato": "Terreno",
+      "valor": "Nivelado, acondicionado y parquizado"
+    },
+    {
+      "dato": "Mejoras",
+      "valor": "Con mejoras e instalaciones existentes"
+    },
+    {
+      "dato": "Acceso",
+      "valor": "Por calle principal"
+    },
+    {
+      "dato": "Documentación",
+      "valor": "Con escritura"
+    }
+  ],
+  "orden": 65,
+  "descripcion": "",
+  "fecha_alta": "2026-12-17"
+}

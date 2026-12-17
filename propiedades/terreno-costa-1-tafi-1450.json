@@ -1,0 +1,66 @@
+{
+  "titulo": "Terreno en venta",
+  "link": "terreno-costa-1-tafi-1450",
+  "tipo": "terreno",
+  "operacion": "venta",
+  "estado": "disponible",
+  "vendedor": "nacho",
+  "localidad": "tafi-del-valle",
+  "zona": "Tafí del Valle · Costa 1",
+  "lugar": "Costa 1, Tafí del Valle",
+  "precio": "US$ 49.300",
+  "precio_usd": 49300,
+  "m2_terreno": 1450,
+  "resumen": "1.450 m² · amplias vistas al valle · boleto de compraventa · a 300 m de Ruta 307",
+  "datos_tarjeta": "1.450 m² · Vistas al valle",
+  "etiqueta": "Boleto de compraventa",
+  "portada": "fotos/costa-1-tafi-1450-vista-cerro.jpg",
+  "portada_posicion": "",
+  "fotos": [
+    {
+      "foto": "fotos/costa-1-tafi-1450-vista-cerro.jpg",
+      "epigrafe": "El terreno con vista a los cerros"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-1450-vista-valle.jpg",
+      "epigrafe": "Vista al valle"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-1450-terreno.jpg",
+      "epigrafe": "El terreno"
+    },
+    {
+      "foto": "fotos/costa-1-tafi-1450-desde-el-fondo.jpg",
+      "epigrafe": "El terreno, otra vista"
+    }
+  ],
+  "ficha": [
+    {
+      "dato": "Ubicación",
+      "valor": "Costa 1, Tafí del Valle, a 300 m de Ruta Provincial 307"
+    },
+    {
+      "dato": "Superficie",
+      "valor": "1.450 m²"
+    },
+    {
+      "dato": "Valor por m²",
+      "valor": "US$ 34"
+    },
+    {
+      "dato": "Posición",
+      "valor": "Sector posterior del predio"
+    },
+    {
+      "dato": "Acceso",
+      "valor": "Por calle posterior, pendiente de regularización"
+    },
+    {
+      "dato": "Documentación",
+      "valor": "Boleto de compraventa"
+    }
+  ],
+  "orden": 66,
+  "descripcion": "",
+  "fecha_alta": "2026-12-17"
+}
