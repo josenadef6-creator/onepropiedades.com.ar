@@ -477,6 +477,20 @@ def copiar_estaticos():
             shutil.copy2(origen, destino)
 
 
+def versionar_red():
+    """Le pone al lector de RedTuc una dirección nueva cada vez que cambia su contenido.
+    Los navegadores lo guardan 4 horas: sin esto, quien ya entró mezcla la página nueva
+    con el lector viejo y ve la pantalla en blanco."""
+    import hashlib
+    pagina = os.path.join(SALIDA, "red", "index.html")
+    with open(os.path.join(SALIDA, "red", "lector.js"), "rb") as fh:
+        version = hashlib.sha256(fh.read()).hexdigest()[:10]
+    texto = leer(pagina)
+    if '"./lector.js"' not in texto:
+        raise SystemExit("red/index.html ya no importa ./lector.js: revisar versionar_red()")
+    escribir(pagina, texto.replace('"./lector.js"', '"./lector.js?v=%s"' % version))
+
+
 # Páginas fijas que van al sitemap (las propiedades se suman solas).
 PAGINAS_SITEMAP = ["", "valuo/", "publicar/", "calculadora/", "alquileres/", "rentabilidad/", "gastos/", "omituc/", "privacidad/"]
 
@@ -499,6 +513,7 @@ def main():
         shutil.rmtree(SALIDA)
     os.makedirs(SALIDA)
     copiar_estaticos()
+    versionar_red()
 
     plantilla = leer(os.path.join(RAIZ, "plantillas", "propiedad.html"))
     galeria = leer(os.path.join(RAIZ, "plantillas", "galeria.js.html"))
