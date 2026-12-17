@@ -527,6 +527,18 @@ def main():
         item["whatsapp"] = p["whatsapp_numero"]
     escribir(os.path.join(SALIDA, "datos", "propiedades.json"), json.dumps(lista, ensure_ascii=False))
 
+    # Datos que lee el Asistente ONE (functions/api/asistente.js): solo lo que ya se ve en cada ficha.
+    asistente = [{
+        "link": p["link"], "titulo": p.get("titulo", "").strip(), "zona": p.get("zona", "").strip(),
+        "localidad": LOCALIDADES[p["localidad"]]["nombre"], "tipo": p["tipo"], "operacion": p["operacion"],
+        "estado": p["estado"], "precio": (("Desde " if re.search(r"\bdesde\b", p.get("precio", ""), re.I) else "") + "US$ " + fmt_num(p["precio_usd"])) if p["precio_usd"] else p.get("precio", ""),
+        "datos": p.get("datos_tarjeta", ""), "resumen": p.get("resumen", ""),
+        "ficha": {d["dato"]: d.get("valor", "") for d in (p.get("ficha") or []) if d.get("dato")},
+        "apto_credito": p["apto_credito"], "etiqueta": (p.get("etiqueta") or "").strip(),
+        "foto": p["portada"], "vendedor": p["vendedor_datos"]["nombre"], "whatsapp": p["whatsapp_numero"],
+    } for p in props]
+    escribir(os.path.join(SALIDA, "datos", "asistente.json"), json.dumps(asistente, ensure_ascii=False))
+
     print("Listo: %d propiedades publicadas en _site/" % len(props))
     for p in props:
         print("  - %s.html  (%d fotos · %s · %s · %s · %s)" % (
