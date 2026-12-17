@@ -1710,7 +1710,7 @@ function cercaHTML(p){
   const fil=[['esc',2],['sup',1],['sal',1],['mall',1],['uni',1]].flatMap(([c,k])=>near(c,k).map(o=>[c,...o]));
   if(!fil.length) return '';
   const dk=d=>d<1?`${Math.round(d*10)*100} m`:`${d.toLocaleString('es-AR',{maximumFractionDigits:1})} km`;
-  return `<div class="fcerca"><div class="ct">Cerca de ${p.n.replace(/^Country /,'')}</div><ul>${fil.map(([c,n,d])=>`<li><span class="pic ${c}" title="${POI_CAT[c][1]}">${POI_CAT[c][0]}</span><span class="n">${n}</span><b>${dk(d)}</b></li>`).join('')}</ul><div class="fnote">Distancia en línea recta desde el centro del barrio. Lugares de OpenStreetMap y ONE.</div></div>`;
+  return `<div class="fcerca"><div class="ct">${('Cerca de '+p.n.replace(/^Country /,'')).replace('de el ','del ')}</div><ul>${fil.map(([c,n,d])=>`<li><span class="pic ${c}" title="${POI_CAT[c][1]}">${POI_CAT[c][0]}</span><span class="n">${n}</span><b>${dk(d)}</b></li>`).join('')}</ul><div class="fnote">Distancia en línea recta desde el centro del barrio. Lugares de OpenStreetMap y ONE.</div></div>`;
 }
 const PLACES = BASE.places.map((b,id)=>{
   let st=null, f=null;
