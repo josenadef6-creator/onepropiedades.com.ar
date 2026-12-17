@@ -530,7 +530,10 @@
   .zinfo .zi{margin:0;font-size:13px;line-height:1.5;color:var(--ink)}
   .zinfo .ct{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--emerald);text-transform:uppercase;margin:14px 0 2px}
   .zinfo .fnote{font-size:10.5px;color:#5f7f7b;margin-top:5px;line-height:1.5}
-  .zinfo .fnote a{color:var(--teal)}
+  .zinfo .fnote a,.zinfo .fr a{color:var(--teal)}
+  .zinfo .ct em{font-style:normal;text-transform:none;letter-spacing:0;color:#3d6461}
+  .zinfo .fr span small{display:block;font-size:11px;color:#5f7f7b;margin-top:1px}
+  .zinfo .fr b.n{white-space:nowrap}
   .fcerca{margin-top:12px}
   .fcerca .ct{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--emerald);text-transform:uppercase;margin-bottom:6px}
   .fcerca ul{list-style:none;margin:0;padding:0;font-size:12.5px}
@@ -1119,7 +1122,8 @@
 
 <script src="data/base.js?v=2026-12-08"></script>
 <script src="data/avisos-2026-11.js?v=2026-12-08"></script>
-<script src="data/avisos-2026-12.js?v=2026-12-08"></script>
+<script src="data/avisos-2026-12.js?v=2026-12-17"></script>
+<script src="data/calles.js?v=2026-12-17"></script>
 <!--MESES-->
 <script>
 /* =========================================================
@@ -1149,8 +1153,8 @@ const ZONAS = [
   {g:"Otras zonas",           n:"Tafí Viejo / Los Nogales (countries)", casa:1042, depto:null, duplex:null, fuente:"avisos", m:{casa:9}, lote:50, ml:318, lrg:[33,60]},
   {g:"Otras zonas",           n:"El Manantial",                 casa:null, depto:null, duplex:null, lote:115, ml:3, lrg:[108,116]},
   {g:"Otras zonas",           n:"Otra zona",                    casa:null, depto:null, duplex:null},
-  /* Va al final para no correr el índice de las demás zonas. est: estimación de ONE (no es mediana de avisos); ml = avisos vigentes sobre la calle. */
-  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, est:"estimación de ONE, dic 2026", dest:true, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio", lote:275, ml:1, lrg:[250,300], lnota:"Aviso de referencia sobre el Boulevard: al 900, 600 m² a US$ 250.000 (US$ 417 por m²), valor de oferta. La estimación toma ese aviso y los terrenos más caros de los barrios abiertos de Yerba Buena. Se ajusta cuando haya más avisos o un valor de cierre."},
+  /* Va al final para no correr el índice de las demás zonas. lote, ml y lrg salen de data/calles.js. */
+  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, dest:true, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio casco viejo", lote:304, ml:3, lrg:[296,360]},
 ];
 
 /* Coeficientes de ajuste (1 = neutro). A calibrar con operaciones reales. */
@@ -1270,7 +1274,7 @@ function fillBase(){
     }
     if(z && z.lote){
       $('base').value = z.lote; baseManual=true; muestraChica = (z.ml||0) < MUESTRA_MIN;
-      note.textContent = z.est ? `Estimación de ONE para ${z.n}: entre ${usd(z.lrg[0])} y ${usd(z.lrg[1])} por m². Hay pocos avisos sobre la calle, por eso se suma margen de error.` : p ? `Todavía no hay precios de terrenos en ${p.n}: se usa la mediana de ${z.ml} terrenos de la zona.` : `Mediana de ${z.ml} terrenos publicados en la zona${z.lrg?` (la mitad central entre ${usd(z.lrg[0])} y ${usd(z.lrg[1])})`:''}.`;
+      note.textContent = z.calles ? `Mediana de ${z.ml} terrenos en venta en ${z.n}, por calle (la mitad central entre ${usd(z.lrg[0])} y ${usd(z.lrg[1])}).${z.ml<MUESTRA_MIN?' Son pocos avisos, por eso se suma margen de error.':''}` : p ? `Todavía no hay precios de terrenos en ${p.n}: se usa la mediana de ${z.ml} terrenos de la zona.` : `Mediana de ${z.ml} terrenos publicados en la zona${z.lrg?` (la mitad central entre ${usd(z.lrg[0])} y ${usd(z.lrg[1])})`:''}.`;
       note.className = (p || muestraChica) ? 'base-note warn' : 'base-note';
     } else { $('base').value=''; baseManual=true; note.textContent='Sin valor de terreno cargado para esta zona: ingresalo a mano.'; note.className='base-note warn'; }
     return;
@@ -1475,7 +1479,7 @@ const PRECISION = {casas:16, mediana:-5, dentro15:12, fecha:'dic 2026'};
 function porQueVale(terr,cons,f,base,desc,cubEq,costo,est){
   const p=lugPlace(), c=p&&cierreDe(p), tot=terr+cons, pt=Math.round(terr/tot*100);
   const m2=n=>Math.round(n).toLocaleString('es-AR')+' m²';
-  const fT = c ? 'valor de cierre verificado por ONE' : p&&!p.sd ? `mediana de ${p.c} aviso${p.c===1?'':'s'} de terrenos en ${p.n.replace(/^Country /,'')}` : (ZONAS[zonaSel.value]||{}).est ? 'estimación de ONE para la zona' : 'mediana de terrenos de la zona';
+  const fT = c ? 'valor de cierre verificado por ONE' : p&&!p.sd ? `mediana de ${p.c} aviso${p.c===1?'':'s'} de terrenos en ${p.n.replace(/^Country /,'')}` : (ZONAS[zonaSel.value]||{}).calles ? 'mediana de terrenos en venta por calle' : 'mediana de terrenos de la zona';
   let h=`<div class="why"><div class="why-h">Por qué vale esto</div>
     <div class="why-bar" role="img" aria-label="Terreno ${pt} %, construcción ${100-pt} %"><i style="width:${pt}%"></i><u style="width:${100-pt}%"></u></div>
     <div class="why-row"><span><em style="background:#e0b354"></em>Terreno · ${pt} %</span><b>${usd(r1000(terr))}</b></div>
@@ -1618,8 +1622,6 @@ function renderMkt(valor,cub){
       h+=`<div class="mrow"><span>Terreno en ${p.n}</span><b>${usd(pval(p))}/m²</b></div>`;
       h+= c ? `<div class="mrow"><span>Origen del dato</span><b>Cierre verificado ONE</b></div>`
             : `<div class="mrow"><span>Avisos de terrenos</span><b>${p.c}${p.c<POCOS_AVISOS_TERRENO?' · pocos datos':''}</b></div><div class="mrow"><span>Mínimo y máximo</span><b>${usd(p.mn)} a ${usd(p.mx)}</b></div>`;
-    } else if(z.est){
-      h+=`<div class="mrow"><span>Terreno en ${z.n} (estimación ONE)</span><b>${usd(z.lote)}/m²</b></div><div class="mrow"><span>Rango estimado</span><b>${usd(z.lrg[0])} a ${usd(z.lrg[1])}</b></div><div class="mrow"><span>Avisos sobre la calle</span><b>${z.ml} · pocos datos</b></div>`;
     } else if(z.lote){
       h+=`<div class="mrow"><span>Terrenos en la zona (mediana)</span><b>${usd(z.lote)}/m²</b></div><div class="mrow"><span>Avisos de terrenos</span><b>${z.ml}</b></div>`;
     }
@@ -1721,8 +1723,15 @@ const PLACES = BASE.places.map((b,id)=>{
 });
 /* medianas de terrenos por zona: se actualizan con cada relevamiento */
 if(ULT){ const Z=AV[ULT].zonas, CAPN=["Barrio Norte","Centro / Microcentro","Barrio Sur","Parque 9 de Julio","Otros barrios de la capital"];
-  const MAPZ={0:["Barrios privados y countries"],1:["Barrios abiertos","Av. Aconquija y alrededores"],2:["San Pablo (The Point, Viento Sur, Las Limas, La Arboleda…)"],3:["Tafí Viejo / Los Nogales (countries)"],4:CAPN};
+  const MAPZ={0:["Barrios privados y countries"],1:["Barrios abiertos"],2:["San Pablo (The Point, Viento Sur, Las Limas, La Arboleda…)"],3:["Tafí Viejo / Los Nogales (countries)"],4:CAPN};
   Object.entries(MAPZ).forEach(([s,ns])=>{ const z=Z[s]; if(!z||z.ml<5) return; ns.forEach(n=>{ const zz=ZONAS.find(x=>x.n===n); if(zz){ zz.lote=z.lote; zz.ml=z.ml; zz.lrg=z.lrg; } }); }); }
+/* zonas abiertas con terrenos por calle (data/calles.js): mediana y mitad central de sus avisos */
+const CALLES = window.CALLES_ONE || {fecha:'',zonas:{}};
+Object.entries(CALLES.zonas).forEach(([n,R])=>{
+  const z=ZONAS.find(x=>x.n===n); if(!z||!R.length) return;
+  const u=R.map(r=>r[2]/r[1]).sort((a,b)=>a-b), q=p=>{const k=(u.length-1)*p,i=Math.floor(k),j=Math.min(i+1,u.length-1);return Math.round(u[i]+(u[j]-u[i])*(k-i));};
+  z.lote=q(.5); z.ml=u.length; z.lrg=[q(.25),q(.75)]; z.calles=R;
+});
 const PLACE_GRUPO = {YB:'Yerba Buena', SP:'San Pablo', TV:'Tafí Viejo / Los Nogales'};
 /* Valor de cierre: primero operaciones cerradas aportadas, si no el valor de cierre de ONE */
 function cierreDe(p){
@@ -2121,7 +2130,7 @@ function renderLista(){
       <div class="lord"><label for="mOrden">Ordenar</label><select id="mOrden">
         <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div></div>
     <div class="mlist" id="mlist">`+
-    destacadas().map(({z,i})=>`<button class="li dest" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln"><i class="bdest">★ ZONA DESTACADA</i>${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · Estimación de ONE</small></span><b>${usd(z.lote)}</b></button>`).join('')+
+    destacadas().map(({z,i})=>`<button class="li dest" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln"><i class="bdest">★ ZONA DESTACADA</i>${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · ${z.ml} avisos</small></span><b>${usd(z.lote)}</b></button>`).join('')+
     (L.length? L.map(p=>{const v=pval(p), c=cierreDe(p), cost=pres?costoDe(p):0;
       const sub = p.sd ? 'Sin datos todavía · aportá un precio'
         : pres ? `terreno de ${m2De(p).toLocaleString('es-AR')} m² ≈ ${usd(red500(cost))} · ${usd(v)}/m²`
@@ -2277,22 +2286,24 @@ function zinfoHTML(z){
     cercaHTML({n:'el '+z.n.split(' ')[0],ll:ZPOS[z.n]})+
     `<div class="fnote">Fuentes: ${d.f.map(([a,u])=>`<a href="${u}" target="_blank" rel="noopener">${a}</a>`).join(' · ')}. Datos verificados el 17/12/2026.</div></div>`;
 }
+function callesHTML(z){
+  if(!z.calles) return '';
+  const gr=[...new Set(z.calles.map(r=>r[4]||''))], med=R=>Math.round(mediana(R.map(r=>r[2]/r[1])));
+  return `<div class="zinfo">`+gr.map(g=>{
+    const R=z.calles.filter(r=>(r[4]||'')===g).sort((a,b)=>b[2]/b[1]-a[2]/a[1]);
+    return `<div class="ct">${g||'Terrenos en venta'}${gr.length>1?` <em>· mediana ${usd(med(R))}/m²</em>`:''}</div>`+
+      R.map(r=>`<div class="fr"><span>${r[5]?`<a href="${r[5]}">${r[0]}</a>`:r[0]}<small>${r[1].toLocaleString('es-AR')} m² · ${usd(r[2])} · ${r[3]}</small></span><b class="n">${usd(Math.round(r[2]/r[1]))}/m²</b></div>`).join('');
+  }).join('')+`<div class="fnote">Avisos vigentes al ${CALLES.fecha.split('-').reverse().join('/')}: es valor de oferta, no de cierre. Cada terreno se cuenta una sola vez. No incluye fracciones de más de 2.500 m².</div></div>`;
+}
 function renderZona(i){
   const z=ZONAS[i], v=mval(z), n=mn_(z), rg=mrg(z), lote=MAP.capa==='lote';
   const capaTxt = lote ? 'Terrenos · USD por m² de terreno' : `${TIPO_TXT[MAP.capa][0].toUpperCase()+TIPO_TXT[MAP.capa].slice(1)} · USD por m² construido`;
-  const fuentes = lote ? 'Mercado Libre y ZonaProp' : fuentesDe(z,MAP.capa);
+  const fuentes = lote ? (z.calles?'ZonaProp, Mercado Libre y Marketplace':'Mercado Libre y ZonaProp') : fuentesDe(z,MAP.capa);
   const expl = lote ? 'Precio del terreno dividido por sus m². Es el valor de la tierra sola, sin construcción.'
     : 'Precio total del aviso dividido por los m² construidos. Incluye el valor del terreno, así que no es el costo de construir.';
   let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">${z.dest?'★ Zona destacada':'Zona'}</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
   if(!v){
     h+=`<div class="fv">s/d</div><div class="fx">Todavía no hay avisos relevados para esta zona${lote?' en terrenos':' y tipo de propiedad'}.</div>`;
-  } else if(lote && z.est){
-    h+=`<div class="fv">${usd(v)}<small> /m²</small></div>
-      <div class="fr"><span>Rango estimado</span><b>${usd(rg[0])} a ${usd(rg[1])}</b></div>
-      <div class="fr"><span>Avisos sobre la calle</span><b>${n} · muestra chica</b></div>
-      <div class="fr"><span>Origen</span><b>Estimación de ONE</b></div>
-      <div class="fx">Precio del terreno dividido por sus m². Es una estimación de ONE (dic 2026) a partir de valores de oferta, no de cierre.</div>
-      <div class="fw">${z.lnota}</div>`;
   } else {
     h+=`<div class="fv">${usd(v)}<small> /m²</small></div>
       ${rg?`<div class="fr"><span>Rango típico</span><b>${usd(rg[0])} a ${usd(rg[1])}</b></div>`:''}
@@ -2306,7 +2317,7 @@ function renderZona(i){
     h+=`<div class="clist"><div class="ct">Terrenos en sus barrios privados y countries (${L.length})</div>`+
       L.map(p=>`<button data-id="${p.id}"><span>${p.n}<small>${cierreDe(p)?(p.tag?p.tag+' · ':'')+'Valor de cierre verificado':rango(p.mn,p.mx)+' · '+p.c+' aviso'+(p.c===1?'':'s')}</small></span><b>${usd(pval(p))}/m²</b></button>`).join('')+`</div>`;
   }
-  if(lote) h+=zinfoHTML(z);
+  if(lote) h+=callesHTML(z)+zinfoHTML(z);
   if(!lote && +zonaSel.value!==i) h+=`<button class="fb" id="fTasar">Tasar en esta zona</button>`;
   $('ficha').innerHTML=h;
   $('cBack').addEventListener('click',volverLista);
@@ -2779,7 +2790,7 @@ async function generarInforme(){
     const ref=(a,b)=>{ F('regular',8,MUT); doc.text(a,rx,ry); F('bold',9.5,INK); doc.text(b,rx,ry+5,{maxWidth:rw}); ry+=11.5; };
     const vz=z[S.tipo];
     ref(`Mediana de la zona (${TIPO_TXT[S.tipo]})`, vz?usd(vz)+' por m² construido':'Sin datos suficientes');
-    if(z.lote) ref(z.est?'Terrenos en la zona (estimación ONE)':'Mediana de terrenos en la zona', usd(z.lote)+' por m² de terreno'+(z.lrg?` (rango ${usd(z.lrg[0])} a ${usd(z.lrg[1])})`:''));
+    if(z.lote) ref('Mediana de terrenos en la zona', usd(z.lote)+' por m² de terreno'+(z.lrg?` (rango ${usd(z.lrg[0])} a ${usd(z.lrg[1])})`:''));
     if(LAST.metodo==='suma'){ ref(`Valor del m² de terreno en ${LAST.lugar}`, usd(LAST.base)+' por m² de terreno'); ref('Construcción valorizada', `${Math.round(LAST.sup)} m² × ${usd(LAST.costo)}/m² · ${estDesc()}`); }
     else ref('Valor base usado en este cálculo', usd(LAST.base)+' por m²');
     if(LAST.repo && LAST.metodo!=='suma') ref('Costo de construir hoy una casa así (sin terreno)', usd(r1000(LAST.repo))+` · ${usd(LAST.costo)}/m²`);
@@ -2916,7 +2927,7 @@ function agRefCierre(c){
     const cp = p && cierreDe(p);
     if(cp) return {v:cp.v, txt:`valor de cierre cargado de ${p.n}`, n:cp.n||1, rango:[cp.mn,cp.mx]};
     if(p && p.v) return {v:p.v, txt:`mediana de ${p.c} avisos de terrenos en ${p.n}`, n:p.c, rango:[p.mn,p.mx]};
-    if(z.lote) return {v:z.lote, txt:z.est?`estimación de ONE para ${z.n}`:`mediana de ${z.ml} avisos de terrenos de la zona`, n:z.ml, rango:z.lrg};
+    if(z.lote) return {v:z.lote, txt:`mediana de ${z.ml} avisos de terrenos de la zona`, n:z.ml, rango:z.lrg};
     return null;
   }
   const v=z[c.tipo]; if(!v) return null;
