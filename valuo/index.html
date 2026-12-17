@@ -977,7 +977,7 @@
           <div class="mchip"><div class="mcount" id="mcount" aria-live="polite"></div><button class="mdraw" id="mDraw" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5 4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Dibujar zona</button></div>
         </div>
         <div class="legend"><span>Más barato</span><span class="lgw"><span class="bar"></span><span class="lgscale" id="lgScale" aria-hidden="true"></span></span><span>Más caro</span><span id="lgOne"><span class="dot1"></span>Valor de cierre verificado por ONE</span><span><span class="nd"></span>Sin datos todavía</span><span id="lgDot"><span class="dot2"></span>Punto: acercate para ver el precio</span><span id="lgClu"><span class="lgclu">5</span>Varios countries juntos: mediana del m² · tocá para acercar</span><span id="lgCalor" hidden><span class="lgheat"></span>Mapa de calor: precio estimado entre countries cercanos</span><span id="lgPoi" hidden><span class="pic esc">C</span> Colegio <span class="pic uni">U</span> Universidad <span class="pic sal">+</span> Salud <span class="pic sup">S</span> Súper <span class="pic mall">Sh</span> Shopping</span></div>
-        <div class="attr">Cartografía: © colaboradores de OpenStreetMap (ODbL)<span id="attrFondo"> · Mapa base: Esri, HERE, Garmin</span>. Precios de terrenos: relevamiento automático de avisos de Mercado Libre y ZonaProp, y valores de cierre verificados por ONE Propiedades. Casas y departamentos: avisos de ZonaProp, Mercado Libre, Argenprop y Marketplace (nov 2026). Ubicaciones orientativas.</div>
+        <div class="attr">Cartografía: © colaboradores de OpenStreetMap (ODbL)<span id="attrFondo"> · Mapa base: Esri, HERE, Garmin</span>. Precios de terrenos: relevamiento automático de avisos de Mercado Libre, ZonaProp, Argenprop y Facebook Marketplace, y valores de cierre verificados por ONE Propiedades. Casas y departamentos: avisos de ZonaProp, Mercado Libre, Argenprop y Marketplace (nov 2026). Ubicaciones orientativas.</div>
       </div>
       <aside class="ficha" id="ficha" aria-live="polite"></aside>
     </div>
@@ -995,7 +995,7 @@
       <div class="mstep"><b>2</b><h3>Superficie que se valoriza</h3><p>Los m² construidos cuentan completos, los semicubiertos la mitad y el terreno libre suma según cuánto aporta: un jardín con pileta no vale lo mismo que un patio chico.</p></div>
       <div class="mstep"><b>3</b><h3>Ajustes por características</h3><p>Estado, categoría, ubicación, luz, vista, cocheras y más. Cada dato muestra cuánto puede mover el valor, y cada dato que cargás achica el margen de error.</p></div>
     </div>
-    <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
+    <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre, Argenprop y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
     <h2 class="faqT">Preguntas frecuentes</h2>
     <div class="faq">
       <details><summary>¿Esto es una tasación oficial?</summary><p>No. Es una estimación orientativa basada en datos de mercado. Para vender, para una sucesión o para cualquier trámite formal conviene una tasación profesional firmada por un Corredor Inmobiliario matriculado. En ONE la hacemos.</p></details>
@@ -1114,7 +1114,7 @@
   </section>
 
   <section class="ag-sec" data-t="mer" hidden>
-   <p class="ag-lead">El agente de mercado junta los avisos de ZonaProp, Mercado Libre y Facebook Marketplace y recalcula los valores por zona. Hoy se corre a pedido; con el servidor de Valuo se programa solo, una vez por mes.</p>
+   <p class="ag-lead">El agente de mercado junta los avisos de ZonaProp, Mercado Libre, Argenprop y Facebook Marketplace y recalcula los valores por zona. Hoy se corre a pedido; con el servidor de Valuo se programa solo, una vez por mes.</p>
    <div id="mBox"></div>
   </section>
  </div>
@@ -1122,7 +1122,7 @@
 
 <script src="data/base.js?v=2026-12-08"></script>
 <script src="data/avisos-2026-11.js?v=2026-12-08"></script>
-<script src="data/avisos-2026-12.js?v=2026-12-17"></script>
+<script src="data/avisos-2026-12.js?v=2026-12-17b"></script>
 <script src="data/calles.js?v=2026-12-17"></script>
 <!--MESES-->
 <script>
@@ -1629,7 +1629,7 @@ function renderMkt(valor,cub){
       const d=(valor/cub)/v-1;
       h+=`<div class="mrow"><span>Casas publicadas en la zona</span><b>${usd(v)}/m² construido</b></div><div class="mrow"><span>Tu estimación vs. publicadas</span><b class="${d>=0?'up':'down'}">${d>=0?'+':''}${Math.round(d*100)}%</b></div>`;
     }
-    h+=`<div class="src">Terrenos: Mercado Libre, ZonaProp y Facebook Marketplace${ULT?' · relevamiento de '+mesTxt(ULT):''}${c?' y cierres verificados por ONE':''}. Avisos: valor de oferta, no de cierre.</div><div class="src fiscal">Este es un valor de mercado. En la escritura también cuenta el valor catastral que fija Catastro (OMITUC), que puede ser distinto. <a href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20consultar%20por%20el%20valor%20catastral%20de%20mi%20propiedad" target="_blank" rel="noopener">Consultanos</a>.</div>`;
+    h+=`<div class="src">Terrenos: Mercado Libre, ZonaProp, Argenprop y Facebook Marketplace${ULT?' · relevamiento de '+mesTxt(ULT):''}${c?' y cierres verificados por ONE':''}. Avisos: valor de oferta, no de cierre.</div><div class="src fiscal">Este es un valor de mercado. En la escritura también cuenta el valor catastral que fija Catastro (OMITUC), que puede ser distinto. <a href="https://wa.me/5493816363940?text=Hola%20ONE%2C%20quiero%20consultar%20por%20el%20valor%20catastral%20de%20mi%20propiedad" target="_blank" rel="noopener">Consultanos</a>.</div>`;
     box.innerHTML=h; return;
   }
   if(!v || z.fuente!=='avisos'){
@@ -2299,7 +2299,7 @@ function callesHTML(z){
 function renderZona(i){
   const z=ZONAS[i], v=mval(z), n=mn_(z), rg=mrg(z), lote=MAP.capa==='lote';
   const capaTxt = lote ? 'Terrenos · USD por m² de terreno' : `${TIPO_TXT[MAP.capa][0].toUpperCase()+TIPO_TXT[MAP.capa].slice(1)} · USD por m² construido`;
-  const fuentes = lote ? (z.calles?'ZonaProp, Mercado Libre y Marketplace':'Mercado Libre y ZonaProp') : fuentesDe(z,MAP.capa);
+  const fuentes = lote ? (z.calles?'ZonaProp, Mercado Libre y Marketplace':'Mercado Libre, ZonaProp, Argenprop y Marketplace') : fuentesDe(z,MAP.capa);
   const expl = lote ? 'Precio del terreno dividido por sus m². Es el valor de la tierra sola, sin construcción.'
     : 'Precio total del aviso dividido por los m² construidos. Incluye el valor del terreno, así que no es el costo de construir.';
   let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">${z.dest?'★ Zona destacada':'Zona'}</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
@@ -2450,7 +2450,7 @@ $('mCalor').addEventListener('change',e=>{ MAP.calor=e.target.checked; $('lgCalo
 $('mPoi').addEventListener('change',e=>{ MAP.poi=e.target.checked; $('lgPoi').hidden=!MAP.poi; if(MAP.poi && pxu()>1/1.15) irVista('yb'); else drawMap(); });
 $('mSD').addEventListener('change',e=>{ MAP.sd=e.target.checked; if(MAP.selP!=null&&PLACES[MAP.selP].sd&&!MAP.sd){MAP.selP=null; MAP.view='list';} renderMap(); });
 zonaSel.addEventListener('change',()=>{MAP.sel=null;});
-if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`<span class="dotlive"></span>Datos actualizados el ${d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})} · ${M.total.toLocaleString('es-AR')} avisos de terrenos de ${M.fuentes.join(' y ')}`; }
+if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`<span class="dotlive"></span>Datos actualizados el ${d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})} · ${M.total.toLocaleString('es-AR')} avisos de terrenos de ${M.fuentes.length>1?M.fuentes.slice(0,-1).join(', ')+' y '+M.fuentes[M.fuentes.length-1]:M.fuentes[0]}`; }
 (function(){ const t=matchMedia('(pointer: coarse)').matches; $('mhint').textContent = t ? 'Deslizá con un dedo hacia los costados o usá dos dedos para mover y acercar' : 'Arrastrá para moverte · rueda del mouse o + / − para acercar'; })();
 /* ---------- Dibujar zona (como ZonaProp) ---------- */
 (function(){
@@ -2795,7 +2795,7 @@ async function generarInforme(){
     if(LAST.metodo==='suma'){ ref(`Valor del m² de terreno en ${LAST.lugar}`, usd(LAST.base)+' por m² de terreno'); ref('Construcción valorizada', `${Math.round(LAST.sup)} m² × ${usd(LAST.costo)}/m² · ${estDesc()}`); }
     else ref('Valor base usado en este cálculo', usd(LAST.base)+' por m²');
     if(LAST.repo && LAST.metodo!=='suma') ref('Costo de construir hoy una casa así (sin terreno)', usd(r1000(LAST.repo))+` · ${usd(LAST.costo)}/m²`);
-    ref('Fuentes del análisis','Avisos publicados en ZonaProp, Mercado Libre y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) y referencias de ONE Propiedades');
+    ref('Fuentes del análisis','Avisos publicados en ZonaProp, Mercado Libre, Argenprop y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) y referencias de ONE Propiedades');
     y+=Math.max(mh+6, ry-y)+3;
     // análisis del corredor (borrador del agente revisado por José Ignacio)
     const A=window.INF_AG;
