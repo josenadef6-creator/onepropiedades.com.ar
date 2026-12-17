@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>La Red MLS · Corredores inmobiliarios de Tucumán</title>
+<title>RedTuc MLS · Corredores inmobiliarios de Tucumán</title>
 <meta name="description" content="Red de búsquedas y propiedades entre corredores inmobiliarios matriculados de Tucumán.">
 <meta name="theme-color" content="#12504F">
 <link rel="manifest" href="/red/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/red/icono-192.png">
-<meta name="apple-mobile-web-app-title" content="La Red MLS">
-<meta property="og:title" content="La Red MLS">
+<meta name="apple-mobile-web-app-title" content="RedTuc">
+<meta property="og:title" content="RedTuc">
 <meta property="og:description" content="Búsquedas y propiedades entre corredores inmobiliarios matriculados de Tucumán.">
 <meta property="og:image" content="https://www.onepropiedades.com.ar/red/og-red.jpg">
 <meta property="og:url" content="https://www.onepropiedades.com.ar/red/">
@@ -96,7 +96,7 @@ import { leer, separar, cruzar, resumen, importe, OPERACIONES, TIPOS, ZONAS } fr
 const raiz = document.getElementById("raiz");
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s, e = raiz) => e.querySelector(s), $$ = (s, e = raiz) => [...e.querySelectorAll(s)];
-const MARCA = '<div class="marca"><svg viewBox="0 0 34 24" fill="none" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><circle cx="22" cy="12" r="9.5" stroke="#79C1B8"/></svg>La Red MLS</div>';
+const MARCA = '<div class="marca"><svg viewBox="0 0 34 24" fill="none" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><circle cx="22" cy="12" r="9.5" stroke="#79C1B8"/></svg><span>RedTuc <span style="font-weight:400;color:#A9D3CB">MLS</span></span></div>';
 const PIE = '<footer><div class="w"><b>José Ignacio Nadef</b><span>Corredor Inmobiliario · Matr. C.I. 0432</span><p style="margin-top:14px"><a href="/privacidad/">Política de privacidad</a></p></div></footer>';
 const REGLAS = [
   ["Solo corredores con matrícula vigente.", "Cada cuenta se revisa antes de activarla."],
@@ -131,7 +131,7 @@ function leidoHTML(r) {
   return '<div class="leido"><dl>' + c.map(([k, v]) => '<div class="' + (v || !k ? "" : "no") + '"><dt>' + k + "</dt><dd>" + esc(v || (k ? "Sin dato" : "")) + "</dd></div>").join("") + "</dl></div>";
 }
 function portada() {
-  inicio('<header class="hero"><div class="w">' + MARCA + '<h1>Lo que buscás, un colega lo tiene.</h1><p>La red de búsquedas y propiedades de los corredores inmobiliarios de Tucumán. Abierta a todos los matriculados y sin costo.</p><div class="acc"><button class="btn s" data-a="registro">Sumar mi inmobiliaria</button><button class="btn" data-a="ingreso">Ya tengo cuenta</button></div></div></header>'
+  inicio('<header class="hero"><div class="w">' + MARCA + '<h1>Lo que buscás, un colega lo tiene.</h1><p>La MLS abierta de Tucumán: búsquedas y propiedades entre corredores inmobiliarios. Para todos los matriculados y sin costo.</p><div class="acc"><button class="btn s" data-a="registro">Sumar mi inmobiliaria</button><button class="btn" data-a="ingreso">Ya tengo cuenta</button></div></div></header>'
     + '<section class="sec"><div class="w"><h2>Escribilo como en el grupo</h2><p>Probalo acá: cambiá el mensaje y mirá cómo se ordena solo.</p><div class="f"><div><label for="pr">Tu mensaje</label><textarea id="pr">' + EJEMPLO + '</textarea></div></div><div id="prr" aria-live="polite"></div></div></section>'
     + '<section class="sec"><div class="w"><h2>Cómo funciona</h2><ol class="pasos"><li><div><b>Pegás tu mensaje.</b> La red separa zona, tipo, dormitorios y precio.</div></li><li><div><b>Se cruza con lo que cargaron los colegas.</b> Ves solo lo que va con tu cliente.</div></li><li><div><b>Te llega un aviso por mail.</b> Cuando aparece una coincidencia, le escribís al colega por WhatsApp.</div></li></ol></div></section>'
     + '<section class="sec"><div class="w"><h2>Reglas de la red</h2><ol class="reglas">' + REGLAS.map(([a, b]) => "<li><div><b>" + a + "</b> " + b + "</div></li>").join("") + "</ol></div></section>" + PIE);
@@ -201,12 +201,12 @@ async function compartir(b, texto) {
 }
 const datos = (x) => resumen(x) + "\n" + OPERACIONES[x.operacion] + (x.precio ? ": " + (x.clase === "busco" ? "hasta " : "") + importe(x.precio, x.moneda) : "") + (x.credito ? "\nApta crédito" : "");
 // Para el grupo: la carga con el link de la red. Para el cliente: los datos, sin nombrar al colega.
-const paraGrupo = (x) => (x.clase === "busco" ? "BUSCO" : "TENGO") + (x.urgente ? " (urgente)" : "") + "\n" + datos(x) + "\n\n" + S.yo.nombre + ", " + S.yo.inmobiliaria + "\nCargada en La Red MLS: www.onepropiedades.com.ar/red";
+const paraGrupo = (x) => (x.clase === "busco" ? "BUSCO" : "TENGO") + (x.urgente ? " (urgente)" : "") + "\n" + datos(x) + "\n\n" + S.yo.nombre + ", " + S.yo.inmobiliaria + "\nCargada en RedTuc: www.onepropiedades.com.ar/red";
 const paraCliente = (x) => "Te paso una propiedad que va con lo que buscás:\n\n" + datos(x) + "\n\n¿Querés que coordinemos una visita?\n" + S.yo.nombre + ", " + S.yo.inmobiliaria + " (Matr. " + S.yo.matricula + ")";
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; const x = [...S.mias, ...S.red].find((y) => y.id === +b.dataset.id); if (x) compartir(b, b.dataset.s === "cliente" ? paraCliente(x) : paraGrupo(x)); });
 const hace = (ts) => (dias(ts) === 0 ? "Hoy" : dias(ts) === 1 ? "Ayer" : "Hace " + dias(ts) + " días");
 function tarjeta(x, { r, pie = "", contacto = true } = {}) {
-  const txt = "Hola " + (x.nombre || "").split(" ")[0] + ", te escribo por La Red MLS por tu " + (x.clase === "busco" ? "búsqueda" : "propiedad") + ": " + resumen(x) + (x.precio ? ", " + importe(x.precio, x.moneda) : "") + ".";
+  const txt = "Hola " + (x.nombre || "").split(" ")[0] + ", te escribo por RedTuc por tu " + (x.clase === "busco" ? "búsqueda" : "propiedad") + ": " + resumen(x) + (x.precio ? ", " + importe(x.precio, x.moneda) : "") + ".";
   return '<article class="it"><div class="et1"><span>' + (x.clase === "busco" ? "Busca" : "Tiene") + " · " + OPERACIONES[x.operacion] + (x.urgente ? ' · <span class="u">Urgente</span>' : "") + "</span><span>" + hace(x.renovado) + "</span></div><h3>" + esc(resumen(x)) + "</h3>"
     + (x.precio ? '<div class="pr">' + (x.clase === "busco" ? "Hasta " : "") + importe(x.precio, x.moneda) + "</div>" : "") + (x.credito ? '<p class="pq" style="margin-top:3px">Apta crédito</p>' : "")
     + (x.detalle ? '<p class="de">' + esc(x.detalle) + "</p>" : "")

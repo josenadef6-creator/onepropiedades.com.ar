@@ -1,6 +1,6 @@
 {
-  "name": "La Red MLS",
-  "short_name": "La Red MLS",
+  "name": "RedTuc",
+  "short_name": "RedTuc",
   "description": "Búsquedas y propiedades entre corredores inmobiliarios matriculados de Tucumán.",
   "lang": "es-AR",
   "start_url": "/red/",
