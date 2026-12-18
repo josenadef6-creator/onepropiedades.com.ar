@@ -418,6 +418,36 @@
   .bone{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8a6a1f;background:#f6ead0;border-radius:4px;padding:1px 4px;vertical-align:1px}
   .mlist .li.dest{background:#eaf6f2;border:1.5px solid var(--emerald);padding:11px 10px}
   .bdest{display:block;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.07em;color:var(--teal);margin-bottom:2px}
+  .conf{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.04em;border-radius:20px;padding:1px 6px 1px 5px;vertical-align:1px;margin-left:4px;white-space:nowrap}
+  .conf::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .conf.c3{color:#23795a;background:#e3f3ec}.conf.c2{color:#9a6b12;background:#fbefd6}.conf.c1{color:#8a8f8e;background:#eef1f0}
+  .confley{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#7a9894;margin-top:6px;align-items:center}
+  .termo{margin:8px 0 2px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px}
+  .termo .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .termo .tt b{font-size:11px;letter-spacing:.08em;color:var(--teal)}
+  .termo .tt span{font-size:11px;color:#7a9894}
+  .termo .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+  .termo .kp div{background:var(--soft);border-radius:10px;padding:8px 6px;text-align:center}
+  .termo .kp b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .termo .kp span{font-size:10.5px;color:#5f7f7b;line-height:1.2;display:block;margin-top:2px}
+  .termo .tb{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:4px 0 4px}
+  .termo .tb i{display:block}
+  .termo .tbl{display:flex;justify-content:space-between;font-size:11px;color:#5f7f7b}
+  .termo table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+  .termo th{font-size:10px;letter-spacing:.05em;color:#7a9894;font-weight:600;text-align:right;padding:0 0 4px}
+  .termo th:first-child,.termo td:first-child{text-align:left}
+  .termo td:not(:first-child),.termo th{white-space:nowrap;padding-left:8px}
+  .termo td{padding:5px 0;border-top:1px dashed var(--line);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .termo td em{font-style:normal;font-weight:600}.termo .up{color:#2e8a5f}.termo .down{color:#b0603a}.termo .eq{color:#7a9894}
+  .termo .tn{font-size:11px;color:#7a9894;margin-top:8px;line-height:1.45}
+  .termo details summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--teal2);list-style:none;margin-top:2px}
+  .termo details summary::-webkit-details-marker{display:none}
+  .termo details[open] summary{display:none}
+  .datos{margin:22px 0 6px;padding:18px;background:var(--soft);border-radius:16px}
+  .datos h2{font-size:18px;color:var(--teal)}
+  .datos ol{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#3d6461}
+  .datos b{color:var(--ink)}
+  .favisos td a{color:var(--teal2);font-weight:600;text-decoration:none;white-space:nowrap}
   .lempty{font-size:12.5px;color:#5f7f7b;background:#fff;border-radius:12px;padding:14px;line-height:1.5}
   .caporte{display:block;margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--teal2);background:#fff;border:1.5px dashed var(--mint);border-radius:12px;padding:10px;text-decoration:none}
   .caporte:hover{border-color:var(--emerald);background:#fbfdfc}
@@ -960,12 +990,13 @@
       <div class="msearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mBuscar" name="valuo-mapa" type="search" placeholder="Buscá un barrio…" aria-label="Buscar un barrio privado" autocomplete="valuo-mapa" data-lpignore="true" data-1p-ignore spellcheck="false"></div>
       <div class="seg mprecio" id="mPrecio" role="group" aria-label="Filtrar por precio del m² de terreno"><button data-p="all" class="on">Todos</button><button data-p="a">Hasta US$ 50</button><button data-p="b">US$ 50–100</button><button data-p="c">US$ 100–200</button><button data-p="d">Más de US$ 200</button></div>
       <label class="msd"><input type="checkbox" id="mSD" checked> Mostrar los que no tienen datos</label>
+      <label class="msd"><input type="checkbox" id="mFirme"> Solo dato firme (5 avisos o más)</label>
       <label class="msd"><input type="checkbox" id="mCalor"> Mapa de calor</label>
       <label class="msd"><input type="checkbox" id="mPoi"> Colegios, súper y salud</label>
     </div>
     <div class="mapgrid">
       <div class="mapcol">
-        <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-z="Boulevard 9 de Julio">★ Bv. 9 de Julio</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
+        <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-z="Boulevard 9 de Julio">Bv. 9 de Julio</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
         <div class="mapwrap" id="mapwrap">
           <svg id="map" viewBox="0 0 600 721" preserveAspectRatio="none" role="group" aria-label="Mapa de precios por country y por zona en Tucumán"><g id="mTiles"></g><g id="mBase"></g><g id="mOver"></g><path id="mDrawP" d="" fill="rgba(26,107,107,.10)" stroke="#123F3F" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/></svg>
           <div class="mfondo" id="mFondo" role="group" aria-label="Fondo del mapa"><button data-f="calles" class="on">Mapa</button><button data-f="sat">Satélite</button><button data-f="simple">Simple</button></div>
@@ -996,6 +1027,20 @@
       <div class="mstep"><b>3</b><h3>Ajustes por características</h3><p>Estado, categoría, ubicación, luz, vista, cocheras y más. Cada dato muestra cuánto puede mover el valor, y cada dato que cargás achica el margen de error.</p></div>
     </div>
     <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre, Argenprop y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
+    <div class="datos" id="datos">
+      <h2>Cómo armamos los datos de terrenos</h2>
+      <p class="msub">Valuo junta en un solo lugar lo que se publica en Tucumán y lo muestra tal cual, con sus fuentes.</p>
+      <ol>
+        <li><b>Fuentes.</b> Leemos todos los terrenos en venta publicados en Mercado Libre, ZonaProp, Argenprop y Facebook Marketplace en Yerba Buena, San Pablo, Tafí Viejo / Los Nogales y Capital. Se actualiza todas las semanas.</li>
+        <li><b>Limpieza.</b> Quedan afuera los avisos fuera de zona, sin precio en dólares, con precios ambiguos, sin m² y las fracciones de más de 2.500 m².</li>
+        <li><b>Sin repetidos.</b> Si el mismo terreno aparece en varios portales con el mismo precio y la misma superficie, cuenta una sola vez.</li>
+        <li><b>Mediana.</b> El valor de cada country o zona es la mediana del precio por m² de terreno: el del medio, así un aviso muy caro o muy barato no lo distorsiona.</li>
+        <li><b>Confianza del dato.</b> Dato firme con 5 avisos o más, dato medio con 3 o 4 y pocos datos con 1 o 2.</li>
+        <li><b>Precio publicado y precio de cierre.</b> Los avisos muestran lo que se pide. En terrenos la negociación suele ser chica, de 5% a 10% (criterio ONE). Cuando ONE tiene una operación cerrada, ese valor manda y se marca como cierre verificado.</li>
+        <li><b>Comparación entre meses.</b> Para medir subas y bajas se comparan solo los portales leídos en los dos meses, y solo countries con 2 avisos o más en cada mes.</li>
+        <li><b>Cada aviso a la vista.</b> En la ficha de cada country están los avisos usados, con su portal y, cuando lo tenemos, el link para verlo.</li>
+      </ol>
+    </div>
     <h2 class="faqT">Preguntas frecuentes</h2>
     <div class="faq">
       <details><summary>¿Esto es una tasación oficial?</summary><p>No. Es una estimación orientativa basada en datos de mercado. Para vender, para una sucesión o para cualquier trámite formal conviene una tasación profesional firmada por un Corredor Inmobiliario matriculado. En ONE la hacemos.</p></details>
@@ -1003,7 +1048,7 @@
       <details><summary>¿Por qué hay un margen de error?</summary><p>Porque ninguna herramienta online puede ver la propiedad. El margen refleja cuánta información cargaste y cuántos datos de mercado hay para tu zona: cuantos más datos, más chico el margen.</p></details>
       <details><summary>¿Por qué el terreno vale distinto en cada country?</summary><p>Ubicación, servicios, seguridad, amenities y demanda hacen que el m² de terreno cambie mucho entre barrios privados, incluso dentro de la misma zona. Por eso el mapa muestra el valor de cada country por separado.</p></details>
       <details><summary>¿Es lo mismo que el valor del OMITUC?</summary><p>No. Valuo estima el valor de mercado: lo que se pide y se paga hoy por una propiedad como la tuya. El OMITUC es el Observatorio del Mercado Inmobiliario de Tucumán, que depende de la Dirección General de Catastro y fija el valor catastral de cada inmueble, que se usa para los impuestos y en la escritura. Los dos valores pueden ser distintos; si tenés que escriturar, consultanos y te ayudamos a verlo. <a href="/omituc/">Más sobre el valor catastral y el OMITUC</a>.</p></details>
-      <details><summary>¿Cada cuánto se actualizan los valores?</summary><p>Los valores se revisan periódicamente con nuevos avisos y con las operaciones cerradas por ONE. La fecha de los datos figura en cada ficha y en el informe.</p></details>
+      <details><summary>¿Cada cuánto se actualizan los valores?</summary><p>Los precios de terrenos se actualizan todas las semanas con los avisos de los cuatro portales, y se suman las operaciones cerradas por ONE. La fecha de los datos figura arriba del mapa, en cada ficha y en el informe.</p></details>
     </div>
   </div>
 </section>
@@ -1122,7 +1167,7 @@
 
 <script src="data/base.js?v=2026-12-08"></script>
 <script src="data/avisos-2026-11.js?v=2026-12-08"></script>
-<script src="data/avisos-2026-12.js?v=2026-12-17b"></script>
+<script src="data/avisos-2026-12.js?v=2026-12-17d"></script>
 <script src="data/calles.js?v=2026-12-17"></script>
 <!--MESES-->
 <script>
@@ -1154,7 +1199,7 @@ const ZONAS = [
   {g:"Otras zonas",           n:"El Manantial",                 casa:null, depto:null, duplex:null, lote:115, ml:3, lrg:[108,116]},
   {g:"Otras zonas",           n:"Otra zona",                    casa:null, depto:null, duplex:null},
   /* Va al final para no correr el índice de las demás zonas. lote, ml y lrg salen de data/calles.js. */
-  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, dest:true, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio casco viejo", lote:304, ml:3, lrg:[296,360]},
+  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio casco viejo", lote:304, ml:3, lrg:[296,360]},
 ];
 
 /* Coeficientes de ajuste (1 = neutro). A calibrar con operaciones reales. */
@@ -1667,16 +1712,16 @@ const BASE = window.BASE_ONE || {places:[],info:{},cfg:{}};
 const AV = (function(){
   const out={}, q=(v,p)=>{ const s=v.slice().sort((a,b)=>a-b), k=(s.length-1)*p, f=Math.floor(k), c=Math.min(f+1,s.length-1); return s[f]+(s[c]-s[f])*(k-f); };
   (window.AVISOS_ONE||[]).forEach(a=>{
-    const M=out[a.mes]||(out[a.mes]={rows:[],seen:new Set(),fuentes:[],fecha:a.fecha});
+    const M=out[a.mes]||(out[a.mes]={rows:[],seen:new Map(),fuentes:[],fecha:a.fecha});
     if(!M.fuentes.includes(a.fuente)) M.fuentes.push(a.fuente);
     if(a.fecha>M.fecha) M.fecha=a.fecha;
-    String(a.r||'').split(';').forEach(t=>{ if(!t) return; const [s,i,p,m]=t.split(',').map(Number), n=i>=0?a.n[i]:null, k=(n||'s'+s)+'|'+p+'|'+m;
-      if(M.seen.has(k)) return; M.seen.add(k); M.rows.push({s,n,u:p/m,m,p,f:a.fuente}); });
+    String(a.r||'').split(';').forEach((t,j)=>{ if(!t) return; const [s,i,p,m]=t.split(',').map(Number), n=i>=0?a.n[i]:null, k=(n||'s'+s)+'|'+p+'|'+m;
+      const l=(a.l&&a.l[j])||''; if(M.seen.has(k)){ const o=M.seen.get(k); if(l&&!o.l){o.l=l; o.fl=a.fuente;} return; } const row={s,n,u:p/m,m,p,f:a.fuente,l,fl:a.fuente}; M.seen.set(k,row); M.rows.push(row); });
   });
   Object.values(out).forEach(M=>{
     const pl={}, sg={};
     M.rows.forEach(r=>{ (sg[r.s]=sg[r.s]||[]).push(r.u); if(r.n) (pl[r.n]=pl[r.n]||[]).push(r); });
-    M.places={}; Object.entries(pl).forEach(([n,R])=>{ const us=R.map(r=>r.u); M.places[n]={v:Math.round(q(us,.5)),mn:Math.round(Math.min(...us)),mx:Math.round(Math.max(...us)),c:R.length,m2:Math.round(q(R.map(r=>r.m),.5)),av:R.map(r=>[r.m,r.p,r.f])}; });
+    M.places={}; Object.entries(pl).forEach(([n,R])=>{ const us=R.map(r=>r.u); M.places[n]={v:Math.round(q(us,.5)),mn:Math.round(Math.min(...us)),mx:Math.round(Math.max(...us)),c:R.length,m2:Math.round(q(R.map(r=>r.m),.5)),av:R.map(r=>[r.m,r.p,r.f,r.l,r.fl])}; });
     M.zonas={}; Object.entries(sg).forEach(([s,us])=>{ M.zonas[s]={lote:Math.round(q(us,.5)),ml:us.length,lrg:[Math.round(q(us,.25)),Math.round(q(us,.75))]}; });
     M.total=M.rows.length; delete M.seen;
   });
@@ -1749,6 +1794,38 @@ const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','
 const MES_ANT = MESES_AV.length>1 ? MESES_AV[MESES_AV.length-2] : null;
 function tendDe(p){ if(!MES_ANT||!p||p.sd) return null; const a=HIST[MES_ANT]&&HIST[MES_ANT][p.id], b=HIST[ULT]&&HIST[ULT][p.id]; /* con un solo aviso en alguno de los dos meses no se muestra variación: sería comparar dos terrenos distintos */
   const c=m=>((AV[m].places[p.n]||{}).c||0); return a&&b&&c(MES_ANT)>1&&c(ULT)>1 ? b/a-1 : null; }
+/* Confianza del dato: cuántos avisos respaldan el precio del country */
+function confDe(p){ if(!p||p.sd||!p.c) return null; return p.c>=5?3:p.c>=3?2:1; }
+const CONF_TXT={3:'Dato firme',2:'Dato medio',1:'Pocos datos'};
+const CONF_DESC={3:'5 avisos o más: el precio es representativo.',2:'3 o 4 avisos: tomalo como referencia.',1:'1 o 2 avisos: referencia inicial, puede cambiar mucho.'};
+function confHTML(p){ const k=confDe(p); return k?`<i class="conf c${k}" title="${CONF_DESC[k]}">${CONF_TXT[k]}</i>`:''; }
+function termoHTML(){
+  if(!ULT) return '';
+  const A=AV[ULT], fuentes=A.fuentes.length;
+  /* Para comparar meses se usan solo los portales leídos completos en los dos meses: sumar un portal nuevo cambia la mezcla de avisos y no es una variación real del mercado */
+  const leidas=m=>new Set((window.AVISOS_ONE||[]).filter(a=>a.mes===m&&a.leidos>0).map(a=>a.fuente));
+  const FC=MES_ANT?[...leidas(ULT)].filter(x=>leidas(MES_ANT).has(x)):[];
+  const mismo=m=>{ const q=v=>{const t=v.slice().sort((a,b)=>a-b),k=(t.length-1)/2;return t[Math.floor(k)]+(t[Math.ceil(k)]-t[Math.floor(k)])*(k-Math.floor(k));}, seen=new Set(), pl={}, sg={};
+    (window.AVISOS_ONE||[]).filter(a=>a.mes===m&&FC.includes(a.fuente)).forEach(a=>String(a.r||'').split(';').forEach(t=>{ if(!t) return; const [z,i,p,m2]=t.split(',').map(Number), n=i>=0?a.n[i]:null, k=(n||'s'+z)+'|'+p+'|'+m2; if(seen.has(k)) return; seen.add(k); (sg[z]=sg[z]||[]).push(p/m2); if(n)(pl[n]=pl[n]||[]).push(p/m2); }));
+    const o={places:{},zonas:{}}; for(const [k,v] of Object.entries(pl)) o.places[k]={v:q(v),c:v.length}; for(const [k,v] of Object.entries(sg)) o.zonas[k]={lote:q(v),ml:v.length}; return o; };
+  const Am=FC.length?mismo(ULT):null, B=FC.length?mismo(MES_ANT):null;
+  const comunes=B?Object.keys(Am.places).filter(n=>B.places[n]&&Am.places[n].c>=2&&B.places[n].c>=2):[];
+  const ds=comunes.map(n=>Am.places[n].v/B.places[n].v-1), up=ds.filter(d=>d>=.03).length, dn=ds.filter(d=>d<=-.03).length, eq=ds.length-up-dn;
+  const conCountries=PLACES.filter(p=>!p.sd&&p.c), firmes=conCountries.filter(p=>confDe(p)===3).length;
+  const ZN=[[0,'Yerba Buena · countries'],[1,'Yerba Buena · calles y barrios abiertos'],[2,'San Pablo'],[3,'Tafí Viejo / Los Nogales'],[4,'Capital']];
+  const filas=ZN.filter(([s])=>A.zonas[s]).map(([s,n])=>{ const a=A.zonas[s], am=Am&&Am.zonas[s], b=B&&B.zonas[s]; let v='<em class="eq">—</em>';
+    if(am&&b&&am.ml>=5&&b.ml>=5){ const d=Math.round((am.lote/b.lote-1)*100); v=Math.abs(d)<3?'<em class="eq">estable</em>':`<em class="${d>0?'up':'down'}">${d>0?'▲ +':'▼ '}${d}%</em>`; }
+    return `<tr><td>${n}</td><td>${usd(a.lote)}</td><td>${a.ml}</td><td>${v}</td></tr>`; }).join('');
+  const w=x=>ds.length?(x/ds.length*100).toFixed(1):0;
+  return `<div class="termo"><div class="tt"><b>CÓMO ESTÁ EL MERCADO · ${mesTxt(ULT).toUpperCase()}</b><span>Terrenos</span></div>
+    <div class="kp"><div><b>${A.total.toLocaleString('es-AR')}</b><span>avisos analizados</span></div><div><b>${fuentes}</b><span>portales</span></div><div><b>${firmes}</b><span>countries con dato firme</span></div></div>
+    ${ds.length?`<div class="tbl"><span>Countries contra ${mesTxt(MES_ANT)}</span><span>${ds.length} comparables</span></div>
+    <div class="tb"><i style="width:${w(up)}%;background:#2e8a5f"></i><i style="width:${w(eq)}%;background:#cfdcd9"></i><i style="width:${w(dn)}%;background:#c9774f"></i></div>
+    <div class="tbl"><span class="up">▲ ${up} subieron</span><span>${eq} estables</span><span class="down">▼ ${dn} bajaron</span></div>`:''}
+    <details><summary>Ver precio por zona ▾</summary>
+    <table><thead><tr><th>Zona</th><th>US$/m²</th><th>Avisos</th><th>vs. ${MES_ANT?mesTxt(MES_ANT).split(' ')[0]:'—'}</th></tr></thead><tbody>${filas}</tbody></table>
+    <div class="tn">Mediana del precio publicado por m² de terreno (valor de oferta). En Tucumán no hay un registro público de precios de venta; en terrenos la negociación suele ser de 5% a 10% (criterio ONE) y, cuando ONE tiene un cierre verificado, lo muestra aparte. La variación contra el mes anterior compara solo los mismos portales en los dos meses (${FC.join(' y ')}), con 5 avisos o más por zona y 2 o más por country. <a href="#datos">Cómo armamos los datos</a>.</div></details></div>`;
+}
 function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
 const red500 = n => Math.round(n/500)*500;
@@ -1819,6 +1896,7 @@ function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
 function pasaFiltro(p){
   const v=pval(p);
   if(p.sd && !MAP.sd) return false;
+  if(MAP.firme && !cierreDe(p) && confDe(p)!==3) return false;
   if(MAP.precio!=='all'){ if(!v) return false; const [a,b]=PRECIOS[MAP.precio]; if(v<a||v>=b) return false; }
   if(MAP.q && !norm(p.n).includes(norm(MAP.q))) return false;
   if(MAP.pres){ if(p.sd) return false; const c=costoDe(p); if(!c || c>MAP.pres) return false; }
@@ -2081,12 +2159,12 @@ function renderPanel(){
   }
   renderLista();
 }
-/* Zonas destacadas (dest:true en ZONAS): van fijas arriba de la lista y con su precio siempre visible en el mapa */
+/* Zonas por calle (Boulevard, Aconquija…): aparecen en la lista solo cuando se las busca por nombre, sin destacar ninguna */
 function destacadas(){
-  if(MAP.pres) return [];
+  if(MAP.pres || !MAP.q) return [];
   const q=norm(MAP.q||''), [mn,mx]=PRECIOS[MAP.precio];
   return ZONAS.map((z,i)=>({z,i})).filter(({z})=>{
-    if(!z.dest || !z.lote || z.lote<mn || z.lote>mx) return false;
+    if(!z.calles || !z.lote || z.lote<mn || z.lote>mx) return false;
     if(q) return norm(z.n+' '+(z.alias||'')).includes(q);
     const p=ZPOS[z.n]; return MAP.area ? enArea(...PROJ(p[0],p[1])) : enVista({ll:p});
   });
@@ -2125,18 +2203,18 @@ function renderLista(){
   let mkt='';
   if(!pres && !busca && MES_ANT){
     const ds=L.map(tendDe).filter(d=>d!=null), up=ds.filter(d=>d>=.03).length, dn=ds.filter(d=>d<=-.03).length;
-    if(ds.length) mkt=`<div class="mkt"><span>Mercado de terrenos · <b>${mesTxt(ULT)}</b></span><span><b>${(AV[ULT].total||0).toLocaleString('es-AR')}</b> avisos analizados</span><span>Contra ${mesTxt(MES_ANT)}: <b>${up}</b> subieron · <b>${dn}</b> bajaron · <b>${ds.length-up-dn}</b> estables</span></div>`;
+    if(ds.length) mkt=termoHTML()+`<div class="confley"><span>Confianza del dato:</span>${[3,2,1].map(k=>`<i class="conf c${k}" style="margin:0">${CONF_TXT[k]}</i>`).join('')}</div><div class="mkt" style="display:none"><span>Mercado de terrenos · <b>${mesTxt(ULT)}</b></span><span><b>${(AV[ULT].total||0).toLocaleString('es-AR')}</b> avisos analizados</span><span>Contra ${mesTxt(MES_ANT)}: <b>${up}</b> subieron · <b>${dn}</b> bajaron · <b>${ds.length-up-dn}</b> estables</span></div>`;
   }
   box.innerHTML=`<div class="lhead">${head}${headA}${mkt}
       <div class="lord"><label for="mOrden">Ordenar</label><select id="mOrden">
         <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div></div>
     <div class="mlist" id="mlist">`+
-    destacadas().map(({z,i})=>`<button class="li dest" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln"><i class="bdest">★ ZONA DESTACADA</i>${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · ${z.ml} avisos</small></span><b>${usd(z.lote)}</b></button>`).join('')+
+    destacadas().map(({z,i})=>`<button class="li" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln">${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · ${z.ml} avisos</small></span><b>${usd(z.lote)}</b></button>`).join('')+
     (L.length? L.map(p=>{const v=pval(p), c=cierreDe(p), cost=pres?costoDe(p):0;
       const sub = p.sd ? 'Sin datos todavía · aportá un precio'
         : pres ? `terreno de ${m2De(p).toLocaleString('es-AR')} m² ≈ ${usd(red500(cost))} · ${usd(v)}/m²`
-        : c ? `${p.tag?p.tag+' · ':''}Valor de cierre verificado` : `${rango(p.mn,p.mx)} · ${p.c} aviso${p.c===1?'':'s'}${p.c<3?' · pocos datos':''}`;
-      return `<button class="li${p.sd?' sd':''}" data-id="${p.id}"><span class="sw${c?' one':''}" style="background:${p.sd?'#e4ebe9':colorDe(v)}"></span><span class="ln">${p.n}${c?' <i class="bone">CIERRE</i>':''}${pres||c?'':tendHTML(tendDe(p))}<small>${PLACE_GRUPO[p.g]} · ${sub}</small></span><b>${!v?'s/d':pres?usdK(cost):usd(v)}</b></button>`;}).join('')
+        : c ? `${p.tag?p.tag+' · ':''}Valor de cierre verificado` : `${rango(p.mn,p.mx)} · ${p.c} aviso${p.c===1?'':'s'}`;
+      return `<button class="li${p.sd?' sd':''}" data-id="${p.id}"><span class="sw${c?' one':''}" style="background:${p.sd?'#e4ebe9':colorDe(v)}"></span><span class="ln">${p.n}${c?' <i class="bone">CIERRE</i>':''}${pres||c?'':confHTML(p)+tendHTML(tendDe(p))}<small>${PLACE_GRUPO[p.g]} · ${sub}</small></span><b>${!v?'s/d':pres?usdK(cost):usd(v)}</b></button>`;}).join('')
      : destacadas().length ? '' : `<div class="lempty">${vacio}</div>`)+`</div>`+
     (pres && L.length ? `<a class="clead" href="${WA+encodeURIComponent(`Hola José Ignacio, usé Valuo. Tengo un presupuesto de ${usd(MAP.pres)} para ${tam}. Me interesan: ${L.slice(0,5).map(p=>p.n).join(', ')}. ¿Me avisás si aparece algo?`)}" target="_blank" rel="noopener">Quiero que me avisen de terrenos en estos countries</a>` : '')+
     `<a class="caporte" href="${waAporte('un barrio privado o country')}" target="_blank" rel="noopener">¿Falta un country o tenés un precio de cierre? Sumalo a la base</a>`;
@@ -2153,7 +2231,8 @@ function renderLista(){
 function waAporte(nombre){ return WA+encodeURIComponent(`Hola José Ignacio, tengo un dato para Valuo.\n• Country / barrio: ${nombre}\n• ¿Operación cerrada o aviso publicado?: \n• Precio (US$): \n• m² del terreno: \n• Fecha: \n• Otros datos (expensas, servicios): `); }
 const fila = (a,b) => `<div class="fr"><span>${a}</span><b>${b}</b></div>`;
 function histHTML(p){
-  const ser=Object.keys(HIST).sort().map(k=>[k,HIST[k][p.id]]).filter(x=>x[1]);
+  const ser=Object.keys(HIST).sort().map(k=>[k,HIST[k][p.id]]).filter(x=>x[1]&&(cierreDe(p)||((AV[x[0]].places[p.n]||{}).c||0)>=2));
+  if(ser.length<2 && !cierreDe(p) && (p.c||0)<2) return `<div class="fhist"><b>Evolución del precio</b><span>Con un solo aviso no se compara mes a mes, porque serían terrenos distintos. La evolución aparece cuando haya 2 avisos o más.</span></div>`;
   if(ser.length<2) return `<div class="fhist"><b>Evolución del precio</b><span>Primera medición: ${mesTxt(ser.length?ser[0][0]:'2026-11')}. Cada vez que actualicemos los valores, acá vas a ver cómo se mueve el m² de este country.</span></div>`;
   const vs=ser.map(x=>x[1]), mn=Math.min(...vs), mx=Math.max(...vs), W=260, H=56;
   const pts=ser.map((x,i)=>[(i/(ser.length-1)*(W-12)+6).toFixed(1),(H-8-(mx>mn?(x[1]-mn)/(mx-mn):.5)*(H-18)).toFixed(1)]);
@@ -2187,18 +2266,19 @@ function renderPlace(p){
         h+=fila('Cierre vs. publicado',`<em class="${d<0?'down':'up'}">${d>=0?'+':''}${Math.round(d*100)}%</em> ${d<0?'debajo':'arriba'} de lo publicado`);
       }
     } else {
-      h+=fila('Mínimo y máximo',rango(p.mn,p.mx))+fila('Avisos analizados',`${p.c}${p.c<3?' · pocos datos':''}`);
+      h+=fila('Mínimo y máximo',rango(p.mn,p.mx))+fila('Avisos analizados',`${p.c}`)+fila('Confianza del dato',confHTML(p).replace('margin-left:4px',''))+(confDe(p)?`<div class="fx" style="margin-top:2px">${CONF_DESC[confDe(p)]}</div>`:'');
     }
     if(p.m2) h+=fila('Terreno típico',p.m2.toLocaleString('es-AR')+' m²')+fila('Valor de un terreno típico',usd(red500(v*p.m2)));
+    if(!c) h+=fila('Negociado (5% a 10%)',`${usd(Math.round(v*.9))} a ${usd(Math.round(v*.95))}/m²`)+`<div class="fx" style="margin-top:2px">Criterio ONE: en terrenos el margen de negociación es chico, de 5% a 10% sobre el precio publicado.</div>`;
     const z=ZONAS.find(z=>z.n===p.z);
     if(z && z.lote) h+=fila('Mediana de la zona',`${usd(z.lote)}/m² <em class="${v>=z.lote?'up':'down'}">${v>=z.lote?'+':''}${Math.round((v/z.lote-1)*100)}%</em>`);
     if(MAP.pres && m2De(p)){ const cc=costoDe(p); h+=fila(`Tu presupuesto (${usd(MAP.pres)})`, cc<=MAP.pres?`<em class="up">Te alcanza</em> · sobran ${usd(red500(MAP.pres-cc))}`:`<em class="down">Faltan ${usd(red500(cc-MAP.pres))}</em>`); }
     h+= c ? `<div class="fx">Valor de cierre por m² de terreno informado por ONE Propiedades, nov 2026.${p.v?' Los avisos publicados se muestran para comparar lo que se pide con lo que se paga.':''}</div>`
-          : `<div class="fx">Mediana de terrenos publicados en Mercado Libre y ZonaProp (relevamiento de ${mesTxt(p.f)}). Es valor de oferta: todavía no hay cierres cargados para este country.${p.c<3?' Hay pocos avisos: tomalo como referencia inicial.':''}</div>`;
+          : `<div class="fx">Mediana de terrenos publicados en Mercado Libre, ZonaProp, Argenprop y Marketplace (relevamiento de ${mesTxt(p.f)}). Es valor de oferta: todavía no hay cierres cargados para este country.${p.c<3?' Hay pocos avisos: tomalo como referencia inicial.':''}</div>`;
     h+=histHTML(p);
     if(p.av && p.av.length){
       const A=p.av.slice().sort((a,b)=>a[1]/a[0]-b[1]/b[0]);
-      h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f])=>`<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}">${f==='Mercado Libre'?'ML':f==='ZonaProp'?'ZP':f}</td></tr>`).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp). Son valores de oferta.</div></details>`;
+      h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f,l,fl])=>{const ab=x=>x==='Mercado Libre'?'ML':x==='ZonaProp'?'ZP':x==='Argenprop'?'AP':x==='Facebook Marketplace'?'FB':x;return `<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}${fl&&fl!==f?' · también en '+fl:''}">${l?(fl&&fl!==f?ab(f)+' · ':'')+`<a href="${l}" target="_blank" rel="noopener nofollow">${ab(fl||f)} ↗</a>`:ab(f)}</td></tr>`;}).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp · AP: Argenprop · FB: Facebook Marketplace; con ↗ se abre el aviso). Son valores de oferta.</div></details>`;
     }
   }
   h+=`<button class="fb" id="fTasarP">Tasar una casa en ${p.n.replace(/^Country /,'')}</button>`;
@@ -2302,7 +2382,7 @@ function renderZona(i){
   const fuentes = lote ? (z.calles?'ZonaProp, Mercado Libre y Marketplace':'Mercado Libre, ZonaProp, Argenprop y Marketplace') : fuentesDe(z,MAP.capa);
   const expl = lote ? 'Precio del terreno dividido por sus m². Es el valor de la tierra sola, sin construcción.'
     : 'Precio total del aviso dividido por los m² construidos. Incluye el valor del terreno, así que no es el costo de construir.';
-  let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">${z.dest?'★ Zona destacada':'Zona'}</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
+  let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">Zona</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
   if(!v){
     h+=`<div class="fv">s/d</div><div class="fx">Todavía no hay avisos relevados para esta zona${lote?' en terrenos':' y tipo de propiedad'}.</div>`;
   } else {
@@ -2448,6 +2528,7 @@ $('mBuscar').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preve
 $('mPrecio').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; MAP.precio=b.dataset.p; $('mPrecio').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); MAP.view='list'; MAP.selP=null; renderMap();});
 $('mCalor').addEventListener('change',e=>{ MAP.calor=e.target.checked; $('lgCalor').hidden=!MAP.calor; drawMap(); });
 $('mPoi').addEventListener('change',e=>{ MAP.poi=e.target.checked; $('lgPoi').hidden=!MAP.poi; if(MAP.poi && pxu()>1/1.15) irVista('yb'); else drawMap(); });
+$('mFirme').addEventListener('change',e=>{ MAP.firme=e.target.checked; if(MAP.selP!=null&&MAP.firme&&!pasaFiltro(PLACES[MAP.selP])){MAP.selP=null; MAP.view='list';} renderMap(); });
 $('mSD').addEventListener('change',e=>{ MAP.sd=e.target.checked; if(MAP.selP!=null&&PLACES[MAP.selP].sd&&!MAP.sd){MAP.selP=null; MAP.view='list';} renderMap(); });
 zonaSel.addEventListener('change',()=>{MAP.sel=null;});
 if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`<span class="dotlive"></span>Datos actualizados el ${d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})} · ${M.total.toLocaleString('es-AR')} avisos de terrenos de ${M.fuentes.length>1?M.fuentes.slice(0,-1).join(', ')+' y '+M.fuentes[M.fuentes.length-1]:M.fuentes[0]}`; }
@@ -2571,9 +2652,8 @@ function acRender(){
   } else if(!q){
     const rec=recientes().map(lugarDeClave).filter(Boolean);
     if(rec.length) secs.push(['Búsquedas recientes', rec]);
-    secs.push(['★ Zona destacada', LUGARES.filter(l=>l.k==='z' && ZONAS[l.i].dest)]);
     secs.push(['Más buscados', MAS_BUSCADOS.map(n=>LUGARES.find(l=>l.k==='p'&&l.n===n)).filter(l=>l && !rec.includes(l))]);
-    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z' && !ZONAS[l.i].dest).sort((a,b)=>zRank(a)-zRank(b))]);
+    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z').sort((a,b)=>zRank(a)-zRank(b))]);
   } else {
     const pl=LUGARES.filter(l=>l.k==='p' && l.s.includes(q)).sort((a,b)=>{ const ix=l=>{ const k=sinTilde(l.n.replace(/^Country /,'')).indexOf(q); return k<0?50:k; }; return (ix(a)-ix(b)) || (a.n.length-b.n.length) || a.n.localeCompare(b.n,'es'); }).slice(0,10);
     const zs=LUGARES.filter(l=>l.k==='z' && l.s.includes(q)).sort((a,b)=>zRank(a)-zRank(b));
