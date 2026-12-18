@@ -461,6 +461,24 @@
   .datos ol{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#3d6461}
   .datos b{color:var(--ink)}
   .favisos td a{color:var(--teal2);font-weight:600;text-decoration:none;white-space:nowrap}
+  .calerta{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--teal2);background:#fff;border:1.5px solid var(--mint);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .calerta:hover{border-color:var(--emerald);background:#fbfdfc}
+  .calerta svg{width:15px;height:15px;flex:0 0 auto}
+  #vAlerta{border:0;border-radius:18px;padding:0;width:min(420px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(18,63,63,.25);color:var(--ink);font-family:inherit}
+  #vAlerta::backdrop{background:rgba(18,63,63,.45)}
+  #vAlerta form{padding:22px 20px 18px;display:flex;flex-direction:column;gap:10px}
+  #vAlerta h3{font-size:18px;color:var(--teal);line-height:1.25;padding-right:28px}
+  #vAlerta p.sub{font-size:13px;color:#5f7f7b;margin-top:-4px}
+  #vAlerta label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#3d6461}
+  #vAlerta input{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  #vAlerta input:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(68,166,144,.15)}
+  #vAlerta .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #vAlerta .ok{font-size:14px;color:var(--teal);text-align:center;padding:10px 0}
+  #vAlerta .err{font-size:12.5px;color:#b0603a;min-height:1em}
+  #vAlerta .cx{position:absolute;top:12px;right:12px;border:0;background:none;font-size:22px;color:#7a9894;cursor:pointer;line-height:1}
+  #vAlerta .env{font-family:inherit;font-size:14px;font-weight:700;color:var(--cream);background:var(--teal2);border:0;border-radius:12px;padding:12px;cursor:pointer}
+  #vAlerta .env:disabled{opacity:.6}
+  #vAlerta .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .lempty{font-size:12.5px;color:#5f7f7b;background:#fff;border-radius:12px;padding:14px;line-height:1.5}
   .caporte{display:block;margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--teal2);background:#fff;border:1.5px dashed var(--mint);border-radius:12px;padding:10px;text-decoration:none}
   .caporte:hover{border-color:var(--emerald);background:#fbfdfc}
@@ -1032,6 +1050,24 @@
   </section>
 </div>
 
+<dialog id="vAlerta" aria-labelledby="vaT">
+  <button class="cx" type="button" id="vaX" aria-label="Cerrar">×</button>
+  <form id="vaF" novalidate>
+    <h3 id="vaT">Avisame cuando salga un terreno así</h3>
+    <p class="sub">Te escribimos por WhatsApp cuando aparezca uno nuevo.</p>
+    <div id="vaC" style="display:contents">
+      <label>Dónde<input name="lugar" list="vaL" autocomplete="off" placeholder="Ej: Country San Pablo, Las Yungas"></label>
+      <datalist id="vaL"></datalist>
+      <div class="dos"><label>Hasta US$<input name="max" inputmode="numeric" autocomplete="off" placeholder="Opcional"></label><label>m² desde<input name="m2" inputmode="numeric" autocomplete="off" placeholder="Opcional"></label></div>
+      <label>Tu nombre<input name="nombre" autocomplete="name"></label>
+      <label>WhatsApp<input name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="381 555 1234"></label>
+      <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="err" id="vaE" role="alert"></div>
+      <button class="env" id="vaB">Guardar alerta</button>
+    </div>
+    <div class="ok" id="vaOk" hidden>Listo. Te avisamos por WhatsApp cuando salga uno.</div>
+  </form>
+</dialog>
 <section class="metodo" aria-labelledby="metT">
   <div class="card">
     <h2 id="metT">Cómo funciona Valuo</h2>
@@ -1825,7 +1861,7 @@ function termoHTML(){
     <div class="tbl"><span class="up">▲ ${up} subieron</span><span>${eq} estables</span><span class="down">▼ ${dn} bajaron</span></div>`:''}
     <details><summary>Ver precio por zona ▾</summary>
     <table><thead><tr><th>Zona</th><th>US$/m²</th><th>Avisos</th><th>vs. ${MES_ANT?mesTxt(MES_ANT).split(' ')[0]:'—'}</th></tr></thead><tbody>${filas}</tbody></table>
-    <div class="tn">Mediana del precio publicado por m² de terreno (valor de oferta). En Tucumán no hay un registro público de precios de venta; en terrenos la negociación suele ser de 5% a 10% (criterio ONE) y, cuando ONE tiene un cierre verificado, lo muestra aparte. La variación contra el mes anterior compara solo los mismos portales en los dos meses (${FC.join(' y ')}), con 5 avisos o más por zona y 2 o más por country.</div></details></div>`;
+    <div class="tn">Precio publicado por m² de terreno. En terrenos se negocia entre 5% y 10%.</div></details></div>`;
 }
 function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
@@ -1863,6 +1899,7 @@ const VISTAS = {
   nog:[-26.674,-26.724,-65.268,-65.192],
   cap:[-26.790,-26.852,-65.250,-65.180]
 };
+const CAMPANA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>';
 const PRECIOS = {all:[0,1e9], a:[0,50], b:[50,100], c:[100,200], d:[200,1e9], custom:[0,1e9]};
 const CAPZ = ["Barrio Norte","Centro / Microcentro","Barrio Sur","Parque 9 de Julio"];
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2208,7 +2245,7 @@ function renderLista(){
   }
   box.innerHTML=`<div class="lhead">${head}${headA}${mkt}
       <div class="lord"><label for="mOrden">Ordenar</label><select id="mOrden">
-        <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div></div>
+        <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div>${MAP.capa==='lote'?'<button class="calerta" id="lAlerta">'+CAMPANA+'Avisame cuando salga un terreno así</button>':''}</div>
     <div class="mlist" id="mlist">`+
     destacadas().map(({z,i})=>`<button class="li" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln">${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · ${z.ml} avisos</small></span><b>${usd(z.lote)}</b></button>`).join('')+
     (L.length? L.map(p=>{const v=pval(p), c=cierreDe(p), cost=pres?costoDe(p):0;
@@ -2220,6 +2257,7 @@ function renderLista(){
     (pres && L.length ? `<a class="clead" href="${WA+encodeURIComponent(`Hola José Ignacio, usé Valuo. Tengo un presupuesto de ${usd(MAP.pres)} para ${tam}. Me interesan: ${L.slice(0,5).map(p=>p.n).join(', ')}. ¿Me avisás si aparece algo?`)}" target="_blank" rel="noopener">Quiero que me avisen de terrenos en estos countries</a>` : '')+
     `<a class="caporte" href="${waAporte('un barrio privado o country')}" target="_blank" rel="noopener">¿Falta un country o tenés un precio de cierre? Sumalo a la base</a>`;
   $('mOrden').value=MAP.orden;
+  const lb=$('lAlerta'); if(lb) lb.addEventListener('click',()=>abrirAlertaV(MAP.q||''));
   $('mOrden').addEventListener('change',e=>{MAP.orden=e.target.value; renderLista();});
   box.querySelectorAll('.li[data-z]').forEach(b=>b.addEventListener('click',()=>verZona(+b.dataset.z)));
   box.querySelectorAll('.li[data-id]').forEach(b=>{
@@ -2267,22 +2305,22 @@ function renderPlace(p){
         h+=fila('Cierre vs. publicado',`<em class="${d<0?'down':'up'}">${d>=0?'+':''}${Math.round(d*100)}%</em> ${d<0?'debajo':'arriba'} de lo publicado`);
       }
     } else {
-      h+=fila('Mínimo y máximo',rango(p.mn,p.mx))+fila('Avisos analizados',`${p.c}`)+fila('Confianza del dato',confHTML(p).replace('margin-left:4px',''))+(confDe(p)?`<div class="fx" style="margin-top:2px">${CONF_DESC[confDe(p)]}</div>`:'');
+      h+=fila('Mínimo y máximo',rango(p.mn,p.mx))+fila('Avisos analizados',`${p.c}`)+fila('Confianza del dato',confHTML(p).replace('margin-left:4px',''));
     }
     if(p.m2) h+=fila('Terreno típico',p.m2.toLocaleString('es-AR')+' m²')+fila('Valor de un terreno típico',usd(red500(v*p.m2)));
-    if(!c) h+=fila('Negociado (5% a 10%)',`${usd(Math.round(v*.9))} a ${usd(Math.round(v*.95))}/m²`)+`<div class="fx" style="margin-top:2px">Criterio ONE: en terrenos el margen de negociación es chico, de 5% a 10% sobre el precio publicado.</div>`;
+    if(!c) h+=fila('Negociado (5% a 10%)',`${usd(Math.round(v*.9))} a ${usd(Math.round(v*.95))}/m²`);
     const z=ZONAS.find(z=>z.n===p.z);
     if(z && z.lote) h+=fila('Mediana de la zona',`${usd(z.lote)}/m² <em class="${v>=z.lote?'up':'down'}">${v>=z.lote?'+':''}${Math.round((v/z.lote-1)*100)}%</em>`);
     if(MAP.pres && m2De(p)){ const cc=costoDe(p); h+=fila(`Tu presupuesto (${usd(MAP.pres)})`, cc<=MAP.pres?`<em class="up">Te alcanza</em> · sobran ${usd(red500(MAP.pres-cc))}`:`<em class="down">Faltan ${usd(red500(cc-MAP.pres))}</em>`); }
     h+= c ? `<div class="fx">Valor de cierre por m² de terreno informado por ONE Propiedades, nov 2026.${p.v?' Los avisos publicados se muestran para comparar lo que se pide con lo que se paga.':''}</div>`
-          : `<div class="fx">Mediana de terrenos publicados en Mercado Libre, ZonaProp, Argenprop y Marketplace (relevamiento de ${mesTxt(p.f)}). Es valor de oferta: todavía no hay cierres cargados para este country.${p.c<3?' Hay pocos avisos: tomalo como referencia inicial.':''}</div>`;
+          : `<div class="fx">Precio publicado en Mercado Libre, ZonaProp, Argenprop y Marketplace (${mesTxt(p.f)}).</div>`;
     h+=histHTML(p);
     if(p.av && p.av.length){
       const A=p.av.slice().sort((a,b)=>a[1]/a[0]-b[1]/b[0]);
       h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f,l,fl])=>{const ab=x=>x==='Mercado Libre'?'ML':x==='ZonaProp'?'ZP':x==='Argenprop'?'AP':x==='Facebook Marketplace'?'FB':x;return `<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}${fl&&fl!==f?' · también en '+fl:''}">${l?(fl&&fl!==f?ab(f)+' · ':'')+`<a href="${l}" target="_blank" rel="noopener nofollow">${ab(fl||f)} ↗</a>`:ab(f)}</td></tr>`;}).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp · AP: Argenprop · FB: Facebook Marketplace; con ↗ se abre el aviso). Son valores de oferta.</div></details>`;
     }
   }
-  h+=`<button class="fb" id="fTasarP">Tasar una casa en ${p.n.replace(/^Country /,'')}</button>`;
+  h+=`<button class="fb" id="fTasarP">Tasar una casa en ${p.n.replace(/^Country /,'')}</button><button class="calerta" id="fAlertaP" style="width:100%;justify-content:center;margin-top:8px">${CAMPANA}Avisame de terrenos en ${p.n.replace(/^Country /,'')}</button>`;
   h+=cercaHTML(p);
   h+=infoHTML(p);
   if(p.ap) h+=`<div class="fw">Ubicación aproximada en el mapa.</div>`;
@@ -2293,6 +2331,7 @@ function renderPlace(p){
   $('cBack').addEventListener('click',volverLista);
   $('cCmp').addEventListener('click',()=>{ toggleCmp(p.id); renderPlace(p); });
   $('fTasarP').addEventListener('click',()=>tasarEn(LUGARES.find(x=>x.k==='p'&&x.id===p.id)));
+  $('fAlertaP').addEventListener('click',()=>abrirAlertaV(p.n));
 }
 /* ---------- Comparador (como Zillow) ---------- */
 function toggleCmp(id){ const i=MAP.cmp.indexOf(id); if(i>=0) MAP.cmp.splice(i,1); else { if(MAP.cmp.length>=3) MAP.cmp.shift(); MAP.cmp.push(id); } if(MAP.cmp.length<2) MAP.cmpOpen=false; renderTray(); }
@@ -2641,6 +2680,31 @@ if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`
   if(q.get('firme')==='1'){ MAP.firme=true; $('mFirme').checked=true; hay=true; }
   if(q.get('sd')==='0'){ MAP.sd=false; $('mSD').checked=false; hay=true; }
   if(hay){ MAP.view='list'; renderMap(); }
+})();
+/* ---------- Alertas de terrenos (como Zillow y Redfin): la persona deja su búsqueda y ONE le avisa por WhatsApp ---------- */
+function abrirAlertaV(lugar){
+  const d=$('vAlerta'), f=$('vaF'), n=v=>v?Number(v).toLocaleString('es-AR'):'';
+  if(!$('vaL').childElementCount) $('vaL').innerHTML=[...PLACES.map(p=>p.n),...ZONAS.map(z=>z.n)].map(x=>`<option value="${x}">`).join('');
+  f.lugar.value=lugar||''; f.max.value=n(MAP.pres); f.m2.value=n(MAP.bm2);
+  try{ const g=JSON.parse(localStorage.getItem('one_alerta_datos')||'{}'); if(g.n&&!f.nombre.value) f.nombre.value=g.n; if(g.w&&!f.whatsapp.value) f.whatsapp.value=g.w; }catch(_){}
+  $('vaC').style.display='contents'; $('vaOk').hidden=true; $('vaE').textContent=''; $('vaB').disabled=false; $('vaB').textContent='Guardar alerta';
+  if(d.showModal) d.showModal(); else d.setAttribute('open','');
+  setTimeout(()=>(f.lugar.value?(f.nombre.value?f.whatsapp:f.nombre):f.lugar).focus(),30);
+}
+(function(){
+  const d=$('vAlerta'), f=$('vaF'), cerrar=()=>{ if(d.close) d.close(); else d.removeAttribute('open'); };
+  $('vaX').addEventListener('click',cerrar); d.addEventListener('click',e=>{ if(e.target===d) cerrar(); });
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const num=v=>+(String(v).replace(/\D/g,''))||0, nombre=f.nombre.value.trim(), wa=f.whatsapp.value.trim();
+    if(nombre.length<2){ $('vaE').textContent='Escribí tu nombre.'; f.nombre.focus(); return; }
+    if(wa.replace(/\D/g,'').length<7){ $('vaE').textContent='Escribí tu WhatsApp con característica (ej. 381 555 1234).'; f.whatsapp.focus(); return; }
+    $('vaB').disabled=true; $('vaB').textContent='Guardando…'; $('vaE').textContent='';
+    fetch('/api/alerta',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origen:'valuo',op:'venta',tipo:'terreno',lugar:f.lugar.value.trim(),max:num(f.max.value),m2:num(f.m2.value),nombre,whatsapp:wa,web:f.web.value})})
+      .then(r=>r.json().then(j=>{ if(!r.ok) throw new Error(j.error||'No se pudo guardar.'); return j; }))
+      .then(()=>{ try{ localStorage.setItem('one_alerta_datos',JSON.stringify({n:nombre,w:wa})); }catch(_){} $('vaC').style.display='none'; $('vaOk').hidden=false; })
+      .catch(err=>{ $('vaB').disabled=false; $('vaB').textContent='Guardar alerta'; $('vaE').textContent=err.message==='Failed to fetch'?'Sin conexión. Probá de nuevo.':err.message; });
+  });
 })();
 /* ---------- ¿Qué terreno me alcanza? ---------- */
 (function(){

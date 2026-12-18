@@ -8,6 +8,8 @@
 //                                whatsapp, vistas: [links] } guarda la alerta.
 // GET  con clave del equipo   → lista de alertas activas.
 // POST con clave del equipo   → { accion: "avisada", id, prop } o { accion: "baja", id }.
+// Valuo (mapa de terrenos)    → mismo alta con origen "valuo", lugar (country o zona escrita), m2 mínimo y max (US$ total).
+// GET ?k=llave del resumen     → lista de alertas activas, para el radar semanal de terrenos.
 
 const OPS = new Set(["venta", "alquiler"]);
 const TIPOS = new Set(["", "casa", "terreno", "comercial"]);
@@ -23,7 +25,7 @@ async function crearTablas(db) {
     db.prepare("CREATE INDEX IF NOT EXISTS alertas_whatsapp ON alertas (whatsapp, activa)"),
   ]);
   // Columnas agregadas después (dormitorios mínimos y apto crédito): si ya existen, el ALTER falla y se ignora.
-  for (const sql of ["ALTER TABLE alertas ADD COLUMN dorm INTEGER NOT NULL DEFAULT 0", "ALTER TABLE alertas ADD COLUMN credito INTEGER NOT NULL DEFAULT 0"]) {
+  for (const sql of ["ALTER TABLE alertas ADD COLUMN dorm INTEGER NOT NULL DEFAULT 0", "ALTER TABLE alertas ADD COLUMN credito INTEGER NOT NULL DEFAULT 0", "ALTER TABLE alertas ADD COLUMN lugar TEXT NOT NULL DEFAULT ''", "ALTER TABLE alertas ADD COLUMN m2 INTEGER NOT NULL DEFAULT 0", "ALTER TABLE alertas ADD COLUMN origen TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare(sql).run(); } catch (e) { /* ya existe */ }
   }
   tablasListas = true;
@@ -68,19 +70,28 @@ function linksValidos(lista) {
   return (Array.isArray(lista) ? lista : []).map((x) => String(x).toLowerCase()).filter((x) => PROP_OK.test(x)).slice(0, 300);
 }
 
+async function hmac(secreto, texto, bytes) {
+  const llave = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const firma = await crypto.subtle.sign("HMAC", llave, new TextEncoder().encode(texto));
+  return [...new Uint8Array(firma)].slice(0, bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function esEquipo(request, env) {
-  return !!env.EQUIPO_CLAVE && iguales(request.headers.get("x-clave") || "", env.EQUIPO_CLAVE);
+  if (env.EQUIPO_CLAVE && iguales(request.headers.get("x-clave") || "", env.EQUIPO_CLAVE)) return true;
+  // la misma llave del resumen automático (tareas programadas): solo lectura
+  const k = new URL(request.url).searchParams.get("k") || "";
+  return request.method === "GET" && !!env.CLAVE_SECRETA && !!k && iguales(k, await hmac(env.CLAVE_SECRETA, "resumen-automatico", 16));
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!env.DB || !env.EQUIPO_CLAVE) return json({ error: "Falta activar el sistema en Cloudflare (base de datos y claves)." }, 503);
+  if (!env.DB || !(env.EQUIPO_CLAVE || env.CLAVE_SECRETA)) return json({ error: "Falta activar el sistema en Cloudflare (base de datos y claves)." }, 503);
   if (!(await esEquipo(request, env))) {
     await new Promise((r) => setTimeout(r, 600));
     return json({ error: "Clave incorrecta." }, 401);
   }
   await crearTablas(env.DB);
   const r = await env.DB.prepare(
-    "SELECT id, fecha, op, tipo, zona, max, dorm, credito, nombre, whatsapp, avisadas FROM alertas WHERE activa = 1 ORDER BY ts DESC LIMIT 500"
+    "SELECT id, fecha, op, tipo, zona, max, dorm, credito, lugar, m2, origen, nombre, whatsapp, avisadas FROM alertas WHERE activa = 1 ORDER BY ts DESC LIMIT 500"
   ).all();
   const alertas = (r.results || []).map((a) => ({ ...a, avisadas: a.avisadas ? a.avisadas.split(",") : [] }));
   return json({ alertas });
@@ -125,14 +136,17 @@ export async function onRequestPost({ request, env }) {
   const zona = [...new Set(String(d.zona || "").split(",").filter((z) => z && ZONAS.has(z)))].sort().join(",");
   const dorm = Math.max(0, Math.min(10, Math.round(Number(d.dorm) || 0)));
   const credito = d.credito ? 1 : 0;
+  const origen = d.origen === "valuo" ? "valuo" : "";
+  const lugar = origen ? String(d.lugar || "").replace(/[<>"]/g, "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
+  const m2 = origen ? Math.max(0, Math.min(100000, Math.round(Number(d.m2) || 0))) : 0;
   const max = Math.max(0, Math.min(50000000, Math.round(Number(d.max) || 0)));
   const nombre = String(d.nombre || "").replace(/\s+/g, " ").trim().slice(0, 60);
   const whatsapp = normalizarWhatsapp(d.whatsapp);
   if (nombre.length < 2) return json({ error: "Escribí tu nombre." }, 400);
   if (!whatsapp) return json({ error: "Revisá el número de WhatsApp (ej. 381 555 1234)." }, 400);
 
-  const activas = await db.prepare("SELECT id, op, tipo, zona, max, dorm, credito FROM alertas WHERE whatsapp = ? AND activa = 1").bind(whatsapp).all();
-  const mismas = (activas.results || []).find((a) => a.op === op && a.tipo === tipo && a.zona === zona && a.max === max && a.dorm === dorm && a.credito === credito);
+  const activas = await db.prepare("SELECT id, op, tipo, zona, max, dorm, credito, lugar, m2, origen FROM alertas WHERE whatsapp = ? AND activa = 1").bind(whatsapp).all();
+  const mismas = (activas.results || []).find((a) => a.op === op && a.tipo === tipo && a.zona === zona && a.max === max && a.dorm === dorm && a.credito === credito && a.lugar === lugar && a.m2 === m2 && a.origen === origen);
   if (mismas) {
     await db.prepare("UPDATE alertas SET nombre = ?, ts = ?, fecha = ? WHERE id = ?").bind(nombre, ahora, fechaTucuman(ahora), mismas.id).run();
     return json({ ok: true, repetida: true });
@@ -143,8 +157,8 @@ export async function onRequestPost({ request, env }) {
   // Lo que ya está publicado y la persona acaba de ver no se le vuelve a avisar: solo lo nuevo.
   const vistas = linksValidos(d.vistas).join(",");
   await db.prepare(
-    "INSERT INTO alertas (ts, fecha, op, tipo, zona, max, dorm, credito, nombre, whatsapp, avisadas, activa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
-  ).bind(ahora, fechaTucuman(ahora), op, tipo, zona, max, dorm, credito, nombre, whatsapp, vistas).run();
+    "INSERT INTO alertas (ts, fecha, op, tipo, zona, max, dorm, credito, lugar, m2, origen, nombre, whatsapp, avisadas, activa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
+  ).bind(ahora, fechaTucuman(ahora), op, tipo, zona, max, dorm, credito, lugar, m2, origen, nombre, whatsapp, vistas).run();
   return json({ ok: true });
 }
 

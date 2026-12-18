@@ -439,12 +439,19 @@
   var NOM_ZONA = { "yerba-buena": "Yerba Buena", "san-pablo": "San Pablo", "san-miguel": "San Miguel de Tucumán", "tafi-viejo": "Tafí Viejo", "tafi-del-valle": "Tafí del Valle", "raco": "Raco", "otra": "Otras zonas" };
   function zonasDe(a) { return a.zona ? String(a.zona).split(",") : []; }
   function resumenAlerta(a) {
+    if (a.origen === "valuo") return "Valuo · terrenos en " + (a.lugar || "cualquier zona") + (a.m2 ? " · desde " + n(a.m2) + " m²" : "") + (a.max ? " · hasta US$ " + n(a.max) : "");
     var z = zonasDe(a);
     return (NOM_TIPO[a.tipo] || "Propiedades") + (a.op === "alquiler" ? " en alquiler" : " en venta") + " · " +
       (z.length ? z.map(function (x) { return NOM_ZONA[x] || x; }).join(" o ") : "todas las zonas") +
       (a.dorm ? " · " + a.dorm + "+ dormitorios" : "") + (a.max ? " · hasta US$ " + n(a.max) : "") + (a.credito ? " · apto crédito" : "");
   }
   function coincide(a, p) {
+    if (a.origen === "valuo") { /* terrenos de Valuo: los cruza el radar de los lunes con los avisos de los portales; acá solo con terrenos de ONE */
+      if (cerrada(p) || p.operacion !== "venta" || p.tipo !== "terreno") return false;
+      if (a.max && !(p.usd && p.usd <= a.max)) return false;
+      if (a.lugar && (p.titulo || "").toLowerCase().indexOf(a.lugar.toLowerCase().replace(/^country /, "")) < 0) return false;
+      return true;
+    }
     if (cerrada(p) || p.operacion !== a.op) return false;
     if (a.tipo && p.tipo !== a.tipo) return false;
     var z = zonasDe(a);
