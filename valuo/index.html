@@ -479,6 +479,11 @@
   #vAlerta .env{font-family:inherit;font-size:14px;font-weight:700;color:var(--cream);background:var(--teal2);border:0;border-radius:12px;padding:12px;cursor:pointer}
   #vAlerta .env:disabled{opacity:.6}
   #vAlerta .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .fcta{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+  .fcta b{font-size:14px;color:var(--ink)}
+  .fcta span{font-size:12.5px;color:#5f7f7b}
+  .fcta .fwa{margin-top:8px;text-align:center;font-weight:700;font-size:13.5px;color:#fff;background:#25a35a;border-radius:10px;padding:11px;text-decoration:none}
+  .fcta .fwa:hover{background:#1e8c4c}
   .lempty{font-size:12.5px;color:#5f7f7b;background:#fff;border-radius:12px;padding:14px;line-height:1.5}
   .caporte{display:block;margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--teal2);background:#fff;border:1.5px dashed var(--mint);border-radius:12px;padding:10px;text-decoration:none}
   .caporte:hover{border-color:var(--emerald);background:#fbfdfc}
@@ -1859,9 +1864,7 @@ function termoHTML(){
     ${ds.length?`<div class="tbl"><span>Countries contra ${mesTxt(MES_ANT)}</span><span>${ds.length} comparables</span></div>
     <div class="tb"><i style="width:${w(up)}%;background:#2e8a5f"></i><i style="width:${w(eq)}%;background:#cfdcd9"></i><i style="width:${w(dn)}%;background:#c9774f"></i></div>
     <div class="tbl"><span class="up">▲ ${up} subieron</span><span>${eq} estables</span><span class="down">▼ ${dn} bajaron</span></div>`:''}
-    <details><summary>Ver precio por zona ▾</summary>
-    <table><thead><tr><th>Zona</th><th>US$/m²</th><th>Avisos</th><th>vs. ${MES_ANT?mesTxt(MES_ANT).split(' ')[0]:'—'}</th></tr></thead><tbody>${filas}</tbody></table>
-    <div class="tn">Precio publicado por m² de terreno. En terrenos se negocia entre 5% y 10%.</div></details></div>`;
+    <div class="tn">Precio publicado por m² de terreno.</div></div>`;
 }
 function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
@@ -2305,20 +2308,14 @@ function renderPlace(p){
         h+=fila('Cierre vs. publicado',`<em class="${d<0?'down':'up'}">${d>=0?'+':''}${Math.round(d*100)}%</em> ${d<0?'debajo':'arriba'} de lo publicado`);
       }
     } else {
-      h+=fila('Mínimo y máximo',rango(p.mn,p.mx))+fila('Avisos analizados',`${p.c}`)+fila('Confianza del dato',confHTML(p).replace('margin-left:4px',''));
+      h+=fila('Avisos analizados',`${p.c}`)+fila('Confianza del dato',confHTML(p).replace('margin-left:4px',''));
     }
     if(p.m2) h+=fila('Terreno típico',p.m2.toLocaleString('es-AR')+' m²')+fila('Valor de un terreno típico',usd(red500(v*p.m2)));
-    if(!c) h+=fila('Negociado (5% a 10%)',`${usd(Math.round(v*.9))} a ${usd(Math.round(v*.95))}/m²`);
     const z=ZONAS.find(z=>z.n===p.z);
-    if(z && z.lote) h+=fila('Mediana de la zona',`${usd(z.lote)}/m² <em class="${v>=z.lote?'up':'down'}">${v>=z.lote?'+':''}${Math.round((v/z.lote-1)*100)}%</em>`);
     if(MAP.pres && m2De(p)){ const cc=costoDe(p); h+=fila(`Tu presupuesto (${usd(MAP.pres)})`, cc<=MAP.pres?`<em class="up">Te alcanza</em> · sobran ${usd(red500(MAP.pres-cc))}`:`<em class="down">Faltan ${usd(red500(cc-MAP.pres))}</em>`); }
     h+= c ? `<div class="fx">Valor de cierre por m² de terreno informado por ONE Propiedades, nov 2026.${p.v?' Los avisos publicados se muestran para comparar lo que se pide con lo que se paga.':''}</div>`
           : `<div class="fx">Precio publicado en Mercado Libre, ZonaProp, Argenprop y Marketplace (${mesTxt(p.f)}).</div>`;
-    h+=histHTML(p);
-    if(p.av && p.av.length){
-      const A=p.av.slice().sort((a,b)=>a[1]/a[0]-b[1]/b[0]);
-      h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f,l,fl])=>{const ab=x=>x==='Mercado Libre'?'ML':x==='ZonaProp'?'ZP':x==='Argenprop'?'AP':x==='Facebook Marketplace'?'FB':x;return `<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}${fl&&fl!==f?' · también en '+fl:''}">${l?(fl&&fl!==f?ab(f)+' · ':'')+`<a href="${l}" target="_blank" rel="noopener nofollow">${ab(fl||f)} ↗</a>`:ab(f)}</td></tr>`;}).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp · AP: Argenprop · FB: Facebook Marketplace; con ↗ se abre el aviso). Son valores de oferta.</div></details>`;
-    }
+    h+=`<div class="fcta"><b>${p.c>1?`Hay ${p.c} terrenos en venta`:'Hay terrenos en venta'} en ${p.n.replace(/^Country /,'')}</b><span>Te paso los avisos y cuál conviene.</span><a class="fwa" href="https://wa.me/5493816363940?text=${encodeURIComponent(`Hola José Ignacio, vi en Valuo los terrenos en ${p.n} (${usd(v)}/m²). Quiero ver los avisos y tu análisis.`)}" target="_blank" rel="noopener">Pedir el análisis por WhatsApp</a></div>`;
   }
   h+=`<button class="fb" id="fTasarP">Tasar una casa en ${p.n.replace(/^Country /,'')}</button><button class="calerta" id="fAlertaP" style="width:100%;justify-content:center;margin-top:8px">${CAMPANA}Avisame de terrenos en ${p.n.replace(/^Country /,'')}</button>`;
   h+=cercaHTML(p);
