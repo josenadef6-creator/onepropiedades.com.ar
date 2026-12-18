@@ -443,6 +443,11 @@
   .termo details summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--teal2);list-style:none;margin-top:2px}
   .termo details summary::-webkit-details-marker{display:none}
   .termo details[open] summary{display:none}
+  .datos{margin:22px 0 6px;padding:18px;background:var(--soft);border-radius:16px}
+  .datos h2{font-size:18px;color:var(--teal)}
+  .datos ol{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#3d6461}
+  .datos b{color:var(--ink)}
+  .favisos td a{color:var(--teal2);font-weight:600;text-decoration:none;white-space:nowrap}
   .lempty{font-size:12.5px;color:#5f7f7b;background:#fff;border-radius:12px;padding:14px;line-height:1.5}
   .caporte{display:block;margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--teal2);background:#fff;border:1.5px dashed var(--mint);border-radius:12px;padding:10px;text-decoration:none}
   .caporte:hover{border-color:var(--emerald);background:#fbfdfc}
@@ -1021,6 +1026,20 @@
       <div class="mstep"><b>3</b><h3>Ajustes por características</h3><p>Estado, categoría, ubicación, luz, vista, cocheras y más. Cada dato muestra cuánto puede mover el valor, y cada dato que cargás achica el margen de error.</p></div>
     </div>
     <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre, Argenprop y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
+    <div class="datos" id="datos">
+      <h2>Cómo armamos los datos de terrenos</h2>
+      <p class="msub">Valuo junta en un solo lugar lo que se publica en Tucumán y lo muestra tal cual, con sus fuentes.</p>
+      <ol>
+        <li><b>Fuentes.</b> Leemos todos los terrenos en venta publicados en Mercado Libre, ZonaProp, Argenprop y Facebook Marketplace en Yerba Buena, San Pablo, Tafí Viejo / Los Nogales y Capital. Se actualiza todas las semanas.</li>
+        <li><b>Limpieza.</b> Quedan afuera los avisos fuera de zona, sin precio en dólares, con precios ambiguos, sin m² y las fracciones de más de 2.500 m².</li>
+        <li><b>Sin repetidos.</b> Si el mismo terreno aparece en varios portales con el mismo precio y la misma superficie, cuenta una sola vez.</li>
+        <li><b>Mediana.</b> El valor de cada country o zona es la mediana del precio por m² de terreno: el del medio, así un aviso muy caro o muy barato no lo distorsiona.</li>
+        <li><b>Confianza del dato.</b> Dato firme con 5 avisos o más, dato medio con 3 o 4 y pocos datos con 1 o 2.</li>
+        <li><b>Precio publicado y precio de cierre.</b> Los avisos muestran lo que se pide. En terrenos la negociación suele ser chica, de 5% a 10% (criterio ONE). Cuando ONE tiene una operación cerrada, ese valor manda y se marca como cierre verificado.</li>
+        <li><b>Comparación entre meses.</b> Para medir subas y bajas se comparan solo los portales leídos en los dos meses, y solo countries con 2 avisos o más en cada mes.</li>
+        <li><b>Cada aviso a la vista.</b> En la ficha de cada country están los avisos usados, con su portal y, cuando lo tenemos, el link para verlo.</li>
+      </ol>
+    </div>
     <h2 class="faqT">Preguntas frecuentes</h2>
     <div class="faq">
       <details><summary>¿Esto es una tasación oficial?</summary><p>No. Es una estimación orientativa basada en datos de mercado. Para vender, para una sucesión o para cualquier trámite formal conviene una tasación profesional firmada por un Corredor Inmobiliario matriculado. En ONE la hacemos.</p></details>
@@ -1028,7 +1047,7 @@
       <details><summary>¿Por qué hay un margen de error?</summary><p>Porque ninguna herramienta online puede ver la propiedad. El margen refleja cuánta información cargaste y cuántos datos de mercado hay para tu zona: cuantos más datos, más chico el margen.</p></details>
       <details><summary>¿Por qué el terreno vale distinto en cada country?</summary><p>Ubicación, servicios, seguridad, amenities y demanda hacen que el m² de terreno cambie mucho entre barrios privados, incluso dentro de la misma zona. Por eso el mapa muestra el valor de cada country por separado.</p></details>
       <details><summary>¿Es lo mismo que el valor del OMITUC?</summary><p>No. Valuo estima el valor de mercado: lo que se pide y se paga hoy por una propiedad como la tuya. El OMITUC es el Observatorio del Mercado Inmobiliario de Tucumán, que depende de la Dirección General de Catastro y fija el valor catastral de cada inmueble, que se usa para los impuestos y en la escritura. Los dos valores pueden ser distintos; si tenés que escriturar, consultanos y te ayudamos a verlo. <a href="/omituc/">Más sobre el valor catastral y el OMITUC</a>.</p></details>
-      <details><summary>¿Cada cuánto se actualizan los valores?</summary><p>Los valores se revisan periódicamente con nuevos avisos y con las operaciones cerradas por ONE. La fecha de los datos figura en cada ficha y en el informe.</p></details>
+      <details><summary>¿Cada cuánto se actualizan los valores?</summary><p>Los precios de terrenos se actualizan todas las semanas con los avisos de los cuatro portales, y se suman las operaciones cerradas por ONE. La fecha de los datos figura arriba del mapa, en cada ficha y en el informe.</p></details>
     </div>
   </div>
 </section>
@@ -1147,7 +1166,7 @@
 
 <script src="data/base.js?v=2026-12-08"></script>
 <script src="data/avisos-2026-11.js?v=2026-12-08"></script>
-<script src="data/avisos-2026-12.js?v=2026-12-17b"></script>
+<script src="data/avisos-2026-12.js?v=2026-12-17c"></script>
 <script src="data/calles.js?v=2026-12-17"></script>
 <!--MESES-->
 <script>
@@ -1692,16 +1711,16 @@ const BASE = window.BASE_ONE || {places:[],info:{},cfg:{}};
 const AV = (function(){
   const out={}, q=(v,p)=>{ const s=v.slice().sort((a,b)=>a-b), k=(s.length-1)*p, f=Math.floor(k), c=Math.min(f+1,s.length-1); return s[f]+(s[c]-s[f])*(k-f); };
   (window.AVISOS_ONE||[]).forEach(a=>{
-    const M=out[a.mes]||(out[a.mes]={rows:[],seen:new Set(),fuentes:[],fecha:a.fecha});
+    const M=out[a.mes]||(out[a.mes]={rows:[],seen:new Map(),fuentes:[],fecha:a.fecha});
     if(!M.fuentes.includes(a.fuente)) M.fuentes.push(a.fuente);
     if(a.fecha>M.fecha) M.fecha=a.fecha;
-    String(a.r||'').split(';').forEach(t=>{ if(!t) return; const [s,i,p,m]=t.split(',').map(Number), n=i>=0?a.n[i]:null, k=(n||'s'+s)+'|'+p+'|'+m;
-      if(M.seen.has(k)) return; M.seen.add(k); M.rows.push({s,n,u:p/m,m,p,f:a.fuente}); });
+    String(a.r||'').split(';').forEach((t,j)=>{ if(!t) return; const [s,i,p,m]=t.split(',').map(Number), n=i>=0?a.n[i]:null, k=(n||'s'+s)+'|'+p+'|'+m;
+      const l=(a.l&&a.l[j])||''; if(M.seen.has(k)){ const o=M.seen.get(k); if(l&&!o.l){o.l=l; o.fl=a.fuente;} return; } const row={s,n,u:p/m,m,p,f:a.fuente,l,fl:a.fuente}; M.seen.set(k,row); M.rows.push(row); });
   });
   Object.values(out).forEach(M=>{
     const pl={}, sg={};
     M.rows.forEach(r=>{ (sg[r.s]=sg[r.s]||[]).push(r.u); if(r.n) (pl[r.n]=pl[r.n]||[]).push(r); });
-    M.places={}; Object.entries(pl).forEach(([n,R])=>{ const us=R.map(r=>r.u); M.places[n]={v:Math.round(q(us,.5)),mn:Math.round(Math.min(...us)),mx:Math.round(Math.max(...us)),c:R.length,m2:Math.round(q(R.map(r=>r.m),.5)),av:R.map(r=>[r.m,r.p,r.f])}; });
+    M.places={}; Object.entries(pl).forEach(([n,R])=>{ const us=R.map(r=>r.u); M.places[n]={v:Math.round(q(us,.5)),mn:Math.round(Math.min(...us)),mx:Math.round(Math.max(...us)),c:R.length,m2:Math.round(q(R.map(r=>r.m),.5)),av:R.map(r=>[r.m,r.p,r.f,r.l,r.fl])}; });
     M.zonas={}; Object.entries(sg).forEach(([s,us])=>{ M.zonas[s]={lote:Math.round(q(us,.5)),ml:us.length,lrg:[Math.round(q(us,.25)),Math.round(q(us,.75))]}; });
     M.total=M.rows.length; delete M.seen;
   });
@@ -1804,7 +1823,7 @@ function termoHTML(){
     <div class="tbl"><span class="up">▲ ${up} subieron</span><span>${eq} estables</span><span class="down">▼ ${dn} bajaron</span></div>`:''}
     <details><summary>Ver precio por zona ▾</summary>
     <table><thead><tr><th>Zona</th><th>US$/m²</th><th>Avisos</th><th>vs. ${MES_ANT?mesTxt(MES_ANT).split(' ')[0]:'—'}</th></tr></thead><tbody>${filas}</tbody></table>
-    <div class="tn">Mediana del precio publicado por m² de terreno (valor de oferta). En Tucumán no hay un registro público de precios de venta: cuando ONE tiene un cierre verificado, lo muestra aparte. La variación contra el mes anterior compara solo los mismos portales en los dos meses (${FC.join(' y ')}), con 5 avisos o más por zona y 2 o más por country.</div></details></div>`;
+    <div class="tn">Mediana del precio publicado por m² de terreno (valor de oferta). En Tucumán no hay un registro público de precios de venta; en terrenos la negociación suele ser de 5% a 10% (criterio ONE) y, cuando ONE tiene un cierre verificado, lo muestra aparte. La variación contra el mes anterior compara solo los mismos portales en los dos meses (${FC.join(' y ')}), con 5 avisos o más por zona y 2 o más por country. <a href="#datos">Cómo armamos los datos</a>.</div></details></div>`;
 }
 function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
@@ -2248,6 +2267,7 @@ function renderPlace(p){
       h+=fila('Mínimo y máximo',rango(p.mn,p.mx))+fila('Avisos analizados',`${p.c}`)+fila('Confianza del dato',confHTML(p).replace('margin-left:4px',''))+(confDe(p)?`<div class="fx" style="margin-top:2px">${CONF_DESC[confDe(p)]}</div>`:'');
     }
     if(p.m2) h+=fila('Terreno típico',p.m2.toLocaleString('es-AR')+' m²')+fila('Valor de un terreno típico',usd(red500(v*p.m2)));
+    if(!c) h+=fila('Negociado (5% a 10%)',`${usd(Math.round(v*.9))} a ${usd(Math.round(v*.95))}/m²`)+`<div class="fx" style="margin-top:2px">Criterio ONE: en terrenos el margen de negociación es chico, de 5% a 10% sobre el precio publicado.</div>`;
     const z=ZONAS.find(z=>z.n===p.z);
     if(z && z.lote) h+=fila('Mediana de la zona',`${usd(z.lote)}/m² <em class="${v>=z.lote?'up':'down'}">${v>=z.lote?'+':''}${Math.round((v/z.lote-1)*100)}%</em>`);
     if(MAP.pres && m2De(p)){ const cc=costoDe(p); h+=fila(`Tu presupuesto (${usd(MAP.pres)})`, cc<=MAP.pres?`<em class="up">Te alcanza</em> · sobran ${usd(red500(MAP.pres-cc))}`:`<em class="down">Faltan ${usd(red500(cc-MAP.pres))}</em>`); }
@@ -2256,7 +2276,7 @@ function renderPlace(p){
     h+=histHTML(p);
     if(p.av && p.av.length){
       const A=p.av.slice().sort((a,b)=>a[1]/a[0]-b[1]/b[0]);
-      h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f])=>`<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}">${f==='Mercado Libre'?'ML':f==='ZonaProp'?'ZP':f}</td></tr>`).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp). Son valores de oferta.</div></details>`;
+      h+=`<details class="favisos"><summary>Ver ${A.length===1?'el aviso publicado':'los '+A.length+' avisos publicados'} (${mesTxt(p.f)})</summary><table><thead><tr><th>Terreno</th><th>Precio</th><th>US$/m²</th><th>Portal</th></tr></thead><tbody>${A.map(([m,pr,f,l,fl])=>{const ab=x=>x==='Mercado Libre'?'ML':x==='ZonaProp'?'ZP':x==='Argenprop'?'AP':x==='Facebook Marketplace'?'FB':x;return `<tr><td>${m.toLocaleString('es-AR')} m²</td><td>${usd(pr)}</td><td><b>${usd(Math.round(pr/m))}</b></td><td title="${f}${fl&&fl!==f?' · también en '+fl:''}">${l?(fl&&fl!==f?ab(f)+' · ':'')+`<a href="${l}" target="_blank" rel="noopener nofollow">${ab(fl||f)} ↗</a>`:ab(f)}</td></tr>`;}).join('')}</tbody></table><div class="fsrc">Avisos de terrenos publicados en el relevamiento, sin repetidos entre portales (ML: Mercado Libre · ZP: ZonaProp · AP: Argenprop · FB: Facebook Marketplace; con ↗ se abre el aviso). Son valores de oferta.</div></details>`;
     }
   }
   h+=`<button class="fb" id="fTasarP">Tasar una casa en ${p.n.replace(/^Country /,'')}</button>`;
