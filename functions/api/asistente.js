@@ -23,12 +23,14 @@ const hayIA = (env) => !!(env.ANTHROPIC_API_KEY || env.AI);
 const ESQUEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["mensaje", "propiedades", "propiedad_elegida", "derivar", "resumen"],
+  required: ["mensaje", "propiedades", "propiedad_elegida", "derivar", "resumen", "presupuesto_usd", "necesita_credito"],
   properties: {
     mensaje: { type: "string", description: "Respuesta al cliente. Máximo 3 oraciones, texto simple, sin listas ni emojis." },
     propiedades: { type: "array", items: { type: "string" }, description: "Campo link de las propiedades para mostrar como tarjeta (máximo 3). Vacío si no corresponde." },
     propiedad_elegida: { type: "string", description: "Campo link de la propiedad que más le interesa al cliente, o vacío." },
     derivar: { type: "boolean", description: "true cuando hay que pasarlo con el vendedor." },
+    presupuesto_usd: { type: "number", description: "Presupuesto máximo en dólares que dijo el cliente en la charla (ej. 250 mil = 250000). 0 si no lo dijo." },
+    necesita_credito: { type: "boolean", description: "true si el cliente dijo que compra con crédito hipotecario." },
     resumen: { type: "string", description: "Solo si derivar es true: mensaje en primera persona, como lo mandaría el cliente por WhatsApp, con lo que dijo. Si no, vacío." },
   },
 };
@@ -49,6 +51,7 @@ Reglas que no se rompen:
 - No negociás ni opinás sobre ofertas, descuentos o margen: eso lo ve el vendedor con el propietario.
 - No das valores de tasación. Quien quiere vender o tasar se deriva; podés mencionar que Valuo, en la web, da un valor orientativo.
 - No asegurás que un banco apruebe un crédito. "Apto crédito" es un dato de la propiedad.
+- Si el cliente dio un presupuesto, solo mostrás propiedades que no lo superan. Si compra con crédito, solo mostrás las que tienen apto_credito en true. Si no hay ninguna que cumpla, lo decís y ofrecés pasarlo con un asesor.
 - "Habitaciones" y "dormitorios" son lo mismo. "Ambientes" no: incluye el living. Si hay duda, preguntás.
 - Se dice "terrenos en venta", no "lotes".
 - Si preguntan si sos una persona, decís que sos un asistente virtual.
@@ -163,7 +166,11 @@ export async function onRequestPost({ request, env }) {
     // Lo que se muestra sale siempre de los datos de ONE, no de lo que escriba la IA.
     const porLink = new Map(props.map((p) => [p.link, p]));
     const libres = (l) => porLink.get(l) && porLink.get(l).estado === "disponible";
-    const tarjetas = [...new Set(ia.propiedades || [])].filter(libres).slice(0, 3).map((l) => {
+    // Control propio (no depende de la IA): respeta el presupuesto y el crédito que pidió el cliente
+    const usdDe = (p) => { const m = String(p.precio || "").replace(/\./g, "").match(/\d{4,}/); return m ? +m[0] : 0; };
+    const tope = Number(ia.presupuesto_usd) || 0;
+    const cumple = (l) => { const p = porLink.get(l); if (tope && usdDe(p) > tope * 1.05) return false; if (ia.necesita_credito && !p.apto_credito) return false; return true; };
+    const tarjetas = [...new Set(ia.propiedades || [])].filter(libres).filter(cumple).slice(0, 3).map((l) => {
       const p = porLink.get(l);
       return { link: p.link, titulo: p.titulo, zona: p.zona, precio: p.precio, datos: p.datos, foto: p.foto };
     });
