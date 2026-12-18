@@ -37,6 +37,9 @@ VENDEDORES = {
     "cuchi": {"nombre": "Ramiro Ferreyra", "cargo": "Asesor Inmobiliario", "whatsapp": "5493814465008"},
 }
 
+# Asistente ONE: las consultas generales y las de propiedades a nombre de Nacho se reparten por turno entre estos asesores.
+ASESORES_TURNO = ["belu", "cuchi", "pablo"]
+
 # Localidades para el buscador, "Explorá por zona" y el mapa.
 # centro = punto aproximado de la localidad, se usa cuando la propiedad no tiene su ubicación cargada.
 LOCALIDADES = {
@@ -536,8 +539,12 @@ def main():
         "ficha": {d["dato"]: d.get("valor", "") for d in (p.get("ficha") or []) if d.get("dato")},
         "apto_credito": p["apto_credito"], "etiqueta": (p.get("etiqueta") or "").strip(),
         "foto": p["portada"], "vendedor": p["vendedor_datos"]["nombre"], "whatsapp": p["whatsapp_numero"],
+        "vendedor_clave": p.get("vendedor") or "nacho",
     } for p in props]
     escribir(os.path.join(SALIDA, "datos", "asistente.json"), json.dumps(asistente, ensure_ascii=False))
+    # Asesores que se turnan las consultas del Asistente ONE (generales y de propiedades a nombre de Nacho)
+    turnos = [{"clave": k, "nombre": VENDEDORES[k]["nombre"], "whatsapp": VENDEDORES[k]["whatsapp"]} for k in ASESORES_TURNO]
+    escribir(os.path.join(SALIDA, "datos", "turnos.json"), json.dumps(turnos, ensure_ascii=False))
 
     print("Listo: %d propiedades publicadas en _site/" % len(props))
     for p in props:

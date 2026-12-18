@@ -13,7 +13,7 @@
     if (/[?&]asistente=prueba\b/.test(entrada)) sessionStorage.setItem("asistente_prueba", "1");
     PRUEBA = sessionStorage.getItem("asistente_prueba") === "1";
   } catch (e) {}
-  var charla = [], ocupado = false, caja, lista, campo, boton;
+  var charla = [], ocupado = false, asesor = "", caja, lista, campo, boton;
 
   var css =
     ".ax-btn{position:fixed;right:16px;bottom:18px;z-index:39;display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#12504F;color:#F7F2E8;font:600 .9rem Poppins,system-ui,sans-serif;padding:13px 20px 13px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(9,32,31,.32)}" +
@@ -91,7 +91,7 @@
     var puntos = el("div", "ax-m ax-one ax-puntos"); puntos.innerHTML = "<i></i><i></i><i></i>"; puntos.setAttribute("aria-label", "Escribiendo");
     agregar(puntos);
     var espera = new Promise(function (r) { setTimeout(r, 900); });
-    var pedido = fetch("/api/asistente", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mensajes: charla, prueba: PRUEBA }) })
+    var pedido = fetch("/api/asistente", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mensajes: charla, prueba: PRUEBA, asesor: asesor }) })
       .then(function (r) { return r.json().then(function (d) { d.estado = r.status; return d; }); });
     Promise.all([pedido, espera]).then(function (x) {
       var d = x[0]; puntos.remove();
@@ -100,7 +100,7 @@
       burbuja("one", d.mensaje);
       charla.push({ de: "one", texto: d.mensaje });
       (d.tarjetas || []).forEach(function (t) { agregar(tarjeta(t)); });
-      if (d.derivar) agregar(derivacion(d.derivar));
+      if (d.derivar) { if (d.derivar.clave) asesor = d.derivar.clave; agregar(derivacion(d.derivar)); }
     }).catch(function () {
       puntos.remove(); charla.pop();
       problema("No pude responderte en este momento. Escribinos por WhatsApp y lo vemos.");
