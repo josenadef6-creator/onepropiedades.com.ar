@@ -990,12 +990,13 @@
       <div class="msearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mBuscar" name="valuo-mapa" type="search" placeholder="Buscá un barrio…" aria-label="Buscar un barrio privado" autocomplete="valuo-mapa" data-lpignore="true" data-1p-ignore spellcheck="false"></div>
       <div class="seg mprecio" id="mPrecio" role="group" aria-label="Filtrar por precio del m² de terreno"><button data-p="all" class="on">Todos</button><button data-p="a">Hasta US$ 50</button><button data-p="b">US$ 50–100</button><button data-p="c">US$ 100–200</button><button data-p="d">Más de US$ 200</button></div>
       <label class="msd"><input type="checkbox" id="mSD" checked> Mostrar los que no tienen datos</label>
+      <label class="msd"><input type="checkbox" id="mFirme"> Solo dato firme (5 avisos o más)</label>
       <label class="msd"><input type="checkbox" id="mCalor"> Mapa de calor</label>
       <label class="msd"><input type="checkbox" id="mPoi"> Colegios, súper y salud</label>
     </div>
     <div class="mapgrid">
       <div class="mapcol">
-        <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-z="Boulevard 9 de Julio">★ Bv. 9 de Julio</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
+        <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-z="Boulevard 9 de Julio">Bv. 9 de Julio</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
         <div class="mapwrap" id="mapwrap">
           <svg id="map" viewBox="0 0 600 721" preserveAspectRatio="none" role="group" aria-label="Mapa de precios por country y por zona en Tucumán"><g id="mTiles"></g><g id="mBase"></g><g id="mOver"></g><path id="mDrawP" d="" fill="rgba(26,107,107,.10)" stroke="#123F3F" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/></svg>
           <div class="mfondo" id="mFondo" role="group" aria-label="Fondo del mapa"><button data-f="calles" class="on">Mapa</button><button data-f="sat">Satélite</button><button data-f="simple">Simple</button></div>
@@ -1166,7 +1167,7 @@
 
 <script src="data/base.js?v=2026-12-08"></script>
 <script src="data/avisos-2026-11.js?v=2026-12-08"></script>
-<script src="data/avisos-2026-12.js?v=2026-12-17c"></script>
+<script src="data/avisos-2026-12.js?v=2026-12-17d"></script>
 <script src="data/calles.js?v=2026-12-17"></script>
 <!--MESES-->
 <script>
@@ -1198,7 +1199,7 @@ const ZONAS = [
   {g:"Otras zonas",           n:"El Manantial",                 casa:null, depto:null, duplex:null, lote:115, ml:3, lrg:[108,116]},
   {g:"Otras zonas",           n:"Otra zona",                    casa:null, depto:null, duplex:null},
   /* Va al final para no correr el índice de las demás zonas. lote, ml y lrg salen de data/calles.js. */
-  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, dest:true, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio casco viejo", lote:304, ml:3, lrg:[296,360]},
+  {g:"Yerba Buena",           n:"Boulevard 9 de Julio",         casa:null, depto:null, duplex:null, alias:"bulevar 9 de julio blvd 9 de julio bv 9 de julio bv. 9 de julio casco viejo", lote:304, ml:3, lrg:[296,360]},
 ];
 
 /* Coeficientes de ajuste (1 = neutro). A calibrar con operaciones reales. */
@@ -1895,6 +1896,7 @@ function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
 function pasaFiltro(p){
   const v=pval(p);
   if(p.sd && !MAP.sd) return false;
+  if(MAP.firme && !cierreDe(p) && confDe(p)!==3) return false;
   if(MAP.precio!=='all'){ if(!v) return false; const [a,b]=PRECIOS[MAP.precio]; if(v<a||v>=b) return false; }
   if(MAP.q && !norm(p.n).includes(norm(MAP.q))) return false;
   if(MAP.pres){ if(p.sd) return false; const c=costoDe(p); if(!c || c>MAP.pres) return false; }
@@ -2157,12 +2159,12 @@ function renderPanel(){
   }
   renderLista();
 }
-/* Zonas destacadas (dest:true en ZONAS): van fijas arriba de la lista y con su precio siempre visible en el mapa */
+/* Zonas por calle (Boulevard, Aconquija…): aparecen en la lista solo cuando se las busca por nombre, sin destacar ninguna */
 function destacadas(){
-  if(MAP.pres) return [];
+  if(MAP.pres || !MAP.q) return [];
   const q=norm(MAP.q||''), [mn,mx]=PRECIOS[MAP.precio];
   return ZONAS.map((z,i)=>({z,i})).filter(({z})=>{
-    if(!z.dest || !z.lote || z.lote<mn || z.lote>mx) return false;
+    if(!z.calles || !z.lote || z.lote<mn || z.lote>mx) return false;
     if(q) return norm(z.n+' '+(z.alias||'')).includes(q);
     const p=ZPOS[z.n]; return MAP.area ? enArea(...PROJ(p[0],p[1])) : enVista({ll:p});
   });
@@ -2207,7 +2209,7 @@ function renderLista(){
       <div class="lord"><label for="mOrden">Ordenar</label><select id="mOrden">
         <option value="desc">Mayor precio</option><option value="asc">Menor precio</option><option value="av">Más avisos</option><option value="az">A–Z</option></select></div></div>
     <div class="mlist" id="mlist">`+
-    destacadas().map(({z,i})=>`<button class="li dest" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln"><i class="bdest">★ ZONA DESTACADA</i>${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · ${z.ml} avisos</small></span><b>${usd(z.lote)}</b></button>`).join('')+
+    destacadas().map(({z,i})=>`<button class="li" data-z="${i}"><span class="sw" style="background:${colorDe(z.lote)}"></span><span class="ln">${z.n}<small>${z.g} · ${usd(z.lrg[0])} a ${usd(z.lrg[1])} · ${z.ml} avisos</small></span><b>${usd(z.lote)}</b></button>`).join('')+
     (L.length? L.map(p=>{const v=pval(p), c=cierreDe(p), cost=pres?costoDe(p):0;
       const sub = p.sd ? 'Sin datos todavía · aportá un precio'
         : pres ? `terreno de ${m2De(p).toLocaleString('es-AR')} m² ≈ ${usd(red500(cost))} · ${usd(v)}/m²`
@@ -2380,7 +2382,7 @@ function renderZona(i){
   const fuentes = lote ? (z.calles?'ZonaProp, Mercado Libre y Marketplace':'Mercado Libre, ZonaProp, Argenprop y Marketplace') : fuentesDe(z,MAP.capa);
   const expl = lote ? 'Precio del terreno dividido por sus m². Es el valor de la tierra sola, sin construcción.'
     : 'Precio total del aviso dividido por los m² construidos. Incluye el valor del terreno, así que no es el costo de construir.';
-  let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">${z.dest?'★ Zona destacada':'Zona'}</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
+  let h=`<button class="cback" id="cBack">← Volver a la lista</button><div class="fz">Zona</div><div class="fn">${z.n}</div><div class="fc">${capaTxt}</div>`;
   if(!v){
     h+=`<div class="fv">s/d</div><div class="fx">Todavía no hay avisos relevados para esta zona${lote?' en terrenos':' y tipo de propiedad'}.</div>`;
   } else {
@@ -2526,6 +2528,7 @@ $('mBuscar').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preve
 $('mPrecio').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; MAP.precio=b.dataset.p; $('mPrecio').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); MAP.view='list'; MAP.selP=null; renderMap();});
 $('mCalor').addEventListener('change',e=>{ MAP.calor=e.target.checked; $('lgCalor').hidden=!MAP.calor; drawMap(); });
 $('mPoi').addEventListener('change',e=>{ MAP.poi=e.target.checked; $('lgPoi').hidden=!MAP.poi; if(MAP.poi && pxu()>1/1.15) irVista('yb'); else drawMap(); });
+$('mFirme').addEventListener('change',e=>{ MAP.firme=e.target.checked; if(MAP.selP!=null&&MAP.firme&&!pasaFiltro(PLACES[MAP.selP])){MAP.selP=null; MAP.view='list';} renderMap(); });
 $('mSD').addEventListener('change',e=>{ MAP.sd=e.target.checked; if(MAP.selP!=null&&PLACES[MAP.selP].sd&&!MAP.sd){MAP.selP=null; MAP.view='list';} renderMap(); });
 zonaSel.addEventListener('change',()=>{MAP.sel=null;});
 if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`<span class="dotlive"></span>Datos actualizados el ${d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})} · ${M.total.toLocaleString('es-AR')} avisos de terrenos de ${M.fuentes.length>1?M.fuentes.slice(0,-1).join(', ')+' y '+M.fuentes[M.fuentes.length-1]:M.fuentes[0]}`; }
@@ -2649,9 +2652,8 @@ function acRender(){
   } else if(!q){
     const rec=recientes().map(lugarDeClave).filter(Boolean);
     if(rec.length) secs.push(['Búsquedas recientes', rec]);
-    secs.push(['★ Zona destacada', LUGARES.filter(l=>l.k==='z' && ZONAS[l.i].dest)]);
     secs.push(['Más buscados', MAS_BUSCADOS.map(n=>LUGARES.find(l=>l.k==='p'&&l.n===n)).filter(l=>l && !rec.includes(l))]);
-    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z' && !ZONAS[l.i].dest).sort((a,b)=>zRank(a)-zRank(b))]);
+    secs.push(['Zonas', LUGARES.filter(l=>l.k==='z').sort((a,b)=>zRank(a)-zRank(b))]);
   } else {
     const pl=LUGARES.filter(l=>l.k==='p' && l.s.includes(q)).sort((a,b)=>{ const ix=l=>{ const k=sinTilde(l.n.replace(/^Country /,'')).indexOf(q); return k<0?50:k; }; return (ix(a)-ix(b)) || (a.n.length-b.n.length) || a.n.localeCompare(b.n,'es'); }).slice(0,10);
     const zs=LUGARES.filter(l=>l.k==='z' && l.s.includes(q)).sort((a,b)=>zRank(a)-zRank(b));
