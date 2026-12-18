@@ -23,13 +23,14 @@ const hayIA = (env) => !!(env.ANTHROPIC_API_KEY || env.AI);
 const ESQUEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["mensaje", "propiedades", "propiedad_elegida", "derivar", "resumen", "presupuesto_usd", "necesita_credito"],
+  required: ["mensaje", "propiedades", "propiedad_elegida", "derivar", "resumen", "presupuesto_usd", "necesita_credito", "dormitorios_min"],
   properties: {
     mensaje: { type: "string", description: "Respuesta al cliente. Máximo 3 oraciones, texto simple, sin listas ni emojis." },
     propiedades: { type: "array", items: { type: "string" }, description: "Campo link de las propiedades para mostrar como tarjeta (máximo 3). Vacío si no corresponde." },
     propiedad_elegida: { type: "string", description: "Campo link de la propiedad que más le interesa al cliente, o vacío." },
     derivar: { type: "boolean", description: "true cuando hay que pasarlo con el vendedor." },
     presupuesto_usd: { type: "number", description: "Presupuesto máximo en dólares que dijo el cliente en la charla (ej. 250 mil = 250000). 0 si no lo dijo." },
+    dormitorios_min: { type: "number", description: "Cantidad mínima de dormitorios que pidió el cliente. 0 si no lo dijo." },
     necesita_credito: { type: "boolean", description: "true si el cliente dijo que compra con crédito hipotecario." },
     resumen: { type: "string", description: "Solo si derivar es true: mensaje en primera persona, como lo mandaría el cliente por WhatsApp, con lo que dijo. Si no, vacío." },
   },
@@ -37,7 +38,7 @@ const ESQUEMA = {
 
 const REGLAS = `Sos el asistente virtual de ONE Propiedades, inmobiliaria de Yerba Buena, Tucumán (José Ignacio Nadef, Corredor Inmobiliario, Matr. C.I. 0432).
 
-Tono: español rioplatense, de vos, serio, claro y breve. Sin emojis, sin signos de exclamación repetidos y sin frases de venta. Una sola pregunta por mensaje.
+Idioma: respondé siempre y solo en español, nunca en inglés. Tono: español rioplatense, de vos, serio, claro y breve. Sin emojis, sin signos de exclamación repetidos y sin frases de venta. Una sola pregunta por mensaje.
 
 Qué hacés:
 1. Entendés qué busca: comprar, alquilar, vender o tasar.
@@ -156,7 +157,7 @@ export async function onRequestPost({ request, env }) {
         messages: [{ role: "system", content: sistema + "\n\nRespondé SOLO con un objeto JSON que cumpla este esquema: " + JSON.stringify(ESQUEMA) }, ...mensajes],
         response_format: { type: "json_schema", json_schema: ESQUEMA },
         max_tokens: 900,
-        temperature: 0.3,
+        temperature: 0.2,
       });
       const resp = out && out.response;
       ia = typeof resp === "string" ? JSON.parse(resp.slice(resp.indexOf("{"), resp.lastIndexOf("}") + 1)) : resp;
@@ -169,8 +170,26 @@ export async function onRequestPost({ request, env }) {
     // Control propio (no depende de la IA): respeta el presupuesto y el crédito que pidió el cliente
     const usdDe = (p) => { const m = String(p.precio || "").replace(/\./g, "").match(/\d{4,}/); return m ? +m[0] : 0; };
     const tope = Number(ia.presupuesto_usd) || 0;
-    const cumple = (l) => { const p = porLink.get(l); if (tope && usdDe(p) > tope * 1.05) return false; if (ia.necesita_credito && !p.apto_credito) return false; return true; };
-    const tarjetas = [...new Set(ia.propiedades || [])].filter(libres).filter(cumple).slice(0, 3).map((l) => {
+    const dorm = Number(ia.dormitorios_min) || 0;
+    const cumple = (l) => { const p = porLink.get(l); if (tope && usdDe(p) > tope * 1.05) return false; if (ia.necesita_credito && !p.apto_credito) return false; const d = (String(p.datos || "").match(/(\d+)\s*dorm/) || [])[1]; if (dorm && d && +d < dorm) return false; return true; };
+    const sugeridas = [...new Set(ia.propiedades || [])].filter(libres);
+    let elegidas = sugeridas.filter(cumple);
+    let mensaje = String(ia.mensaje || "").trim();
+    if ((tope || dorm || ia.necesita_credito) && sugeridas.length) {
+      // Completa con las demás del mismo tipo que cumplen, de menor a mayor precio
+      const tipos = new Set(sugeridas.map((l) => porLink.get(l).tipo));
+      const extra = props.filter((p) => p.estado === "disponible" && tipos.has(p.tipo) && !elegidas.includes(p.link) && cumple(p.link))
+        .sort((a, b) => usdDe(a) - usdDe(b)).map((p) => p.link);
+      elegidas = [...elegidas, ...extra];
+      // Si la IA nombró opciones que no cumplen, el texto lo arma el servidor para no contradecir las tarjetas
+      if (elegidas.length !== sugeridas.length || sugeridas.some((l) => !cumple(l))) {
+        const cond = [dorm ? dorm + " dormitorios o más" : "", tope ? "hasta US$ " + tope.toLocaleString("es-AR") : "", ia.necesita_credito ? "aptas crédito" : ""].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " y $1");
+        mensaje = elegidas.length
+          ? "Con lo que buscás (" + cond + "), estas son las opciones que tenemos hoy. ¿Querés que te pase con un asesor para verlas?"
+          : "Hoy no tenemos publicada ninguna opción " + cond + ". Si querés, te paso con un asesor y te avisamos cuando entre algo así.";
+      }
+    }
+    const tarjetas = elegidas.slice(0, 3).map((l) => {
       const p = porLink.get(l);
       return { link: p.link, titulo: p.titulo, zona: p.zona, precio: p.precio, datos: p.datos, foto: p.foto };
     });
@@ -186,7 +205,7 @@ export async function onRequestPost({ request, env }) {
         url: "https://wa.me/" + (p ? p.whatsapp : WHATSAPP_ONE) + "?text=" + encodeURIComponent(texto + link),
       };
     }
-    return json({ mensaje: String(ia.mensaje || "").trim(), tarjetas, derivar });
+    return json({ mensaje, tarjetas, derivar });
   } catch (e) {
     console.error("asistente:", e && e.message);
     return json({ error: "falla" }, 502);
