@@ -360,6 +360,19 @@
   .msearch input:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(68,166,144,.18)}
   .mprecio{flex:0 1 auto}
   .mprecio button{font-size:12px;padding:7px 10px;border-radius:999px}
+  .mrango{display:flex;align-items:center;gap:6px;font-size:12px;color:#5f7f7b}
+  .mrango input{width:70px;font-family:inherit;font-size:12.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 10px;text-align:center}
+  .mrango input:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(68,166,144,.15)}
+  .mrango i{font-style:normal;color:#7a9894}
+  .mchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}
+  .mchips[hidden]{display:none}
+  .mchips .chn{font-size:12px;color:#5f7f7b;margin-right:2px}
+  .mchips button{font-family:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 10px}
+  .mchips .chip{background:var(--teal2);color:#fff;border:0;display:inline-flex;align-items:center;gap:6px}
+  .mchips .chip b{font-weight:400;opacity:.8;font-size:13px;line-height:1}
+  .mchips .chip:hover{background:var(--teal)}
+  .mchips .chx{background:none;border:0;color:var(--teal2);font-weight:600;text-decoration:underline}
+  .mchips .chl{background:#fff;border:1px solid var(--line);color:var(--teal2);font-weight:600;margin-left:auto}
   .msd{display:flex;align-items:center;gap:6px;font-size:12px;color:#5f7f7b;cursor:pointer}
   .msd input{accent-color:#1A6B6B;width:15px;height:15px}
   .mapwrap{position:relative;height:clamp(440px,74vh,700px);overflow:hidden;border-radius:16px;background:#edf1ed;border:1px solid var(--line)}
@@ -989,11 +1002,13 @@
     <div class="mtools" id="mtools">
       <div class="msearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mBuscar" name="valuo-mapa" type="search" placeholder="Buscá un barrio…" aria-label="Buscar un barrio privado" autocomplete="valuo-mapa" data-lpignore="true" data-1p-ignore spellcheck="false"></div>
       <div class="seg mprecio" id="mPrecio" role="group" aria-label="Filtrar por precio del m² de terreno"><button data-p="all" class="on">Todos</button><button data-p="a">Hasta US$ 50</button><button data-p="b">US$ 50–100</button><button data-p="c">US$ 100–200</button><button data-p="d">Más de US$ 200</button></div>
+      <div class="mrango" role="group" aria-label="Rango de precio por m²"><input id="pMin" inputmode="numeric" autocomplete="off" placeholder="Mín." aria-label="Precio mínimo por m²"><span>a</span><input id="pMax" inputmode="numeric" autocomplete="off" placeholder="Máx." aria-label="Precio máximo por m²"><i>US$/m²</i></div>
       <label class="msd"><input type="checkbox" id="mSD" checked> Mostrar los que no tienen datos</label>
       <label class="msd"><input type="checkbox" id="mFirme"> Solo dato firme (5 avisos o más)</label>
       <label class="msd"><input type="checkbox" id="mCalor"> Mapa de calor</label>
       <label class="msd"><input type="checkbox" id="mPoi"> Colegios, súper y salud</label>
     </div>
+    <div class="mchips" id="mChips" hidden></div>
     <div class="mapgrid">
       <div class="mapcol">
         <div class="seg vistas" id="vistas" role="group" aria-label="Ir a una zona del mapa"><button data-v="todo" class="on">Ver todo</button><button data-v="yb">Yerba Buena</button><button data-v="peron">Av. Perón</button><button data-z="Boulevard 9 de Julio">Bv. 9 de Julio</button><button data-v="sp">San Pablo</button><button data-v="tv">Tafí Viejo</button><button data-v="nog">Los Nogales</button><button data-v="cap">Capital</button></div>
@@ -1027,20 +1042,6 @@
       <div class="mstep"><b>3</b><h3>Ajustes por características</h3><p>Estado, categoría, ubicación, luz, vista, cocheras y más. Cada dato muestra cuánto puede mover el valor, y cada dato que cargás achica el margen de error.</p></div>
     </div>
     <div class="mfuentes"><b>Fuentes:</b> avisos publicados en ZonaProp, Mercado Libre, Argenprop y Facebook Marketplace (terrenos: dic 2026 · casas y departamentos: nov 2026) · referencias de valores de cierre de ONE Propiedades · costo de construcción relevado con arquitectos de Tucumán · cartografía © colaboradores de OpenStreetMap.</div>
-    <div class="datos" id="datos">
-      <h2>Cómo armamos los datos de terrenos</h2>
-      <p class="msub">Valuo junta en un solo lugar lo que se publica en Tucumán y lo muestra tal cual, con sus fuentes.</p>
-      <ol>
-        <li><b>Fuentes.</b> Leemos todos los terrenos en venta publicados en Mercado Libre, ZonaProp, Argenprop y Facebook Marketplace en Yerba Buena, San Pablo, Tafí Viejo / Los Nogales y Capital. Se actualiza todas las semanas.</li>
-        <li><b>Limpieza.</b> Quedan afuera los avisos fuera de zona, sin precio en dólares, con precios ambiguos, sin m² y las fracciones de más de 2.500 m².</li>
-        <li><b>Sin repetidos.</b> Si el mismo terreno aparece en varios portales con el mismo precio y la misma superficie, cuenta una sola vez.</li>
-        <li><b>Mediana.</b> El valor de cada country o zona es la mediana del precio por m² de terreno: el del medio, así un aviso muy caro o muy barato no lo distorsiona.</li>
-        <li><b>Confianza del dato.</b> Dato firme con 5 avisos o más, dato medio con 3 o 4 y pocos datos con 1 o 2.</li>
-        <li><b>Precio publicado y precio de cierre.</b> Los avisos muestran lo que se pide. En terrenos la negociación suele ser chica, de 5% a 10% (criterio ONE). Cuando ONE tiene una operación cerrada, ese valor manda y se marca como cierre verificado.</li>
-        <li><b>Comparación entre meses.</b> Para medir subas y bajas se comparan solo los portales leídos en los dos meses, y solo countries con 2 avisos o más en cada mes.</li>
-        <li><b>Cada aviso a la vista.</b> En la ficha de cada country están los avisos usados, con su portal y, cuando lo tenemos, el link para verlo.</li>
-      </ol>
-    </div>
     <h2 class="faqT">Preguntas frecuentes</h2>
     <div class="faq">
       <details><summary>¿Esto es una tasación oficial?</summary><p>No. Es una estimación orientativa basada en datos de mercado. Para vender, para una sucesión o para cualquier trámite formal conviene una tasación profesional firmada por un Corredor Inmobiliario matriculado. En ONE la hacemos.</p></details>
@@ -1824,7 +1825,7 @@ function termoHTML(){
     <div class="tbl"><span class="up">▲ ${up} subieron</span><span>${eq} estables</span><span class="down">▼ ${dn} bajaron</span></div>`:''}
     <details><summary>Ver precio por zona ▾</summary>
     <table><thead><tr><th>Zona</th><th>US$/m²</th><th>Avisos</th><th>vs. ${MES_ANT?mesTxt(MES_ANT).split(' ')[0]:'—'}</th></tr></thead><tbody>${filas}</tbody></table>
-    <div class="tn">Mediana del precio publicado por m² de terreno (valor de oferta). En Tucumán no hay un registro público de precios de venta; en terrenos la negociación suele ser de 5% a 10% (criterio ONE) y, cuando ONE tiene un cierre verificado, lo muestra aparte. La variación contra el mes anterior compara solo los mismos portales en los dos meses (${FC.join(' y ')}), con 5 avisos o más por zona y 2 o más por country. <a href="#datos">Cómo armamos los datos</a>.</div></details></div>`;
+    <div class="tn">Mediana del precio publicado por m² de terreno (valor de oferta). En Tucumán no hay un registro público de precios de venta; en terrenos la negociación suele ser de 5% a 10% (criterio ONE) y, cuando ONE tiene un cierre verificado, lo muestra aparte. La variación contra el mes anterior compara solo los mismos portales en los dos meses (${FC.join(' y ')}), con 5 avisos o más por zona y 2 o más por country.</div></details></div>`;
 }
 function tendHTML(d,estable){ if(d==null) return ''; const r=Math.round(d*100); if(Math.abs(r)<3) return estable?`<i class="tend eq" title="Contra el mes anterior">estable</i>`:''; return `<i class="tend ${r>0?'up':'dn'}" title="Contra el mes anterior">${r>0?'▲':'▼'} ${Math.abs(r)}%</i>`; }
 const mesTxt = k => { const [y,m]=k.split('-'); return MESES[+m-1]+' '+y; };
@@ -1862,7 +1863,7 @@ const VISTAS = {
   nog:[-26.674,-26.724,-65.268,-65.192],
   cap:[-26.790,-26.852,-65.250,-65.180]
 };
-const PRECIOS = {all:[0,1e9], a:[0,50], b:[50,100], c:[100,200], d:[200,1e9]};
+const PRECIOS = {all:[0,1e9], a:[0,50], b:[50,100], c:[100,200], d:[200,1e9], custom:[0,1e9]};
 const CAPZ = ["Barrio Norte","Centro / Microcentro","Barrio Sur","Parque 9 de Julio"];
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 let ASP = GEO.H/GEO.W;   // alto/ancho de la ventana del mapa
@@ -2525,7 +2526,7 @@ $('capa').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b
 $('vistas').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; if(b.dataset.z){ if(MAP.capa!=='lote') setCapa('lote'); verZona(ZONAS.findIndex(z=>z.n===b.dataset.z),true); } else irVista(b.dataset.v);});
 $('mBuscar').addEventListener('input',e=>{ MAP.q=e.target.value.trim(); MAP.view='list'; MAP.selP=null; renderMap(); });
 $('mBuscar').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const d=destacadas()[0]; if(d){ e.target.blur(); verZona(d.i,true); return; } const p=PLACES.find(p=>pasaFiltro(p)); if(p){ e.target.blur(); selPlace(p.id,true,'map'); } });
-$('mPrecio').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; MAP.precio=b.dataset.p; $('mPrecio').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); MAP.view='list'; MAP.selP=null; renderMap();});
+$('mPrecio').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; MAP.precio=b.dataset.p; $('pMin').value=''; $('pMax').value=''; $('mPrecio').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); MAP.view='list'; MAP.selP=null; renderMap();});
 $('mCalor').addEventListener('change',e=>{ MAP.calor=e.target.checked; $('lgCalor').hidden=!MAP.calor; drawMap(); });
 $('mPoi').addEventListener('change',e=>{ MAP.poi=e.target.checked; $('lgPoi').hidden=!MAP.poi; if(MAP.poi && pxu()>1/1.15) irVista('yb'); else drawMap(); });
 $('mFirme').addEventListener('change',e=>{ MAP.firme=e.target.checked; if(MAP.selP!=null&&MAP.firme&&!pasaFiltro(PLACES[MAP.selP])){MAP.selP=null; MAP.view='list';} renderMap(); });
@@ -2575,6 +2576,71 @@ if(ULT){ const M=AV[ULT], d=new Date(M.fecha+'T12:00:00'); $('mUpd').innerHTML=`
     drawBtn(); renderMap();
   });
   addEventListener('keydown',e=>{ if(e.key==='Escape' && MAP.drawing){ $('mDraw').click(); } });
+})();
+/* ---------- Filtros como los portales grandes: rango libre, filtros activos con ×, limpiar todo y link para compartir ---------- */
+(function(){
+  const num=el=>+(el.value.replace(/\D/g,''))||0, fmtU=n=>'US$ '+n.toLocaleString('es-AR'), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const setPrecioBtn=p=>$('mPrecio').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  const rango=()=>{ const a=num($('pMin')), b=num($('pMax'));
+    if(a||b){ PRECIOS.custom=[a||0,b||1e9]; MAP.precio='custom'; setPrecioBtn('-'); } else if(MAP.precio==='custom'){ MAP.precio='all'; setPrecioBtn('all'); }
+    MAP.view='list'; MAP.selP=null; renderMap(); };
+  ['pMin','pMax'].forEach(id=>$(id).addEventListener('input',rango));
+  const PREC_TXT={a:'Hasta US$ 50/m²',b:'US$ 50 a 100/m²',c:'US$ 100 a 200/m²',d:'Más de US$ 200/m²'};
+  function activos(){
+    const A=[];
+    if(MAP.q) A.push(['q',`“${MAP.q}”`]);
+    if(MAP.precio==='custom'){ const [a,b]=PRECIOS.custom; A.push(['p', a&&b<1e9?`${fmtU(a)} a ${b.toLocaleString('es-AR')}/m²`:a?`Desde ${fmtU(a)}/m²`:`Hasta ${fmtU(b)}/m²`]); }
+    else if(MAP.precio&&MAP.precio!=='all') A.push(['p',PREC_TXT[MAP.precio]]);
+    if(MAP.pres) A.push(['pres',`Presupuesto ${fmtU(MAP.pres)}${MAP.bm2?' · '+MAP.bm2.toLocaleString('es-AR')+' m²':''}`]);
+    else if(MAP.bm2) A.push(['pres',`${MAP.bm2.toLocaleString('es-AR')} m²`]);
+    if(MAP.firme) A.push(['firme','Solo dato firme']);
+    if(MAP.sd===false) A.push(['sd','Sin los que no tienen datos']);
+    if(MAP.area) A.push(['area','Zona dibujada']);
+    return A;
+  }
+  function quitar(k){
+    if(k==='q'){ $('mBuscar').value=''; MAP.q=''; }
+    if(k==='p'){ $('pMin').value=''; $('pMax').value=''; MAP.precio='all'; setPrecioBtn('all'); }
+    if(k==='pres'){ $('bPres').value=''; $('bM2').value=''; MAP.pres=0; MAP.bm2=0; $('bClr').hidden=true; }
+    if(k==='firme'){ $('mFirme').checked=false; MAP.firme=false; }
+    if(k==='sd'){ $('mSD').checked=true; MAP.sd=true; }
+    if(k==='area'){ MAP.area=null; if(typeof drawBtn==='function') drawBtn(); }
+  }
+  function urlDe(){
+    const u=new URL(location.href), q=u.searchParams;
+    ['b','pmin','pmax','precio','pres','m2','firme','sd'].forEach(k=>q.delete(k));
+    if(MAP.q) q.set('b',MAP.q);
+    if(MAP.precio==='custom'){ const [a,b]=PRECIOS.custom; if(a) q.set('pmin',a); if(b<1e9) q.set('pmax',b); }
+    else if(MAP.precio&&MAP.precio!=='all') q.set('precio',MAP.precio);
+    if(MAP.pres) q.set('pres',MAP.pres); if(MAP.bm2) q.set('m2',MAP.bm2);
+    if(MAP.firme) q.set('firme','1'); if(MAP.sd===false) q.set('sd','0');
+    u.hash=''; return u;
+  }
+  function sync(){
+    const A=activos(), box=$('mChips');
+    if(MAP.capa!=='lote'||!A.length){ box.hidden=true; box.innerHTML=''; }
+    else {
+      box.hidden=false;
+      box.innerHTML=`<span class="chn">Filtros:</span>${A.map(([k,t])=>`<button class="chip" data-k="${k}" aria-label="Quitar filtro ${esc(t)}">${esc(t)} <b>×</b></button>`).join('')}${A.length>1?'<button class="chx" data-k="todo">Limpiar todo</button>':''}<button class="chl" id="mLink">Copiar link de esta búsqueda</button>`;
+    }
+    try{ history.replaceState(null,'',urlDe()); }catch(_){}
+  }
+  $('mChips').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.id==='mLink'){ const t=urlDe().toString(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>aviso('Link copiado: al abrirlo se ven los mismos filtros'),()=>prompt('Copiá el link',t)); return; }
+    if(b.dataset.k==='todo') activos().forEach(([k])=>quitar(k)); else quitar(b.dataset.k);
+    MAP.view='list'; MAP.selP=null; renderMap();
+  });
+  const rm=renderMap; renderMap=function(){ rm(); sync(); };
+  /* al abrir un link con filtros, se aplican solos */
+  const q=new URLSearchParams(location.search); let hay=false;
+  if(q.get('b')){ $('mBuscar').value=q.get('b'); MAP.q=q.get('b'); hay=true; }
+  if(q.get('pmin')||q.get('pmax')){ $('pMin').value=(+q.get('pmin')||'')&&(+q.get('pmin')).toLocaleString('es-AR'); $('pMax').value=(+q.get('pmax')||'')&&(+q.get('pmax')).toLocaleString('es-AR'); PRECIOS.custom=[+q.get('pmin')||0,+q.get('pmax')||1e9]; MAP.precio='custom'; setPrecioBtn('-'); hay=true; }
+  else if(PREC_TXT[q.get('precio')]){ MAP.precio=q.get('precio'); setPrecioBtn(MAP.precio); hay=true; }
+  if(+q.get('pres')||+q.get('m2')){ MAP.pres=+q.get('pres')||0; MAP.bm2=+q.get('m2')||0; if(MAP.pres) $('bPres').value=MAP.pres.toLocaleString('es-AR'); if(MAP.bm2) $('bM2').value=MAP.bm2.toLocaleString('es-AR'); $('bClr').hidden=false; hay=true; }
+  if(q.get('firme')==='1'){ MAP.firme=true; $('mFirme').checked=true; hay=true; }
+  if(q.get('sd')==='0'){ MAP.sd=false; $('mSD').checked=false; hay=true; }
+  if(hay){ MAP.view='list'; renderMap(); }
 })();
 /* ---------- ¿Qué terreno me alcanza? ---------- */
 (function(){
