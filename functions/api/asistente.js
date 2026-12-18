@@ -2,8 +2,9 @@
 // Responde consultas SOLO con las propiedades cargadas en la web, toma los datos de la búsqueda
 // (zona, presupuesto, forma de pago, plazo) y deriva al vendedor a cargo por WhatsApp con un resumen.
 //
-// Necesita en Cloudflare:
-//   ANTHROPIC_API_KEY  (Secret)   clave de platform.claude.com
+// Necesita en Cloudflare UNA de estas dos IA:
+//   ANTHROPIC_API_KEY  (Secret)   clave de platform.claude.com (Claude; si está, se usa esta)
+//   AI                 (binding)  Workers AI de Cloudflare, gratis hasta 10.000 neurons por día (Llama 3.3 70B)
 //   ASISTENTE_ACTIVO   "si" para mostrarlo a todos. Sin esto queda en prueba: solo se ve en /?asistente=prueba
 //   ASISTENTE_MODELO   (opcional) para usar otro modelo que el de MODELO
 //   DB                 (ya está)  base D1, para los topes de uso
@@ -15,6 +16,9 @@ const MAX_MENSAJES = 24;      // por conversación
 const MAX_LARGO = 500;        // caracteres por mensaje
 const TOPE_PERSONA = 40;      // respuestas por persona y por día
 const TOPE_DIA = 400;         // respuestas totales por día (freno de gasto)
+const TOPE_DIA_CF = 35;       // con Workers AI gratis: ~240 neurons por respuesta, para no pasar las 10.000 diarias
+const MODELO_CF = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const hayIA = (env) => !!(env.ANTHROPIC_API_KEY || env.AI);
 
 const ESQUEMA = {
   type: "object",
@@ -74,6 +78,15 @@ async function dentroDelTope(request, env) {
   return total.n <= TOPE_DIA;
 }
 
+async function dentroDelTopeCF(env) {
+  const dia = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS asistente_cf (dia TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
+  const fila = await env.DB.prepare("SELECT n FROM asistente_cf WHERE dia = ?").bind(dia).first();
+  if (fila && fila.n >= TOPE_DIA_CF) return false;
+  await env.DB.prepare("INSERT INTO asistente_cf (dia, n) VALUES (?, 1) ON CONFLICT(dia) DO UPDATE SET n = n + 1").bind(dia).run();
+  return true;
+}
+
 async function propiedades(request, env) {
   const r = await env.ASSETS.fetch(new URL("/datos/asistente.json", request.url));
   if (!r.ok) throw new Error("sin datos de propiedades");
@@ -98,12 +111,12 @@ function limpiar(lista) {
 const publico = (env) => /^s[ií]$/i.test(String(env.ASISTENTE_ACTIVO || "").trim());
 
 export async function onRequestGet({ env }) {
-  const hay = !!(env.ANTHROPIC_API_KEY && env.DB);
+  const hay = !!(hayIA(env) && env.DB);
   return json({ activo: hay && publico(env), prueba: hay });
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.ANTHROPIC_API_KEY || !env.DB) return json({ error: "inactivo" }, 503);
+  if (!hayIA(env) || !env.DB) return json({ error: "inactivo" }, 503);
   let cuerpo;
   try { cuerpo = await request.json(); } catch (e) { return json({ error: "formato" }, 400); }
   if (!publico(env) && !(cuerpo && cuerpo.prueba === true)) return json({ error: "inactivo" }, 503);
@@ -115,21 +128,37 @@ export async function onRequestPost({ request, env }) {
     const props = await propiedades(request, env);
     const publicas = props.map(({ foto, whatsapp, ...p }) => p);
 
-    const r = await fetch((env.ANTHROPIC_URL || "https://api.anthropic.com") + "/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: env.ASISTENTE_MODELO || MODELO,
+    const sistema = REGLAS + "\n\nPROPIEDADES (JSON):\n" + JSON.stringify(publicas);
+    let ia;
+    if (env.ANTHROPIC_API_KEY) {
+      const r = await fetch((env.ANTHROPIC_URL || "https://api.anthropic.com") + "/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({
+          model: env.ASISTENTE_MODELO || MODELO,
+          max_tokens: 900,
+          system: [{ type: "text", text: sistema, cache_control: { type: "ephemeral" } }],
+          messages: mensajes,
+          output_config: { format: { type: "json_schema", schema: ESQUEMA } },
+        }),
+      });
+      if (!r.ok) throw new Error("IA " + r.status);
+      const datos = await r.json();
+      const bloque = (datos.content || []).find((b) => b.type === "text");
+      ia = JSON.parse(bloque.text);
+    } else {
+      // Workers AI de Cloudflare (gratis): mismo formato de respuesta, con su propio tope diario
+      if (!(await dentroDelTopeCF(env))) return json({ error: "tope" }, 429);
+      const out = await env.AI.run(MODELO_CF, {
+        messages: [{ role: "system", content: sistema + "\n\nRespondé SOLO con un objeto JSON que cumpla este esquema: " + JSON.stringify(ESQUEMA) }, ...mensajes],
+        response_format: { type: "json_schema", json_schema: ESQUEMA },
         max_tokens: 900,
-        system: [{ type: "text", text: REGLAS + "\n\nPROPIEDADES (JSON):\n" + JSON.stringify(publicas), cache_control: { type: "ephemeral" } }],
-        messages: mensajes,
-        output_config: { format: { type: "json_schema", schema: ESQUEMA } },
-      }),
-    });
-    if (!r.ok) throw new Error("IA " + r.status);
-    const datos = await r.json();
-    const bloque = (datos.content || []).find((b) => b.type === "text");
-    const ia = JSON.parse(bloque.text);
+        temperature: 0.3,
+      });
+      const resp = out && out.response;
+      ia = typeof resp === "string" ? JSON.parse(resp.slice(resp.indexOf("{"), resp.lastIndexOf("}") + 1)) : resp;
+      if (!ia || typeof ia !== "object") throw new Error("IA sin formato");
+    }
 
     // Lo que se muestra sale siempre de los datos de ONE, no de lo que escriba la IA.
     const porLink = new Map(props.map((p) => [p.link, p]));
