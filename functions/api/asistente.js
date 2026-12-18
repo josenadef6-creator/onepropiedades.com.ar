@@ -71,7 +71,24 @@ Datos de ONE para responder preguntas frecuentes (respondé con esto, sin agrega
 - Operaciones: ONE trabaja venta y alquiler. Si busca alquilar, tomás lo que necesita y lo derivás a un asesor, porque los alquileres no están publicados en la web.
 - Zonas: ONE trabaja en toda la provincia de Tucumán y tiene convenios con inmobiliarias de la Ciudad de Buenos Aires.
 - Permutas (propiedad o auto como parte de pago) y financiación: se evalúan según la propiedad. No digas que sí ni que no: explicás que lo analiza el asesor inmobiliario y lo derivás.
-- Tasación: tiene costo, desde $150.000 según la propiedad. Para coordinarla lo derivás a un asesor.`;
+- Tasación: tiene costo, desde $150.000 según la propiedad. Para coordinarla lo derivás a un asesor.
+- Oficina: Los Pinos 76, Yerba Buena. Las visitas a la oficina se coordinan con un asesor.
+
+Datos que nunca inventás: direcciones, teléfonos, horarios, nombres de personas, precios ni plazos. Usás solo lo que está en este texto y en PROPIEDADES. Si no lo tenés, decís que lo confirma un asesor y lo derivás.
+Si el cliente pide hablar con un vendedor, un asesor o una persona, no le preguntás nada más: derivar es true y le decís que lo pasás con un asesor.`;
+
+// Pedidos de hablar con una persona: se derivan siempre, sin depender de la IA.
+const sinTildes = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function pideAsesor(texto) {
+  const t = sinTildes(texto);
+  const quien = /(vendedor|asesor|agente|corredor|operador|humano|una persona|persona real|alguien)/.test(t);
+  const accion = /(hablar|habla|comunic|contact|pasa|pasame|pasas|quiero|necesito|atienda|atiende|llam|escrib)/.test(t);
+  return quien && accion;
+}
+
+// Frena datos de contacto inventados por la IA (direcciones u horarios que no son de ONE).
+const DATO_INVENTADO = /(esquina|lunes a viernes|de lunes|sabados? de|domingos? de|estamos ubicad|nos encontras en|nuestra direccion|nuestra oficina|horario de (oficina|atencion))/;
+const CONTACTO_ONE = "Atendemos por WhatsApp todos los días de 9 a 22 h. Nuestra oficina está en Los Pinos 76, Yerba Buena, y la visita se coordina con un asesor.";
 
 const json = (d, estado = 200) =>
   new Response(JSON.stringify(d), {
@@ -193,6 +210,9 @@ export async function onRequestPost({ request, env }) {
     const sugeridas = [...new Set(ia.propiedades || [])].filter(libres);
     let elegidas = sugeridas.filter((l) => cumple(l) && enZona(porLink.get(l)) && (!tipoQ || porLink.get(l).tipo === tipoQ));
     let mensaje = String(ia.mensaje || "").trim();
+    if (DATO_INVENTADO.test(sinTildes(mensaje)) && !sinTildes(mensaje).includes("los pinos 76")) mensaje = CONTACTO_ONE;
+    const quiereAsesor = pideAsesor(mensajes[mensajes.length - 1].content);
+    if (quiereAsesor) ia.derivar = true;
     let sinResultado = false;
     const hayFiltro = tope || dorm || ia.necesita_credito || zonaQ;
     if (hayFiltro && (tipoQ || sugeridas.length)) {
@@ -243,6 +263,8 @@ export async function onRequestPost({ request, env }) {
         texto: texto + link,
         url: "https://wa.me/" + asesor.whatsapp + "?text=" + encodeURIComponent(texto + link),
       };
+      // Si pidió hablar con alguien, la respuesta es fija: nada de lo que escriba la IA
+      if (quiereAsesor && !sinResultado) mensaje = "Listo, te paso con " + asesor.nombre + ", del equipo de ONE. Tocá el botón para seguir por WhatsApp; atendemos todos los días de 9 a 22 h.";
     }
     return json({ mensaje, tarjetas, derivar });
   } catch (e) {
