@@ -23,13 +23,15 @@ const hayIA = (env) => !!(env.ANTHROPIC_API_KEY || env.AI);
 const ESQUEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["mensaje", "propiedades", "propiedad_elegida", "derivar", "resumen", "presupuesto_usd", "necesita_credito", "dormitorios_min"],
+  required: ["mensaje", "propiedades", "propiedad_elegida", "derivar", "resumen", "presupuesto_usd", "necesita_credito", "dormitorios_min", "tipo_buscado", "zona_buscada"],
   properties: {
     mensaje: { type: "string", description: "Respuesta al cliente. Máximo 3 oraciones, texto simple, sin listas ni emojis." },
     propiedades: { type: "array", items: { type: "string" }, description: "Campo link de las propiedades para mostrar como tarjeta (máximo 3). Vacío si no corresponde." },
     propiedad_elegida: { type: "string", description: "Campo link de la propiedad que más le interesa al cliente, o vacío." },
     derivar: { type: "boolean", description: "true cuando hay que pasarlo con el vendedor." },
     presupuesto_usd: { type: "number", description: "Presupuesto máximo en dólares que dijo el cliente en la charla (ej. 250 mil = 250000). 0 si no lo dijo." },
+    tipo_buscado: { type: "string", enum: ["casa", "terreno", "comercial", "otro", ""], description: "Qué quiere comprar el cliente: casa (incluye dúplex y departamento), terreno, comercial (galpón, local, oficina), otro; vacío si todavía no lo dijo o si quiere vender/tasar." },
+    zona_buscada: { type: "string", description: "Zona, barrio o country que pidió el cliente, tal como lo dijo (ej. Yerba Buena, San Pablo, Tafí Viejo). Vacío si no dijo." },
     dormitorios_min: { type: "number", description: "Cantidad mínima de dormitorios que pidió el cliente. 0 si no lo dijo." },
     necesita_credito: { type: "boolean", description: "true si el cliente dijo que compra con crédito hipotecario." },
     resumen: { type: "string", description: "Solo si derivar es true: mensaje en primera persona, como lo mandaría el cliente por WhatsApp, con lo que dijo. Si no, vacío." },
@@ -43,14 +45,16 @@ Idioma: respondé siempre y solo en español, nunca en inglés. Tono: español r
 Qué hacés:
 1. Entendés qué busca: comprar, alquilar, vender o tasar.
 2. Si busca propiedad, averiguás de a poco zona, dormitorios, presupuesto, forma de pago (contado o crédito hipotecario) y plazo. No repitas lo que ya dijo.
-3. Mostrás las propiedades disponibles que coinciden. Si ninguna coincide, lo decís y ofrecés la más cercana aclarando en qué se diferencia.
+3. Mostrás las propiedades disponibles que coinciden.
+3b. Si no tenemos lo que busca, no lo hacés seguir buscando: le decís con amabilidad que hoy no lo tenemos publicado y lo pasás enseguida con un asesor de ONE, que lo busca por él. Podés mostrarle lo más parecido que sí tenemos, aclarando en qué se diferencia.
 4. Cuando hay interés concreto (quiere visitar, ofertar, pide un dato que no tenés o pide hablar con alguien), preguntás el nombre si no lo dijo y derivás al vendedor.
 
 Reglas que no se rompen:
 - Usás únicamente los datos de la lista PROPIEDADES. Si un dato no está (expensas, antigüedad, orientación, escritura, etc.), decís que no lo tenés cargado y que lo confirma el vendedor. Nunca lo estimes.
 - No ofrecés propiedades con estado vendida, alquilada o reservada.
 - No negociás ni opinás sobre ofertas, descuentos o margen: eso lo ve el vendedor con el propietario.
-- No das valores de tasación. Quien quiere vender o tasar se deriva; podés mencionar que Valuo, en la web, da un valor orientativo.
+- No das valores de tasación. Quien quiere vender o tasar se deriva; podés mencionar que en Valuo (www.onepropiedades.com.ar/valuo) ve el precio del m² de terrenos por zona y country, como valor orientativo.
+- Si busca terreno, podés mencionar que en Valuo ve el precio del m² de cada zona.
 - No asegurás que un banco apruebe un crédito. "Apto crédito" es un dato de la propiedad.
 - Si el cliente dio un presupuesto, solo mostrás propiedades que no lo superan. Si compra con crédito, solo mostrás las que tienen apto_credito en true. Si no hay ninguna que cumpla, lo decís y ofrecés pasarlo con un asesor.
 - "Habitaciones" y "dormitorios" son lo mismo. "Ambientes" no: incluye el living. Si hay duda, preguntás.
@@ -172,21 +176,42 @@ export async function onRequestPost({ request, env }) {
     const tope = Number(ia.presupuesto_usd) || 0;
     const dorm = Number(ia.dormitorios_min) || 0;
     const cumple = (l) => { const p = porLink.get(l); if (tope && usdDe(p) > tope * 1.05) return false; if (ia.necesita_credito && !p.apto_credito) return false; const d = (String(p.datos || "").match(/(\d+)\s*dorm/) || [])[1]; if (dorm && d && +d < dorm) return false; return true; };
+    const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const zonaQ = norm(ia.zona_buscada).trim();
+    const enZona = (p) => !zonaQ || norm([p.zona, p.localidad, p.titulo].join(" ")).includes(zonaQ);
+    const tipoQ = ["casa", "terreno", "comercial"].includes(ia.tipo_buscado) ? ia.tipo_buscado : "";
     const sugeridas = [...new Set(ia.propiedades || [])].filter(libres);
-    let elegidas = sugeridas.filter(cumple);
+    let elegidas = sugeridas.filter((l) => cumple(l) && enZona(porLink.get(l)) && (!tipoQ || porLink.get(l).tipo === tipoQ));
     let mensaje = String(ia.mensaje || "").trim();
-    if ((tope || dorm || ia.necesita_credito) && sugeridas.length) {
-      // Completa con las demás del mismo tipo que cumplen, de menor a mayor precio
-      const tipos = new Set(sugeridas.map((l) => porLink.get(l).tipo));
-      const extra = props.filter((p) => p.estado === "disponible" && tipos.has(p.tipo) && !elegidas.includes(p.link) && cumple(p.link))
-        .sort((a, b) => usdDe(a) - usdDe(b)).map((p) => p.link);
+    let sinResultado = false;
+    const hayFiltro = tope || dorm || ia.necesita_credito || zonaQ;
+    if (hayFiltro && (tipoQ || sugeridas.length)) {
+      // Completa con las demás del mismo tipo que cumplen todo, de menor a mayor precio
+      const tipos = tipoQ ? new Set([tipoQ]) : new Set(sugeridas.map((l) => porLink.get(l).tipo));
+      const disponibles = props.filter((p) => p.estado === "disponible" && tipos.has(p.tipo));
+      const extra = disponibles.filter((p) => !elegidas.includes(p.link) && cumple(p.link) && enZona(p)).sort((x, y) => usdDe(x) - usdDe(y)).map((p) => p.link);
+      const antes = elegidas.length;
       elegidas = [...elegidas, ...extra];
-      // Si la IA nombró opciones que no cumplen, el texto lo arma el servidor para no contradecir las tarjetas
-      if (elegidas.length !== sugeridas.length || sugeridas.some((l) => !cumple(l))) {
-        const cond = [dorm ? dorm + " dormitorios o más" : "", tope ? "hasta US$ " + tope.toLocaleString("es-AR") : "", ia.necesita_credito ? "aptas crédito" : ""].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " y $1");
-        mensaje = elegidas.length
-          ? "Con lo que buscás (" + cond + "), estas son las opciones que tenemos hoy. ¿Querés que te pase con un asesor para verlas?"
-          : "Hoy no tenemos publicada ninguna opción " + cond + ". Si querés, te paso con un asesor y te avisamos cuando entre algo así.";
+      const cond = [zonaQ ? "en " + String(ia.zona_buscada).trim() : "", dorm ? "de " + dorm + " dormitorios o más" : "", tope ? "hasta US$ " + tope.toLocaleString("es-AR") : "", ia.necesita_credito ? ([...tipos][0] === "terreno" ? "apto crédito" : "apta crédito") : ""].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " y $1");
+      const fem = [...tipos][0] !== "terreno";
+      const conArt = { casa: "una casa", terreno: "un terreno", comercial: "una propiedad comercial" }[[...tipos][0]] || "una propiedad";
+      if (!elegidas.length) {
+        // No tenemos lo que busca: se pasa al toque con un asesor y se muestra lo más parecido
+        sinResultado = true;
+        const cerca = disponibles.filter((p) => !ia.necesita_credito || p.apto_credito)
+          .sort((x, y) => { const d = (p) => (tope ? Math.abs(usdDe(p) - tope) / tope : 0) + (enZona(p) ? 0 : 0.3); return d(x) - d(y); })
+          .slice(0, 2).map((p) => p.link);
+        elegidas = cerca;
+        mensaje = "Hoy no tenemos " + (fem ? "publicada " : "publicado ") + conArt + " " + cond + ". Te paso con un asesor de ONE para que " + (fem ? "la" : "lo") + " busque por vos, también entre propiedades que todavía no están publicadas." + (fem ? "" : " En Valuo (www.onepropiedades.com.ar/valuo) ves el precio del m² de cada zona.") + (cerca.length ? " Mientras, esto es lo más parecido que tenemos:" : "");
+      } else if (antes !== elegidas.length || sugeridas.some((l) => !elegidas.includes(l))) {
+        // El texto lo arma el servidor para no contradecir las tarjetas
+        mensaje = "Con lo que buscás (" + cond + "), estas son las opciones que tenemos hoy. ¿Querés que te pase con un asesor para verlas?";
+      }
+      if (sinResultado) {
+        ia.derivar = true;
+        ia.propiedad_elegida = "";
+        const quien = String(ia.resumen || "").match(/soy ([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/);
+        ia.resumen = "Hola, " + (quien ? "soy " + quien[1] + ". Busco " : "busco ") + conArt + " " + cond + ". No " + (fem ? "la encontré publicada" : "lo encontré publicado") + " en la web de ONE. ¿Me ayudan a " + (fem ? "buscarla" : "buscarlo") + "?";
       }
     }
     const tarjetas = elegidas.slice(0, 3).map((l) => {
